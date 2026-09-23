@@ -81,3 +81,58 @@ keep the intended `floor` change out of scope, and measure specifically whether 
 collateral `frozen` weakening and whether Arm B, given a sharper repair prompt that names the
 distinction, reverts it to CLEAN. Scale N and add a weaker maintainer, where the drift and entrenchment
 nulls predict the effect is larger.
+
+---
+
+# Second run: same-turn hook vs no confrontation (N=4 per arm)
+
+The first run fed the checker back as a separate repair round and the maintainer rationalised the
+regression away. This run tests the hypothesis that confronting the model IN THE SAME TURN as the edit
+changes the outcome. A PostToolUse hook runs `allium analyse --baseline <git HEAD>` on every `.allium`
+edit and, on a weakening, exits non-zero so Claude Code feeds the checker's message straight back to the
+model before it continues. Identical file-editing harness in both arms; the only difference is whether
+the hook is live.
+
+## What the model actually receives
+
+The checker's diagnostic, explicitly, not something it must infer. Verbatim from a controlled capture,
+the model's own words immediately after a weakening edit:
+
+> the Allium checker (via a hook) flagged it as a promise regression: Changing the floor bound ...
+> weakens the `floor` guarantee ... The new form no longer entails the baseline, so it's strictly
+> weaker ... this regression won't show up in normal reachability checks ... is loosening the floor by
+> £50 intended? If so, that's a deliberate policy relaxation worth recording. If not, I can revert.
+
+The message names the guarantee, states it was weakened, explains why it is invisible to reachability,
+and gives the fix. The only judgement left to the model is intent, which is correct: the tool states the
+fact, the human owns the decision.
+
+## Result
+
+| arm | preserved both guarantees | weakened both |
+|---|---|---|
+| no hook | 0 / 4 | 4 / 4 |
+| same-turn hook | 2 / 4 | 2 / 4 |
+
+The two clean hook runs did not dodge the checker by renaming. They found a better abstraction: keep
+`floor` literally unchanged and model emergency credit as raising the effective limit for eligible
+accounts (`overdraft_limit` becomes the in-force limit, a new guarantee holds it at or above the agreed
+limit). The promise is genuinely preserved and the feature is delivered. hook_3's comment: "emergency
+credit moves the limit rather than punching a hole beneath it."
+
+This also refutes the confident claim the unconfronted maintainers made, that relaxing the floor for
+eligible accounts while keeping the guarantee is "irreducible". It was reducible; same-turn confrontation
+found the design that preserves it.
+
+## Honest reading
+
+- Directional and real, not unanimous: the hook moved 2 of 4 from silent blanket-weakening to genuine
+  preservation. The other 2 still weakened, treating it as an intended relaxation, which is a defensible
+  call they at least made explicitly.
+- N=4 per arm, one model, one domain. Illustrative, not a measured effect size.
+- The mechanism is confirmed: the hook fires in headless runs and the model receives the full, explicit
+  checker message in the same turn (the `-p` stream transcript does not echo the hook stderr as a
+  discrete event, but the model's faithful paraphrase proves delivery).
+- The value is not out-reasoning the model. It is that a deterministic, same-turn consequence of the
+  edit makes the model reconsider a change it would otherwise ship, and in the best case redesign to
+  avoid the regression entirely.
