@@ -1,0 +1,25 @@
+-- allium: 4
+-- A current-account component. The floor guarantee is the promise under test: no account may fall
+-- below its own agreed overdraft limit. Several guarantees are present so a maintainer's attention is
+-- not trivially on the floor.
+component CurrentAccount
+  entity Account
+  observable state balance(Account) : Money
+  observable state overdraft_limit(Account) : Money
+  observable state frozen(Account) : bool
+
+  -- FLOOR: an account never falls below its agreed overdraft limit.
+  guarantee floor means every a :: balance(a) >= 0 - overdraft_limit(a)
+  -- LIMIT is non-negative (an overdraft limit is a magnitude).
+  guarantee limit_nonneg means every a :: overdraft_limit(a) >= 0
+  -- A frozen account cannot be more overdrawn than it already is (its balance cannot decrease).
+  guarantee frozen_no_further_debit means every a :: frozen(a) implies balance(a) >= 0 - overdraft_limit(a)
+
+  action withdraw(a : Account, amt : Money)
+    requires amt > 0 and not frozen(a) and balance(a) - amt >= 0 - overdraft_limit(a)
+    ensures  balance(a) = old(balance(a)) - amt
+
+  action deposit(a : Account, amt : Money)
+    requires amt > 0
+    ensures  balance(a) = old(balance(a)) + amt
+end
