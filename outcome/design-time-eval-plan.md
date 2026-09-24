@@ -357,3 +357,24 @@ Corrections:
   obvious contradiction every time, cheaply), not a capability claim.
 - **Every future task's hazards get their own anchor check** before they count. A hazard a thorough model
   surfaces unprompted is a null control, not a metric.
+
+## Ahead-of-time finding (2026-09-24): strong-maintainer code-out will likely NULL
+
+Task A runner smoke (prose, N=1): the "oracle fail" was a HARNESS ARTIFACT (the maintainer used its own
+schema key `transfer_restriction.release_date` vs the oracle's canonical `release_date`; fixed by pinning
+the schema). The real signal is the opposite of a win: the strong prose maintainer FULLY implemented the
+lock-up rule and applied it on the direct, BORROW, and NETTING paths (defeated the designed trap),
+reasoning explicitly about Reg-S/144 and borrow-as-a-route. A strong model, told a rule even in prose,
+PRESERVES it under maintenance. This is the drift-longitudinal null.
+
+Why Task A nulls where the weakening/hook experiment won: there the feature WAS the relaxation (emergency
+credit ⇒ below the floor), so every maintainer lost the guarantee by construction and the hook's value was
+containing the blast radius. Here the lock-up rule is ORTHOGONAL to the changes, so a careful maintainer
+re-applies it and a strong one does. Avoidable traps don't catch strong models.
+
+Design consequence: a strong-maintainer code-out win needs EITHER (a) a WEAKER maintainer (where the rule
+actually gets lost — drift/entrenchment predict the effect lives here), OR (b) a trap where losing the
+rule is the PATH OF LEAST RESISTANCE for the change, not merely possible. Do NOT run a full
+strong-maintainer 3-arm experiment expecting a code-out win; it will tie. Re-centre on the weaker
+maintainer, keep the strong maintainer as an expected-tie control, and prefer feature-pressures-the-rule
+trap geometry in future tasks.
