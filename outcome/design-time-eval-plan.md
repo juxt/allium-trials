@@ -252,14 +252,17 @@ rename (and any weakening done under cover of the rename is still caught), rathe
 unrelated remove-plus-add. Ties to the truth-locus / aliasing work. Build if the rename hazard proves it
 matters.
 
-### Task D — integrating with a system you cannot test (library spec / cross-module)
+### Task D — consuming another team's service (library spec / cross-module)
 
-The strongest "tests cannot save you" case, because it fails structurally, not just in practice. You
-integrate with a system you do not own and cannot run, test or modify, a legacy mainframe you dare not
-touch, or an external venue, custodian or rail. What you hold is a SPEC of its behaviour: a `contract`
-stating the guarantees it makes and, crucially, the obligations it relies on you to meet. You change your
-own system. The question is whether your change still honours that contract, and you can never answer it
-with a test, because the other side is a black box.
+The everyday microservices case, and it beats the "I have integration tests" objection on its own turf.
+You consume a service another team owns. You have no authority to change it and, more to the point, you do
+not have their deep domain understanding of how it works. You can and do write plenty of integration tests
+against it. You still get burned, for two reasons: you write tests for the behaviour you understand, so the
+obligations you do not understand go untested, and your tests only assert what the provider's CURRENT
+deployment happens to tolerate, which is usually looser than their actual contract. Their published spec
+gives you exactly the obligations you lack the depth to derive, in a form the checker enforces under
+change. The prose arm's integration tests pass and a held-out conformance suite (built to the provider's
+TRUE contract, not its current-tolerant deployment) fails; the spec arm is flagged at design time.
 
 Bespoke obligation (anchor-checked non-guessable), for example: the external booking system relies on
 every request carrying a stable idempotency key AND never being resubmitted under that key with a changed
