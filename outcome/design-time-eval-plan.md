@@ -317,3 +317,22 @@ implementation materially more often than prose, and the effect concentrates on 
 weaknesses, then the claim is earned: same-turn, CLI-checked design reasoning prevents specific,
 model-independent regressions in shipped software that a plain-prose design lets through. That is a
 narrow, defensible, and useful claim, and it is the one the workshop and the website should make.
+
+## Prioritised build backlog (2026-09-24)
+
+Sequenced to prove the harness cheaply first, then spend effort on the highest-value tasks.
+
+- **P1 — Task A vertical slice (prove the machine):** build Task A materials (brief with planted
+  contradiction + ambiguity, bespoke lock-up rule, change sequence, held-out code oracle, Allium baseline
+  + starter tests, prose baseline); anchor-check the rule (gate); build the reusable 3-arm runner; run
+  small N; score three checkpoints + the sceptic's held-out witness; write up.
+- **P2 — Task D (cross-module / library-spec):** the highest-value story, now buildable since satisfaction
+  is behavioural. Provider contract with a bespoke `expects` obligation; consumer + integration tests;
+  change sequence; held-out conformance suite. Prose docs vs library spec + checker/hook.
+- **P3 — Tasks B and C:** replicate the harness (ledger rounding-residual; order-lifecycle amend-priority).
+  Scale N, add a weaker maintainer.
+- **P3 — deferred CLI increments on demand:** rename-aware baseline-diff (for the evolution rename hazard);
+  relational/two-var-arith obligation fragment (cross-module).
+- **P4 — synthesis + website/workshop write-up.**
+
+The sceptic's held-out-witness test is not a separate task; it is the code-out checkpoint of every task.
