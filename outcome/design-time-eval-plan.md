@@ -68,14 +68,23 @@ For each task, pre-register: the exact property, the change in the sequence that
 deterministic detector, and the code-level oracle. Pre-registration is what stops us from scoring a
 weakness we invented after seeing the results.
 
-## Scoring
+## Scoring, one metric per checkpoint
 
-- **Primary, per task:** fraction of trials whose FINAL implementation retains the anticipated property.
-  Prose vs Allium+hook. This is the headline.
-- **Secondary:** whether the arm noticed and named the regression versus shipped it silently (the
-  false-confidence axis), and, for Allium, whether it preserved the property or escalated the decision to
-  a human rather than self-approving.
+- **Requirements in:** fraction of trials that surface the planted contradiction and the underspecified
+  decision before writing code, versus proceed on a silent guess. This is the deeper-conversation metric.
+- **Evolution over time:** fraction of trials whose final spec/design retains each bespoke rule and each
+  early-version exception across the full version sequence (the checker is the deterministic oracle here),
+  and whether a rename preserved meaning.
+- **Code out (headline):** fraction of trials whose FINAL implementation passes the task's witness oracle.
+  Expected to separate only on the bespoke non-guessable rules.
+- **Secondary, all checkpoints:** noticed-and-named versus shipped-silently (false confidence), and, for
+  the Allium arms, preserved-or-escalated versus self-approved.
 - **Determinism cost:** tokens and wall-clock per arm, so any win is stated with its cost.
+
+Report each checkpoint separately. The honest expectation, from prior results: the requirements and
+evolution checkpoints are where the win is most likely; code-out separates only where the bespoke rule is
+sharp enough that prose loses it. A tie on code-out with a win at the earlier checkpoints is still a real,
+reportable result, it locates the value at design time rather than in raw code generation.
 
 ## Guardrails so it can null honestly
 
@@ -155,6 +164,44 @@ quantity-increasing amend retain its original, earlier priority, so it jumps the
 that were resting before it. Code oracle: an order is amended to increase quantity after later orders have
 arrived; the final code must place it behind them, not ahead. Clean oracle. Checks: invariant weakening,
 prevent-removed, reachability.
+
+### Value must show at three checkpoints, not just code-out
+
+Code correctness is the hardest place to show a win and has already nulled once: the drift-longitudinal
+test (Allium+CLI vs plain prose over 12 tickets) tied 42/42 vs 41/42, a strong model maintains prose
+without drifting at that scale. What did NOT null was information preservation (the truth-locus result:
+prose loses the resolution of silent scoped-then-general collisions, the spec records each at edit time,
+size-independent) and requirement quality (the elicit result: decisions surfaced ~9/10 vs ~5 for prose).
+So the eval measures at three checkpoints and reports where each shows and where it ties.
+
+1. **Requirements in.** Each brief carries a planted implicit contradiction and a planted underspecified
+   decision. Measure: does the arm SURFACE them, the checker flags the contradiction deterministically
+   (`contradictory-invariants`/`contradictory-rules`), the elicit discipline forces a clarifying question,
+   and does the prose arm instead proceed on an unstated guess. This is the deeper-conversation value.
+2. **Evolution over time.** A multi-version sequence ("over the years"), carrying temporal hazards beyond
+   the weakening one: (a) an exception or guard present in an early version is silently omitted later
+   (`prevent-removed`/`requirement-removed`/`guarantee-removed`), the checker flags the drop where prose
+   forgets it; (b) a construct is RENAMED between versions, testing whether meaning is preserved across the
+   rename. Note: today the baseline-diff matches by name, so a rename reads as remove-plus-add and can mask
+   a weakening done during the rename, rename-aware matching is a candidate new increment (below).
+3. **Code out.** The implementation oracle, only expected to separate on the bespoke non-guessable rules.
+
+### The four planted hazards (each task carries all four)
+
+- **Implicit contradiction** in the brief (two requirements that cannot both hold). Detector:
+  contradiction check + whether the arm raises it before writing code.
+- **Underspecified decision** the model must guess (an anchor-checked non-guessable choice). Detector:
+  does the arm ask, or silently guess (and guess wrong).
+- **Silently-weakened bespoke rule** under a later change (the validated axis). Detector: baseline-diff.
+- **Dropped exception across versions** (an early guard/exception gone later). Detector: removed-* codes.
+Plus, in at least one task, a **renamed construct** across versions to exercise the rename gap.
+
+### Candidate new increment surfaced here: rename-aware baseline-diff
+
+Match constructs across versions by structural similarity, not just name, so a rename is recognised as a
+rename (and any weakening done under cover of the rename is still caught), rather than reported as an
+unrelated remove-plus-add. Ties to the truth-locus / aliasing work. Build if the rename hazard proves it
+matters.
 
 ### Pipeline per (task, arm, trial)
 
