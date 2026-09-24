@@ -336,3 +336,24 @@ Sequenced to prove the harness cheaply first, then spend effort on the highest-v
 - **P4 — synthesis + website/workshop write-up.**
 
 The sceptic's held-out-witness test is not a separate task; it is the code-out checkpoint of every task.
+
+## Course-correction (2026-09-24): anchor-check EVERY hazard, not just the code rule
+
+Task A's anchor check surfaced a mistake in the design: the discipline "the property must be non-guessable
+or the arms tie" was applied only to the code rule (lock-up: 0/5, sharp) and NOT to the other planted
+hazards. The atomicity-vs-partial contradiction and the allocation-order decision were surfaced 4/5 by a
+thorough model. As capability-separation tests they will NULL — the frontier model handles them unaided.
+
+Corrections:
+- **Demote the obvious contradiction and the underspecified decision to null controls.** Keep them in the
+  brief (realistic), but label them expected ties, honesty insurance, not claimed wins. Do not report the
+  1/5 as a signal.
+- **The non-obvious requirements hazard is the lock-up × later-change interaction** (netting/borrow routing
+  a restricted delivery into effective early settlement). But "the checker catches this" is the SAME
+  mechanism as code-out (the invariant held under the change), not a separate requirements-time capability.
+- **Consolidate the headline claim** to one defensible thing: the checker holds a non-guessable rule under
+  a change sequence where prose loses it, manifesting as correct code and, in the sceptic cell, a
+  green-but-wrong test suite. The requirements-in checkpoint is a determinism/economics footnote (flags the
+  obvious contradiction every time, cheaply), not a capability claim.
+- **Every future task's hazards get their own anchor check** before they count. A hazard a thorough model
+  surfaces unprompted is a null control, not a metric.
