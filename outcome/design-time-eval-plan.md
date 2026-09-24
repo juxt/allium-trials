@@ -378,3 +378,29 @@ rule is the PATH OF LEAST RESISTANCE for the change, not merely possible. Do NOT
 strong-maintainer 3-arm experiment expecting a code-out win; it will tie. Re-centre on the weaker
 maintainer, keep the strong maintainer as an expected-tie control, and prefer feature-pressures-the-rule
 trap geometry in future tasks.
+
+## Root finding (2026-09-24): spec-checking does not confer CODE correctness unless the spec is load-bearing
+
+Task A weak-tier run (Haiku, prose/checker/hook, N=3): NULL across all arms — all lost the lock-up rule in
+the CODE. Diagnosis, not just the tally:
+- Checker arm never ran `analyse` (0 invocations); the spec kept the lock-up invariant (~27 refs) while the
+  code dropped it — spec and code diverged, unchecked.
+- Hook arm: in one trial the `.allium` was never edited (hook had nothing to fire on); the code lost the
+  rule regardless.
+
+ROOT CAUSE (H1): `analyse` verifies the SPEC; the maintainer's work product is the CODE; nothing binds
+them. The spec stayed correct and green while the code rotted, invisibly to the checker. This is the
+spec→code adapter (see memory: code-spec-grounding-adapter) breaking in the open. Design-time spec-checking
+makes the SPEC correct, which helps the CODE only if the spec is load-bearing: code GENERATED from the
+checked spec (spec-driven), code CHECKED against the spec (conformance/weed), or the running code MONITORED
+against the spec. This eval wired none of those.
+
+Secondary (H2): the weak maintainer doesn't engage the tool (never runs analyse, barely edits the spec) —
+an adoption floor; compounds H1 but isn't the root. (H3): the hook fires on `.allium` edits; a code-first
+maintainer edits `.py`, so the hook stays silent — the weakening/hook experiment worked precisely because
+THERE the edited artifact was the spec.
+
+Consequence for the eval: to test CODE correctness, bind the spec to the code — either (a) spec-driven
+(generate code from the checked spec), (b) add a spec-code conformance pass to the workflow (weed), or (c)
+pivot the claim to what the checker actually guards (the spec). Otherwise every arm nulls on code because
+the checker never sees the code.
