@@ -18,3 +18,5 @@ outcome/elicit-eval/conflict-runs2/
 outcome/elicit-eval/runc2.log
 outcome/elicit-eval/scale-runs/
 outcome/elicit-eval/runscale.log
+__pycache__/
+*.pyc
