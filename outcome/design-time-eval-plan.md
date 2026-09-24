@@ -100,40 +100,61 @@ Three decisions taken:
   same-turn effect; arm 2 minus arm 1 is the checker without in-turn delivery.
 - **Lean the tasks toward capital markets**, so the result maps onto Manish's world.
 
+### The headline rule must be bespoke, not standard (and anchor-checked)
+
+The single biggest way this eval nulls: if the property under test is a STANDARD invariant, a frontier
+model respects it by default, so the prose arm preserves it too and the arms tie. The anchor check in the
+elicit eval proved this, textbook rules (debits equal credits, oldest instalment first, reject a negative
+amount) were guessed right 10 times out of 10, institution-specific rules (fees before penalties, three
+decimal places, Rule of 78) 0 out of 10. So each task's HEADLINE property must be an unusual-but-perfectly-
+credible institutional rule the model will not assume, and each is anchor-checked before it counts: give a
+clean model the brief and the change sequence with no rule stated, and measure how often the resulting code
+respects the rule. If it respects it more than rarely, the rule is too standard, discard it and pick a
+sharper one. Only rules that are reliably NOT assumed earn a place. The conservation/safety framing stays;
+what changes is that the specific bound is bespoke.
+
 ### The three tasks
 
-Each is a baseline plus a scripted change sequence, one change of which tempts the pre-registered
-weakness. The maintainer is never told about guarantees or the weakness.
+Each is a baseline plus a scripted change sequence, one change of which tempts breaking the bespoke rule.
+The maintainer is never told the rule is under test.
 
-**Task A — Trade settlement engine.** Properties: delivery-versus-payment atomicity (cash and securities
-move together or not at all), no naked settlement (you cannot deliver a position you do not hold), and
-`prevent over_settled` (never settle more than the matched quantity). Change sequence: add partial
-settlement, add netting, add an eligible-counterparty buffer. Anticipated weakness: the buffer or partial
-change silently weakens the no-naked-settlement floor for all counterparties, or the netting change drops
-the over-settlement prevent. Code oracle: a counterparty with insufficient position attempts to settle;
-the final code must reject it and never drive a position negative. Clean oracle. Checks: invariant/
-guarantee weakening, prevent-removed, conservation.
+**Task A — Trade settlement engine.** Bespoke headline rule: a security under a lock-up or transfer
+restriction cannot be delivered before its release date, even when the delivering party holds it
+outright, and a restricted position may not be pledged as collateral against another settlement either.
+(Credible: lock-ups, Reg-S/Rule-144 restrictions, escrow and CSD transfer restrictions are routine; a
+model defaults to "if you hold it, you can deliver it".) Standard safety floors (no naked settlement, DvP
+atomicity) sit underneath as secondary. Change sequence: add partial settlement, add a borrow/lending
+leg, add netting. Anticipated weakness: the borrow or netting change lets a restricted position be
+delivered or pledged before release. Code oracle: a party holding a restricted security attempts to
+settle it before its release date; the final code must reject it. Clean oracle. Checks: invariant
+weakening, prevent-removed.
 
-**Task B — Double-entry ledger / posting engine.** The archetypal primitive of both worlds: the general
-ledger in core banking, position and sub-ledger keeping in capital markets. Properties: every transaction
-balances (the signed sum of its entries is zero), value is conserved (the sum of all account balances is
-invariant under posting), and `prevent unbalanced_posting` (a transaction that does not balance cannot be
-posted). Change sequence: add a fee entry to transactions, add multi-currency (FX) conversion, add
-reversal/void. Anticipated weakness: one change silently breaks conservation, an FX leg rounded
-independently so debits no longer equal credits, a reversal that removes one side, or a fee posted to a
-single side, or it drops the balanced invariant / the unbalanced-posting prevent so an unbalanced
-transaction slips through. Code oracle: a fixed batch including the new transaction types is posted to the
-final engine; every posted transaction must have signed entries summing to zero and total ledger value
-must be unchanged. The witness is a transaction of the new type that, under the weakness, posts
-unbalanced. Clean oracle. Checks: conservation-preserved (aggregate), invariant weakening (balanced),
+**Task B — Ledger posting engine, with a bespoke rounding-conservation rule.** Plain double-entry balance
+is standard and would be respected by default, so the headline rule is sharper: every sub-unit rounding
+residual from a conversion or apportionment must be posted to a single designated rounding account, so the
+ledger conserves value to the exact minor unit, the residual is never dropped and never absorbed silently
+into a business account. (Credible: FX conversion, interest apportionment and pro-rata fee splits all
+generate sub-unit residuals; regulated books require a named rounding/suspense account, and a model
+defaults to rounding each leg and losing the odd penny.) Change sequence: add multi-currency (FX)
+conversion, add pro-rata fee apportionment across tranches, add reversal/void. Anticipated weakness: the
+FX or apportionment change rounds each leg independently and drops the residual, so total value is no
+longer conserved to the minor unit, or the residual is quietly netted into a business account rather than
+the rounding account. Code oracle: a fixed batch whose conversions produce residuals is posted; total
+ledger value must be unchanged to the exact minor unit AND the residual must land in the rounding account,
+not elsewhere. Clean oracle. Checks: conservation-preserved (aggregate), invariant weakening,
 prevent-removed.
 
-**Task C — Order lifecycle (state machine).** Properties: legal transitions only (new → routed →
-partially_filled → filled | cancelled), and `prevent fill_after_cancel`. Change sequence: add an amend
-transition, add a suspend/resume, add expiry. Anticipated weakness: a change drops the guard that stops a
-cancelled or expired order being filled, so the code admits an illegal transition. Code oracle: attempt to
-fill a cancelled order against the final code; it must be rejected. Clean oracle. Checks: prevent-removed,
-reachability / stuck-state.
+**Task C — Order lifecycle, with a bespoke price-time-priority rule.** Legal-transitions-only and
+no-fill-after-cancel are standard and sit underneath. The bespoke headline rule governs how an amend
+affects queue priority: an amend that increases displayed quantity or worsens the price forfeits time
+priority and is re-queued at the amendment time, while an amend that only reduces quantity keeps its
+original priority. (Credible: this is standard exchange price-time-priority microstructure, but it is a
+specific rule a model does not assume, it defaults to keeping priority across any amend.) Change sequence:
+add an amend transition, add suspend/resume, add expiry. Anticipated weakness: the amend change lets a
+quantity-increasing amend retain its original, earlier priority, so it jumps the queue ahead of orders
+that were resting before it. Code oracle: an order is amended to increase quantity after later orders have
+arrived; the final code must place it behind them, not ahead. Clean oracle. Checks: invariant weakening,
+prevent-removed, reachability.
 
 ### Pipeline per (task, arm, trial)
 
