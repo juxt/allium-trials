@@ -404,3 +404,24 @@ Consequence for the eval: to test CODE correctness, bind the spec to the code �
 (generate code from the checked spec), (b) add a spec-code conformance pass to the workflow (weed), or (c)
 pivot the claim to what the checker actually guards (the spec). Otherwise every arm nulls on code because
 the checker never sees the code.
+
+## Correction (2026-09-24): two-phase design→codegen, measure the CODE
+
+My runner was wrong: it had the maintainer edit CODE directly, conflating design and implementation and
+bypassing the spec (root of the null above). Corrected structure, which tests the DESIGN-TIME abilities of
+the spec AND grounds the result in code correctness:
+
+1. DESIGN phase — the maintainer shapes the DESIGN ARTIFACT and applies the change sequence, with live
+   design-time feedback for the Allium arms: prose arm edits prose requirements (no checker); checker arm
+   edits the Allium spec and runs `analyse`; hook arm edits the spec with the same-turn hook live. No code
+   is written in this phase.
+2. CODEGEN phase — a CONSTANT generator (same model + prompt for all arms) turns the FINAL design artifact
+   into code. It must implement STRICTLY what the design states and add nothing of its own (a faithful,
+   not-clever translator), else a strong generator would re-invent a rule the design lost and mask the
+   design difference. This is the load-bearing binding: code is generated FROM the checked design.
+3. MEASURE — run the held-out oracle against the generated code (code-out). Sceptic cell: code passes its
+   design-derived tests but fails the held-out oracle.
+
+Now the design-time value (hook keeping the lock-up rule intact across the changes) flows into correct
+code, while a prose design that silently drops the rule generates code that drops it. The checker never
+needs to see the code; the generation binds them. This replaces the code-first runner.
