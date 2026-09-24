@@ -453,3 +453,26 @@ Two linked evals, capable maintainer:
 
 Believer stance = obliging (build it, don't ask), which is why the ambiguity papers over even for a capable
 model — the anchor check's "4/5 surfaced" was under a be-thorough prompt; the real build-it flow doesn't ask.
+
+## Correction (2026-09-24, human-caught): full regen was a BUILD-process failure, not a spec failure
+
+Eval-2 smoke had the spec arm REGENERATE the whole file (340-line diff, blast_radius=1) — worse than the
+believer's incremental 40-line edit (0 blast). I wrongly read this as "spec is a poor change medium". It is
+not: regenerating from scratch is a bad build process and says nothing about the spec. In practice you make
+an INCREMENTAL code change GROUNDED by the spec, which has captured the salient behaviours.
+
+Corrected Eval-2 design:
+- Both arms make an INCREMENTAL code edit (same tight diff).
+- Believer: only its own tests (cover what it thought of).
+- Spec arm: the spec captured the salient behaviours and GROUNDS the incremental change against them —
+  spec-derived tests (`propagate`) and/or monitor the changed code's trace against the spec's invariants
+  (deterministic). Neutral judge = held-out battery.
+
+Reading the result (the human's dichotomy):
+- Grounding does NOT catch a broken salient behaviour ⇒ genuine SPEC GAP (real finding about the spec).
+- Grounding DOES catch it where the believer's own tests miss ⇒ the win (the sceptic's test, as a change:
+  your tests cover what you thought of; the spec covers what's salient).
+
+Caveat: the allocation change was already clean for a capable model (nothing to catch). Use a change that
+stresses a salient behaviour (netting × lock-up) so the mechanism is exercised. Discard the
+regenerate-from-scratch spec arm.
