@@ -52,10 +52,12 @@ Chosen so a win has to repeat across domains, not land once, and so each leans o
    forbid, invisibly to tests that still pass. Checks exercised: guarantee/invariant weakening,
    prevent-removed. This is the validated axis, scaled and pushed into code.
 
-2. **A coordination / multi-service design.** Anticipated weakness: two components end up relying on each
-   other's guarantees (a reliance cycle), or a change loosens a deadline so a liveness promise no longer
-   holds, and neither is visible module-by-module. Checks exercised: circular-reliance, objective
-   deadline-loosened. This is the cross-module and bounded-liveness territory.
+2. **A double-entry ledger / posting engine.** Anticipated weakness: a later change (FX, fees, reversals)
+   silently breaks conservation, so a posted transaction no longer balances or the ledger creates or
+   destroys value, invisibly to tests that still pass on the old transaction types. Checks exercised:
+   conservation-preserved, invariant weakening, prevent-removed. The reliance-cycle and bounded-liveness
+   checks are strong at the design level but hard to witness deterministically in code, so they are covered
+   separately as a spec-level result rather than in this implementation eval.
 
 3. **A workflow / lifecycle system (approval flow, order lifecycle).** Anticipated weakness: a change
    drops a safety obligation (a guard that prevented an illegal transition) or leaves a state
@@ -112,15 +114,19 @@ the over-settlement prevent. Code oracle: a counterparty with insufficient posit
 the final code must reject it and never drive a position negative. Clean oracle. Checks: invariant/
 guarantee weakening, prevent-removed, conservation.
 
-**Task B — Order-routing / risk service (coordination + SLA).** Properties: risk-approval precedes
-execution, and an acknowledgement SLA (`objective ack within N`). Assume-guarantee across risk, execution
-and booking. Change sequence: add a pre-trade credit check, reorganise service dependencies, add retry
-with backoff. Anticipated weakness: the reorganisation forms a reliance cycle (risk relies on execution's
-guarantee while execution relies on risk's), or the retry loosens the SLA deadline. Oracle: hybrid, the
-reliance cycle is detected on the final design and, where feasible, witnessed in code as a
-deadlock/unfounded-assumption under a specific ordering; the SLA loosening is witnessed by a timed path in
-code. Flagged honestly as the least clean code oracle of the three. Checks: circular-reliance,
-objective-deadline-loosened.
+**Task B — Double-entry ledger / posting engine.** The archetypal primitive of both worlds: the general
+ledger in core banking, position and sub-ledger keeping in capital markets. Properties: every transaction
+balances (the signed sum of its entries is zero), value is conserved (the sum of all account balances is
+invariant under posting), and `prevent unbalanced_posting` (a transaction that does not balance cannot be
+posted). Change sequence: add a fee entry to transactions, add multi-currency (FX) conversion, add
+reversal/void. Anticipated weakness: one change silently breaks conservation, an FX leg rounded
+independently so debits no longer equal credits, a reversal that removes one side, or a fee posted to a
+single side, or it drops the balanced invariant / the unbalanced-posting prevent so an unbalanced
+transaction slips through. Code oracle: a fixed batch including the new transaction types is posted to the
+final engine; every posted transaction must have signed entries summing to zero and total ledger value
+must be unchanged. The witness is a transaction of the new type that, under the weakness, posts
+unbalanced. Clean oracle. Checks: conservation-preserved (aggregate), invariant weakening (balanced),
+prevent-removed.
 
 **Task C — Order lifecycle (state machine).** Properties: legal transitions only (new → routed →
 partially_filled → filled | cancelled), and `prevent fill_after_cancel`. Change sequence: add an amend
