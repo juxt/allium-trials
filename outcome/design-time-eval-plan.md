@@ -425,3 +425,31 @@ the spec AND grounds the result in code correctness:
 Now the design-time value (hook keeping the lock-up rule intact across the changes) flows into correct
 code, while a prose design that silently drops the rule generates code that drops it. The checker never
 needs to see the code; the generation binds them. This replaces the code-first runner.
+
+## Reframe locked (2026-09-24): course-correction cost, papered-over ambiguity, intent bugs — capable models
+
+The person to convince: a capable engineer who says "I describe the objective, my agent builds it and writes
+lots of tests, and I'll notice if it's off." NO weak models anywhere — the value must show with capable ones.
+The belief to contradict: objective+tests+iterate is the cheap, safe way to get and keep correct software.
+
+The real value is WHEN you course-correct and how costly the artifact is to change then. Two shapes, both good:
+(a) your own intent shifts once you see it made concrete; (b) an obliging model silently resolves an
+ambiguity you never pinned, and that choice becomes load-bearing and then costly to unwind. It IS
+bug-catching, but bugs in INTENT (built ≠ required), not runtime faults.
+
+Hazard = an ambiguity the objective never resolves. A capable "just build it, don't ask" model PAPERS IT
+OVER (picks a plausible resolution silently, weaves it through the code). Task A instance: short-allocation
+order (which trade gets the position when a party is short), unspecified.
+
+Two linked evals, capable maintainer:
+- **Eval 1 (first build).** Believer: objective → capable agent builds code+tests, doesn't ask, ships green.
+  Spec: shape the spec with design-time feedback, which forces the ambiguity open → decide it explicitly,
+  cheaply, pre-code. Measure: ambiguity SURFACED vs papered-over; is the first build actually required-correct.
+- **Eval 2 (the papered-over choice becomes important).** A course-correction arrives ("allocate
+  earliest-deadline-first, not arrival order"). Believer changes it inside anchored code+tests; spec expresses
+  it concretely in one place and regenerates. Measure: cost (tokens/turns/time), BLAST RADIUS (full oracle
+  battery — how many UNRELATED properties break: conservation, atomicity, lock-up, partial), change lands
+  cleanly?, minimal-change fidelity (diff size).
+
+Believer stance = obliging (build it, don't ask), which is why the ambiguity papers over even for a capable
+model — the anchor check's "4/5 surfaced" was under a be-thorough prompt; the real build-it flow doesn't ask.
