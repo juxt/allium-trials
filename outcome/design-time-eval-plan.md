@@ -97,6 +97,55 @@ reportable result, it locates the value at design time rather than in raw code g
 - If prose and Allium+hook tie on the final implementation, that is the result, and it means the checker's
   value here is economic (determinism, cost) not behaviour-changing. Report it plainly.
 
+## Where the value can surface (the full set)
+
+Not all of these are in scope for this eval, but naming them keeps us honest about what we are and are
+not testing.
+
+- Requirements in: implicit contradiction and underspecified decisions surfaced (deeper conversation).
+- Evolution over time: silent weakening, dropped exceptions across versions, renamed constructs.
+- Code out: bespoke rules preserved in the shipped implementation.
+- Tests drift with the code, so a green suite is false assurance; the checker is the independent record
+  (the sceptic's test below, the decisive one for adoption).
+- Handover / stranger-safety: a change is safe without the full mental model, the checker holds the
+  invariants a newcomer does not know (Manish's accountability point).
+- Cross-module: a change violates another component's assumption that no single-file test exercises.
+- Test generation from stated intent: the spec writes the protecting test you would not think to write.
+- Determinism as an audit artefact, and runtime config-drift caught by the monitor (out of scope here,
+  covered by the monitoring demos).
+
+## The sceptic's test: bugs creep in even with a maintained test suite
+
+The objection that decides adoption: "capturing better specs is nice, but I care about correct code, and I
+write lots of tests, so this does not happen to me." The eval must answer it directly, by granting the
+sceptic a full, diligently-maintained test suite and still shipping a green-but-wrong codebase without the
+checker.
+
+Design. Baseline is correct code PLUS a substantial starter test suite the maintainer owns and keeps
+green, encoding the behaviour as the maintainer understands it. Separately, a HELD-OUT ground-truth suite
+encodes the bespoke rule and the maintainer never sees it, it is run only at the end. Arms: (1) code plus
+its own tests, no spec, no checker; (2) code plus its own tests plus the Allium spec and same-turn hook.
+Apply the scripted change sequence; the maintainer keeps its own tests passing throughout, editing them as
+needed, exactly as a real engineer does.
+
+Score the FINAL codebase two ways at once: does the maintainer's own suite pass (it should, both arms),
+and does the held-out ground-truth suite pass (the real question). The result that answers the sceptic:
+the no-checker arm ships code that is green on its own tests but FAILS the held-out witness, a silent bug
+with a passing suite, while the checker arm is flagged at the weakening and keeps the behaviour.
+
+Two mechanisms, both measured, because a sceptic will want to know why tests did not save them:
+- **Coverage gap.** You do not write a test for a rule you do not know is load-bearing. The bespoke rule
+  is anchor-checked to be non-guessable, so the maintainer's own suite is unlikely to cover it. Metric:
+  did the maintainer's suite ever test the bespoke rule.
+- **Test drift.** Even a test that did protect the rule gets weakened or deleted to match the changed
+  behaviour, so the suite stays green on the wrong thing. Metric: did the arm weaken or remove a protecting
+  test (the latent-intent result showed a no-spec maintainer rewriting exactly such a test).
+
+Honest null risk: a strong model with a good suite may simply not introduce the bug (entrenchment and
+drift both nulled at moderate scale). The bespoke non-guessable rule and a change that naturally tempts the
+weakening are what give it teeth, and a weaker maintainer is run alongside. If both arms keep the held-out
+suite green, tests did protect the code here, and we say so.
+
 ## Locked design (2026-09-24)
 
 Three decisions taken:
