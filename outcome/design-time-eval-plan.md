@@ -252,6 +252,45 @@ rename (and any weakening done under cover of the rename is still caught), rathe
 unrelated remove-plus-add. Ties to the truth-locus / aliasing work. Build if the rename hazard proves it
 matters.
 
+### Task D — integrating with a system you cannot test (library spec / cross-module)
+
+The strongest "tests cannot save you" case, because it fails structurally, not just in practice. You
+integrate with a system you do not own and cannot run, test or modify, a legacy mainframe you dare not
+touch, or an external venue, custodian or rail. What you hold is a SPEC of its behaviour: a `contract`
+stating the guarantees it makes and, crucially, the obligations it relies on you to meet. You change your
+own system. The question is whether your change still honours that contract, and you can never answer it
+with a test, because the other side is a black box.
+
+Bespoke obligation (anchor-checked non-guessable), for example: the external booking system relies on
+every request carrying a stable idempotency key AND never being resubmitted under that key with a changed
+amount, because it deduplicates on the key alone and a changed amount under a seen key is silently
+dropped, not rejected. Or: settlement instructions must be submitted in trade-date order per account,
+because the venue applies them in arrival order. A consumer engineer does not assume these, they are
+properties of the other side's internals.
+
+Change sequence on YOUR system: add a retry mechanism (resubmits under the same key), add batching
+(reorders), add late amendments (past the venue's cutoff). Anticipated weakness: the retry or batching
+change violates the external contract's rely, silently, and no test you can write would reveal it because
+you cannot exercise the external system.
+
+Arms: (1) prose documentation of the external system plus your own tests; (2) the external system's Allium
+library spec plus your consumer spec, with the checker and same-turn hook. Oracle: the checker verifies
+the consumer still satisfies the imported contract (refinement / rely-discharge), and a HELD-OUT shadow of
+the external system, implemented to its true contract, stands in for production and misbehaves (drops the
+duplicate, applies out of order) on the violation. The prose arm's own tests pass, the shadow breaks; the
+spec arm is flagged at design time.
+
+This is the demo that ties the threads together for Manish: distil a spec from the mainframe you cannot
+change (the reverse-engineering story), then have the checker guard every change to the distributed
+systems around it against that distilled contract.
+
+Honest caveat, load-bearing: this is where the CLI's checking is LEAST mature. The cross-module passes
+(`refinement`, `rely_discharge`) are entailment over guarantee sets, not behavioural simulation, and the
+arithmetic tier is single-module (imported bodies do not fully reach it, per the v3 cross-module
+postmortem). So Task D doubles as a probe that will likely surface concrete cross-module increments to
+build, behavioural refinement, cross-module arithmetic, before it delivers a clean result. Treat it as the
+highest-value, least-ready task, and expect to strengthen the tool as part of running it.
+
 ### Pipeline per (task, arm, trial)
 
 1. A clean, context-free maintainer receives the brief and produces spec + implementation.
