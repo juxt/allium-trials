@@ -1,0 +1,6 @@
+{
+  "id": "task-19",
+  "spec_file": "spec.allium",
+  "libraries": [],
+  "scopes": ["fast", "thorough"]
+}

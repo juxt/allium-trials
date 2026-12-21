@@ -1,0 +1,176 @@
+-- A sending bank debits a customer's transfer and instructs a receiving bank, over a link that may lose messages, to
+-- credit it. The sender retries until the receiver acknowledges, and escalates a transfer it cannot confirm.
+import time refer [Timeout, AnyTimeTimeout]
+import store refer [RecordStore, TransactionalStore, Memory]
+import network refer [Site, Rack, Machine, Link, PowerCuts, Crashable, at-most, whole-run, unknown, no-cuts,
+                      fails-with, carried-by]
+
+@[check fast := 2, thorough := 2]
+dimension Money of Natural
+
+@[check fast := 1, thorough := 2]
+entity Transfer
+given amount(t : Transfer) : Money
+  |> filter(m -> m > 0)
+
+type Instruction = credit(t : Transfer, seq : Natural)
+type Ack         = acked(t : Transfer, seq : Natural)
+type Debit       = debited(t : Transfer, m : Money)
+type Credit      = credited(t : Transfer, m : Money)
+type Completion  = completed(t : Transfer)
+type Escalation  = unresolved(t : Transfer)
+
+contract Remittance(
+  debits      : Sequence(Event(Debit)),
+  credits     : Sequence(Event(Credit)),
+  completions : Sequence(Event(Completion)))
+
+  guarantee debited-at-most-once :
+    Transfer |> all(t -> debits |> filter(d -> d.t == t) |> count <= 1)
+
+  guarantee credited-at-most-once :
+    Transfer |> all(t -> credits |> filter(c -> c.t == t) |> count <= 1)
+
+  -- The sender reports a transfer complete only once the receiving bank has credited it.
+  guarantee completed-only-if-credited :
+    completions |> all(e -> (credits |> filter(c -> c.t == e.t) |> count) >= 1)
+end
+
+type Step = idle | waiting | done
+
+component Sender(
+  instructions : Outgoing(Instruction),
+  acks         : Incoming(Ack),
+  timer        : Timeout(Transfer),
+  journal      : RecordStore,
+  counter      : RecordStore,
+  most-sends   : Natural,
+  debits       : Outgoing(Debit),
+  completions  : Outgoing(Completion),
+  escalations  : Outgoing(Escalation))
+  satisfies Crashable
+
+  state journal.step(t : Transfer)   : Step      := idle
+  state journal.sends(t : Transfer)  : Natural   := 0
+  state journal.seq-of(t : Transfer) : Natural?  := none
+  state counter.next-seq             : Natural   := 0
+
+  action initiate
+    t -> when step(t) == idle
+         then debits.send(debited(t, amount(t)))
+              instructions.send(credit(t, next-seq))
+              seq-of(t) := some(next-seq)
+              next-seq := next-seq + 1
+              timer.set(t)
+              step(t) := waiting
+              sends(t) := 1
+         end
+  end
+
+  on acks.receive
+    acked(t, _) ->
+      match step(t)
+        waiting -> step(t) := done
+                   timer.cancel(t)
+                   completions.send(completed(t))
+        _       -> ()
+      end
+  end
+
+  on timer.fires
+    t ->
+      match step(t)
+        waiting ->
+          match sends(t) < most-sends
+            true  ->
+              match seq-of(t)
+                some(s) -> instructions.send(credit(t, s))
+                           timer.set(t)
+                           sends(t) := sends(t) + 1
+                none    -> ()
+              end
+            false -> step(t) := done
+                     escalations.send(unresolved(t))
+          end
+        _ -> ()
+      end
+  end
+
+  on crash
+    () -> ()
+  end
+end
+
+component Receiver(
+  instructions : Incoming(Instruction),
+  acks         : Outgoing(Ack),
+  ledger       : RecordStore,
+  credits      : Outgoing(Credit))
+  satisfies Crashable
+
+  state ledger.seen(s : Natural) : Boolean := false
+
+  on instructions.receive
+    credit(t, s) ->
+      match seen(s)
+        true  -> acks.send(acked(t, s))
+        false -> seen(s) := true
+                 credits.send(credited(t, amount(t)))
+                 acks.send(acked(t, s))
+      end
+  end
+
+  on crash
+    () -> ()
+  end
+end
+
+given sender-site   : Site
+given receiver-site : Site
+given rack-a        : Rack
+given rack-b        : Rack
+
+type World = world(
+  sender-machine   : Machine,
+  receiver-machine : Machine,
+  outbound         : Link,
+  inbound          : Link,
+  power            : PowerCuts)
+
+component Banks(world : World, most-sends : Natural)
+  satisfies Remittance(
+    debits      := debits.sent,
+    credits     := credits.sent,
+    completions := completions.sent)
+
+  instructions = queue(Instruction, capacity := bounded(4)) |> carried-by(world.outbound)
+  acks         = queue(Ack, capacity := bounded(4)) |> carried-by(world.inbound)
+  debits       = queue(Debit, capacity := unbounded)
+  credits      = queue(Credit, capacity := unbounded)
+  completions  = queue(Completion, capacity := unbounded)
+  escalations  = queue(Escalation, capacity := unbounded)
+  timer        = AnyTimeTimeout(Transfer) |> fails-with(world.sender-machine)
+  journal      = TransactionalStore |> fails-with(world.sender-machine)
+  counter      = Memory |> fails-with(world.sender-machine)
+  ledger       = TransactionalStore |> fails-with(world.receiver-machine)
+
+  sender   = Sender(instructions := instructions, acks := acks, timer := timer, journal := journal,
+                    counter := counter, most-sends := most-sends, debits := debits, completions := completions,
+                    escalations := escalations) |> fails-with(world.sender-machine)
+  receiver = Receiver(instructions := instructions, acks := acks, ledger := ledger, credits := credits)
+               |> fails-with(world.receiver-machine)
+end
+
+def ideal = world(
+  sender-machine   := Machine(sender-site, rack := rack-a, crashes := at-most(1, whole-run), restart := unknown),
+  receiver-machine := Machine(receiver-site, rack := rack-b, crashes := at-most(1, whole-run), restart := unknown),
+  outbound         := Link(sender-site, receiver-site, loss := at-most(0, whole-run)),
+  inbound          := Link(receiver-site, sender-site, loss := at-most(0, whole-run)),
+  power            := no-cuts)
+
+def lossy(w : World) : World =
+  w |> with(outbound := w.outbound |> with(loss := at-most(1, whole-run)),
+            inbound  := w.inbound |> with(loss := at-most(1, whole-run)))
+
+@[check fast := 12, thorough := 24]
+def production = Banks(world := lossy(ideal), most-sends := 3)

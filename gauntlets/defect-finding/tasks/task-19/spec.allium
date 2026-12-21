@@ -1,0 +1,125 @@
+-- A loan owes fees, interest and principal. Each repayment is applied to the fees first, then the interest, then the
+-- principal; whatever is left over is held as a credit on the loan.
+
+@[check fast := 2, thorough := 3]
+dimension Money of Natural
+
+@[check fast := 1, thorough := 1]
+entity Loan
+given fees-owed(l : Loan)      : Money
+given interest-owed(l : Loan)  : Money
+given principal-owed(l : Loan) : Money
+
+@[check fast := 1, thorough := 2]
+entity Repayment
+given loan(r : Repayment)   : Loan
+given amount(r : Repayment) : Money
+  |> filter(m -> m > 0)
+
+type Allocation = allocated(r : Repayment, l : Loan, fees : Money, interest : Money, principal : Money, credit : Money)
+
+def nothing : Money = 0
+
+def of-loan(h : Sequence(Event(Allocation)), l : Loan) : Sequence(Event(Allocation)) =
+  h |> filter(x -> x.l == l)
+
+def fees-paid(h : Sequence(Event(Allocation)), l : Loan) : Money =
+  of-loan(h, l) |> map(x -> x.fees) |> reduce(nothing, (s, m) -> s + m)
+
+def interest-paid(h : Sequence(Event(Allocation)), l : Loan) : Money =
+  of-loan(h, l) |> map(x -> x.interest) |> reduce(nothing, (s, m) -> s + m)
+
+def principal-paid(h : Sequence(Event(Allocation)), l : Loan) : Money =
+  of-loan(h, l) |> map(x -> x.principal) |> reduce(nothing, (s, m) -> s + m)
+
+contract Servicing(allocations : Sequence(Event(Allocation)))
+
+  guarantee applied-once :
+    Repayment |> all(r -> allocations |> filter(x -> x.r == r) |> count <= 1)
+
+  -- Every unit of a repayment lands in exactly one place.
+  guarantee whole-amount-allocated :
+    allocations |> all(x -> x.fees + x.interest + x.principal + x.credit == amount(x.r))
+
+  guarantee no-bucket-overpaid :
+    Loan |> all(l -> fees-paid(allocations, l) <= fees-owed(l)
+                 and interest-paid(allocations, l) <= interest-owed(l)
+                 and principal-paid(allocations, l) <= principal-owed(l))
+
+  -- Interest is paid only once the fees are cleared, and principal only once the interest is.
+  guarantee in-order :
+    allocations |> all(x ->
+      (x.interest > 0 implies fees-paid(allocations |> take-before(x), x.l) + x.fees == fees-owed(x.l))
+      and (x.principal > 0 implies interest-paid(allocations |> take-before(x), x.l) + x.interest == interest-owed(x.l)))
+
+  -- Nothing is held as credit while anything is still owed.
+  guarantee credit-only-when-clear :
+    allocations |> all(x -> x.credit > 0 implies
+      principal-paid(allocations |> take-before(x), x.l) + x.principal == principal-owed(x.l))
+end
+
+component Servicer(allocations : Outgoing(Allocation))
+  satisfies Servicing(allocations := allocations.sent)
+
+  state fees-due(l : Loan)      : Money   := fees-owed(l)
+  state interest-due(l : Loan)  : Money   := interest-owed(l)
+  state principal-due(l : Loan) : Money   := principal-owed(l)
+  state applied(r : Repayment)  : Boolean := false
+
+  state to-fees(r : Repayment)      : Money := 0
+  state to-interest(r : Repayment)  : Money := 0
+  state to-principal(r : Repayment) : Money := 0
+  state to-credit(r : Repayment)    : Money := 0
+  state left(r : Repayment)         : Money := amount(r)
+
+  action apply
+    r -> when not applied(r)
+         then match left(r) >= fees-due(loan(r))
+                true  -> to-fees(r) := fees-due(loan(r))
+                false -> to-fees(r) := left(r)
+              end
+              match left(r) >= to-fees(r)
+                true  -> left(r) := left(r) - to-fees(r)
+                false -> ()
+              end
+              match left(r) >= interest-due(loan(r))
+                true  -> to-interest(r) := interest-due(loan(r))
+                false -> to-interest(r) := left(r)
+              end
+              match left(r) >= to-interest(r)
+                true  -> left(r) := left(r) - to-interest(r)
+                false -> ()
+              end
+              match left(r) >= principal-due(loan(r))
+                true  -> to-principal(r) := principal-due(loan(r))
+                false -> to-principal(r) := left(r)
+              end
+              match left(r) >= to-principal(r)
+                true  -> left(r) := left(r) - to-principal(r)
+                false -> ()
+              end
+              to-credit(r) := left(r)
+              applied(r) := true
+              allocations.send(allocated(r, loan(r), to-fees(r), to-interest(r), to-principal(r), to-credit(r)))
+              match fees-due(loan(r)) >= to-fees(r)
+                     and interest-due(loan(r)) >= to-interest(r)
+                     and principal-due(loan(r)) >= to-principal(r)
+                true  -> fees-due(loan(r)) := fees-due(loan(r)) - to-fees(r)
+                         interest-due(loan(r)) := interest-due(loan(r)) - to-interest(r)
+                         principal-due(loan(r)) := principal-due(loan(r)) - to-principal(r)
+                false -> ()
+              end
+         end
+  end
+end
+
+component Book
+  satisfies Servicing(allocations := allocations.sent)
+
+  allocations = queue(Allocation, capacity := unbounded)
+
+  servicer = Servicer(allocations := allocations)
+end
+
+@[check fast := 4, thorough := 8]
+def production = Book

@@ -1,0 +1,41 @@
+{
+  "_about": "Defect-finding gauntlet (planted-bug review). See README.md and prereg.md. keys/ is never shown to an arm.",
+  "execution": {
+    "iterations": 5,
+    "_iterations": "Runs per (arm, task) cell; at least five (prereg). Model fixed per stage and recorded with results.",
+    "author_model": null,
+    "adjudicator_model": null
+  },
+  "arms": [
+    {"id": "spec-only", "enabled": true, "_what": "R1: spec and libraries, no tool"},
+    {"id": "spec-cli", "enabled": true, "_what": "R2: as spec-only, with the allium command line on the path"},
+    {"id": "spec-skills", "enabled": true, "_what": "as spec-cli, with the v4 skills loaded and the checker live"},
+    {"id": "tool-alone", "enabled": true, "_what": "T: allium check on every declared scope of production, by script"}
+  ],
+  "tasks": [
+    {"id": "task-01", "enabled": true},
+    {"id": "task-02", "enabled": true},
+    {"id": "task-03", "enabled": true},
+    {"id": "task-04", "enabled": true},
+    {"id": "task-05", "enabled": true},
+    {"id": "task-06", "enabled": true},
+    {"id": "task-07", "enabled": true},
+    {"id": "task-08", "enabled": true},
+    {"id": "task-09", "enabled": true},
+    {"id": "task-10", "enabled": true},
+    {"id": "task-11", "enabled": true},
+    {"id": "task-12", "enabled": true},
+    {"id": "task-13", "enabled": true},
+    {"id": "task-14", "enabled": true},
+    {"id": "task-15", "enabled": true},
+    {"id": "task-16", "enabled": true},
+    {"id": "task-17", "enabled": true},
+    {"id": "task-18", "enabled": true},
+    {"id": "task-19", "enabled": true},
+    {"id": "task-20", "enabled": true},
+    {"id": "task-21", "enabled": true},
+    {"id": "task-22", "enabled": true},
+    {"id": "task-23", "enabled": true},
+    {"id": "task-24", "enabled": true}
+  ]
+}

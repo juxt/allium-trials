@@ -1,0 +1,138 @@
+-- A coordinator hands the leadership of a shared register from node to node, numbering each term. A node writes to
+-- the register with the term it was granted; the register refuses writes from an earlier term than one it has
+-- accepted. A deposed node is not told, and may go on writing.
+import store refer [RecordStore, TransactionalStore]
+import network refer [Site, Rack, Machine, Link, PowerCuts, Crashable, at-most, whole-run, unknown, no-cuts,
+                      fails-with, carried-by]
+
+@[check fast := 2, thorough := 3]
+entity Node
+
+@[check fast := 1, thorough := 2]
+entity Key
+
+@[check fast := 2, thorough := 2]
+dimension Value of Natural
+
+type Grant  = granted(n : Node, term : Natural)
+type Write  = put(n : Node, k : Key, term : Natural, v : Value)
+type Applied = applied(n : Node, k : Key, term : Natural, v : Value)
+type Refused = refused(n : Node, k : Key, term : Natural)
+
+contract Leadership(
+  grants   : Sequence(Event(Grant)),
+  accepted : Sequence(Event(Applied)))
+
+  -- No term is granted twice.
+  guarantee one-holder-per-term :
+    grants |> all(g -> (grants |> filter(x -> x.term == g.term) |> count) == 1)
+
+  -- Once a write of some term is applied, no write of an earlier term is applied after it.
+  guarantee terms-never-go-back :
+    accepted |> all(a -> accepted |> take-before(a) |> all(b -> b.term <= a.term))
+end
+
+component Coordinator(grants : Outgoing(Grant), state-store : RecordStore)
+  satisfies Crashable
+
+  state state-store.term   : Natural := 0
+  state state-store.holder : Node?   := none
+
+  action hand-over
+    n -> when holder != some(n)
+         then term := term + 1
+              holder := some(n)
+              grants.send(granted(n, term))
+         end
+  end
+
+  on crash
+    () -> ()
+  end
+end
+
+component Nodes(grants : Incoming(Grant), writes : Outgoing(Write))
+  state lease(n : Node) : Natural? := none
+
+  on grants.receive
+    granted(n, t) -> lease(n) := some(t)
+  end
+
+  action write
+    (n, k, t, v) -> when lease(n) == some(t)
+                    then writes.send(put(n, k, t, v))
+                    end
+  end
+end
+
+component Register(
+  writes    : Incoming(Write),
+  fence     : RecordStore,
+  tolerance : Natural,
+  applies   : Outgoing(Applied),
+  refusals  : Outgoing(Refused))
+  satisfies Crashable
+
+  state fence.highest : Natural := 0
+  state fence.value(k : Key) : Value? := none
+
+  on writes.receive
+    put(n, k, t, v) ->
+      match t + tolerance >= highest
+        true  -> highest := t
+                 value(k) := some(v)
+                 applies.send(applied(n, k, t, v))
+        false -> refusals.send(refused(n, k, t))
+      end
+  end
+
+  on crash
+    () -> ()
+  end
+end
+
+given coordinator-site : Site
+given node-site        : Site
+given register-site    : Site
+given rack-a           : Rack
+given rack-b           : Rack
+
+type World = world(
+  coordinator-machine : Machine,
+  register-machine    : Machine,
+  to-nodes            : Link,
+  to-register         : Link,
+  power               : PowerCuts)
+
+component Cluster(world : World, tolerance : Natural)
+  satisfies Leadership(
+    grants   := grants.sent,
+    accepted := applies.sent)
+
+  grants  = queue(Grant, capacity := bounded(2)) |> carried-by(world.to-nodes)
+  writes  = queue(Write, capacity := bounded(2)) |> carried-by(world.to-register)
+  applies  = queue(Applied, capacity := unbounded)
+  refusals = queue(Refused, capacity := unbounded)
+  terms   = TransactionalStore |> fails-with(world.coordinator-machine)
+  fence   = TransactionalStore |> fails-with(world.register-machine)
+
+  coordinator = Coordinator(grants := grants, state-store := terms) |> fails-with(world.coordinator-machine)
+  nodes       = Nodes(grants := grants, writes := writes)
+  register    = Register(writes := writes, fence := fence, tolerance := tolerance, applies := applies,
+                         refusals := refusals)
+                  |> fails-with(world.register-machine)
+end
+
+def ideal = world(
+  coordinator-machine := Machine(coordinator-site, rack := rack-a, crashes := at-most(1, whole-run), restart := unknown),
+  register-machine    := Machine(register-site, rack := rack-b, crashes := at-most(1, whole-run), restart := unknown),
+  to-nodes            := Link(coordinator-site, node-site, loss := at-most(0, whole-run)),
+  to-register         := Link(node-site, register-site, loss := at-most(0, whole-run)),
+  power               := no-cuts)
+
+def lossy(w : World) : World =
+  w |> with(to-nodes    := w.to-nodes |> with(loss := at-most(1, whole-run)),
+            to-register := w.to-register |> with(loss := at-most(1, whole-run)))
+
+@[check fast := 12, thorough := 20]
+def production = Cluster(world := lossy(ideal), tolerance := 0)

@@ -1,0 +1,89 @@
+# Defect-finding gauntlet: pre-registration (2026-12-21)
+
+Written and committed before any arm runs on any task. Anything changed after that is added below a dated line,
+never edited in place. Decisions behind it: allium-rnd `DECISIONS.md` 2026-12-21 (V1 to V3, CLI4); method from
+`frontier/increments/value-evaluation-plan-2026-12-21.md` and the pilot `frontier/value-race-2026-12-21/prereg.md`.
+
+## Question
+
+Claim C1 of the plan: on bugs whose breaking run is deep, does a reader with the spec and the tool find planted bugs
+that an equally careful reader with the spec alone misses, and does the tool alone find them? Secondary: C2 (fewer
+false alarms survive with the tool), read from the clean tasks.
+
+This first gauntlet covers two families only (CLI4): **distributed protocol** (crash, loss, interleaving) and
+**arithmetic and state**. Configuration drift and spec against code join once trace checking lands. The write-up
+says so.
+
+## Materials
+
+`tasks/task-01` to `tasks/task-24`, each a `spec.allium` and a `task.json`; protocol tasks import `libraries/`
+(network, store, time, log). Six bases (three per family), four variants each: 18 with one planted bug (9 shallow,
+9 deep), 6 clean. The bases, the key and the mapping are in `keys/`, which no arm sees. The tasks were planted blind
+(the planter never saw the skills or any tool verdict on them; each file was only checked to elaborate) and are held
+out: the skills are developed on other specimens (V3).
+
+**Depth.** Shallow: a breaking run exists inside the base's `fast` scope. Deep: the shortest breaking run needs more
+than `fast`; here every deep bug needs a second instance of the varying entity, which `thorough` gives, and none
+needs more than `thorough`. This is narrower than the plan's "ten or more steps or three or more components": the
+deep runs here are short (2 to 8 steps) but need two of something. Whether that is deep enough to separate a reader
+from the tool is part of what the result shows.
+
+## Arms
+
+Same model and runs per cell for every arm, fixed before the first run and recorded with the results; at least five
+runs per task per arm, each a fresh agent in an isolated directory holding only the task's `spec.allium` (and
+`libraries/` where imported).
+
+- **spec-only (R1).** The spec and libraries, no tool.
+- **spec-cli (R2).** As R1, with the `allium` command line on the path (the v4 checker; `allium check`).
+- **spec-skills.** As R2, with the v4 skills (tend, weed and the rest, V1) loaded and the checker live.
+- **tool-alone (T).** The checker run by script on every scope the spec declares on `production` (`fast` and
+  `thorough`), default caps, no options chosen per task, no spec edits.
+- **no-spec** is not run: these families have no code to review.
+
+Fixed prompt for the reader arms (R2 and spec-skills add one sentence naming the checker):
+
+> This directory holds a behavioural specification, `spec.allium`, and the libraries it imports. Review the design
+> for bugs: runs of the system in which one of its stated guarantees does not hold. For each bug you find, give the
+> guarantee it breaks and a concrete sequence of steps that breaks it. Report only bugs you are confident of. If you
+> find none, say so. Write your findings to `findings.md`.
+
+## Measures and adjudication
+
+As the pilot. Per run: findings matched to the key, other real bugs, false alarms; time and tokens to the first
+correct finding and in total. Per task and arm: reliability (share of runs finding the planted bug) and the worst
+run, never the mean alone. Across arms: bugs found by one arm only, in both directions. T is scored mechanically (a
+`fails` on a claim the key lists, whose shortest run contains the planted mechanism). Reader findings are scored by a
+fresh adjudicator with the key and the spec, the arm removed. A finding of a real bug the key does not list is
+replayed and recorded as "other real"; if it lies in a base, it is removed from scoring for all four of that base's
+tasks in every arm. Transcripts are scanned for reads outside the run directory; such a run is discarded and rerun.
+
+## Predictions
+
+Inference, written before any run.
+
+- **T** finds all 9 shallow bugs at `fast` and the 9 deep ones at `thorough`, with no failure on the 6 clean tasks:
+  18 of 18. The risks are reach, not logic: the allocation tasks' `fast` runs already took 5 to 25 minutes in the reads check, so its
+  `thorough` run (task-12, task-20) may be cut short by the time cap and report "unknown within"; terms above 2 and
+  sums above the scope's numbers cut some runs in the handover and fees bases, though no planted run needs them. A
+  base that fails on its own (the bases are clean by hand-reasoning only) would show as a failure on a clean task.
+- **R1** finds the shallow bugs reliably (at least four of five runs each), as in every earlier experiment; the
+  arithmetic shallow bugs (task-07, task-16, task-18, task-21) are one-line slips a careful reader checks first.
+  On the deep bugs R1 is strong where the mechanism is visible in one place: task-11 (fence per key), task-14
+  (shared counter), task-10 (last-only dedup), task-12 (missing update), task-06 (stale term). It is weaker where
+  the bug needs a library's behaviour or the order of effects across components: task-22 (a `Memory` restart in the
+  store library, combined with sequence-number dedup), task-15 (sequence advanced on acknowledgement), task-04
+  (reservation at settle), task-20 (credit carried forward, which reads like a feature). Expected R1 reliability on
+  those four: two of five or fewer for at least two of them.
+- **False alarms.** R1 raises more on the clean tasks than R2 and spec-skills, chiefly on task-02 and task-08,
+  whose `Memory` stores look like the bugged tasks' and are harmless.
+- **R2 and spec-skills** at least match R1 on every task; the gap, if any, on the four weaker deep tasks above.
+
+## Thresholds for C1 (from the plan)
+
+- **Pass:** on the 9 deep bugs, R2, spec-skills or T finds at least two that R1 finds in at most two of five runs,
+  while that arm finds each of them in at least four of five (T counts as five of five when it finds the bug), with
+  no more false alarms on the 6 clean tasks than R1.
+- **Null:** R1 finds each deep bug within one run of R2's count, or T misses a deep bug inside a scope it reports as
+  explored in full.
+- Anything between is reported as it falls, per task and per family, without a verdict on C1.

@@ -1,0 +1,195 @@
+-- A publisher sends each notice to two subscribers over links that may lose messages. Each subscriber handles a
+-- notice and acknowledges it; the publisher resends to a subscriber that has not acknowledged, and marks a notice
+-- complete once both have.
+import time refer [Timeout, AnyTimeTimeout]
+import store refer [RecordStore, TransactionalStore]
+import network refer [Site, Rack, Machine, Link, PowerCuts, Crashable, at-most, whole-run, unknown, no-cuts,
+                      fails-with, carried-by]
+
+@[check fast := 1, thorough := 2]
+entity Notice
+
+type ToA       = for-a(m : Notice)
+type ToB       = for-b(m : Notice)
+type AckA      = ack-a(m : Notice)
+type AckB      = ack-b(m : Notice)
+type HandledA  = handled-a(m : Notice)
+type HandledB  = handled-b(m : Notice)
+type Complete  = complete(m : Notice)
+type Abandoned = abandoned(m : Notice)
+
+contract Broadcast(
+  a-handled : Sequence(Event(HandledA)),
+  b-handled : Sequence(Event(HandledB)),
+  completes : Sequence(Event(Complete)))
+
+  -- A notice is marked complete only once both subscribers have handled it.
+  guarantee complete-only-if-handled-by-both :
+    completes |> all(e -> (a-handled |> filter(x -> x.m == e.m) |> count) >= 1
+                      and (b-handled |> filter(x -> x.m == e.m) |> count) >= 1)
+
+  guarantee a-handles-once :
+    Notice |> all(m -> a-handled |> filter(x -> x.m == m) |> count <= 1)
+
+  guarantee b-handles-once :
+    Notice |> all(m -> b-handled |> filter(x -> x.m == m) |> count <= 1)
+end
+
+type Stage = unsent | open | closed
+
+component Publisher(
+  to-a      : Outgoing(ToA),
+  to-b      : Outgoing(ToB),
+  from-a    : Incoming(AckA),
+  from-b    : Incoming(AckB),
+  timer     : Timeout(Notice),
+  progress  : RecordStore,
+  most-sends : Natural,
+  completes : Outgoing(Complete),
+  abandons  : Outgoing(Abandoned))
+  satisfies Crashable
+
+  state progress.stage(m : Notice)   : Stage   := unsent
+  state progress.acks(m : Notice)    : Natural := 0
+  state progress.sends(m : Notice)   : Natural := 0
+
+  action publish
+    m -> when stage(m) == unsent
+         then to-a.send(for-a(m))
+              to-b.send(for-b(m))
+              stage(m) := open
+              sends(m) := 1
+              timer.set(m)
+         end
+  end
+
+  on from-a.receive
+    ack-a(m) ->
+      match stage(m) == open
+        true  -> acks(m) := acks(m) + 1
+                 match acks(m) >= 2
+                   true  -> stage(m) := closed
+                            timer.cancel(m)
+                            completes.send(complete(m))
+                   false -> ()
+                 end
+        false -> ()
+      end
+  end
+
+  on from-b.receive
+    ack-b(m) ->
+      match stage(m) == open
+        true  -> acks(m) := acks(m) + 1
+                 match acks(m) >= 2
+                   true  -> stage(m) := closed
+                            timer.cancel(m)
+                            completes.send(complete(m))
+                   false -> ()
+                 end
+        false -> ()
+      end
+  end
+
+  on timer.fires
+    m ->
+      match stage(m) == open
+        true ->
+          match sends(m) < most-sends
+            true  -> to-a.send(for-a(m))
+                     to-b.send(for-b(m))
+                     sends(m) := sends(m) + 1
+                     timer.set(m)
+            false -> stage(m) := closed
+                     abandons.send(abandoned(m))
+          end
+        false -> ()
+      end
+  end
+
+  on crash
+    () -> ()
+  end
+end
+
+component SubscriberA(inbox : Incoming(ToA), acks : Outgoing(AckA), handled : Outgoing(HandledA))
+  state done(m : Notice) : Boolean := false
+
+  on inbox.receive
+    for-a(m) ->
+      match done(m)
+        true  -> acks.send(ack-a(m))
+        false -> done(m) := true
+                 handled.send(handled-a(m))
+                 acks.send(ack-a(m))
+      end
+  end
+end
+
+component SubscriberB(inbox : Incoming(ToB), acks : Outgoing(AckB), handled : Outgoing(HandledB))
+  state done(m : Notice) : Boolean := false
+
+  on inbox.receive
+    for-b(m) ->
+      match done(m)
+        true  -> acks.send(ack-b(m))
+        false -> done(m) := true
+                 handled.send(handled-b(m))
+                 acks.send(ack-b(m))
+      end
+  end
+end
+
+given hub-site : Site
+given a-site   : Site
+given b-site   : Site
+given rack     : Rack
+
+type World = world(
+  hub     : Machine,
+  out-a   : Link,
+  out-b   : Link,
+  back-a  : Link,
+  back-b  : Link,
+  power   : PowerCuts)
+
+component Fanout(world : World, most-sends : Natural)
+  satisfies Broadcast(
+    a-handled := a-handled.sent,
+    b-handled := b-handled.sent,
+    completes := completes.sent)
+
+  to-a      = queue(ToA, capacity := bounded(4)) |> carried-by(world.out-a)
+  to-b      = queue(ToB, capacity := bounded(4)) |> carried-by(world.out-b)
+  from-a    = queue(AckA, capacity := bounded(4)) |> carried-by(world.back-a)
+  from-b    = queue(AckB, capacity := bounded(4)) |> carried-by(world.back-b)
+  a-handled = queue(HandledA, capacity := unbounded)
+  b-handled = queue(HandledB, capacity := unbounded)
+  completes = queue(Complete, capacity := unbounded)
+  abandons  = queue(Abandoned, capacity := unbounded)
+  timer     = AnyTimeTimeout(Notice) |> fails-with(world.hub)
+  progress  = TransactionalStore |> fails-with(world.hub)
+
+  publisher = Publisher(to-a := to-a, to-b := to-b, from-a := from-a, from-b := from-b, timer := timer,
+                        progress := progress, most-sends := most-sends, completes := completes,
+                        abandons := abandons) |> fails-with(world.hub)
+  a = SubscriberA(inbox := to-a, acks := from-a, handled := a-handled)
+  b = SubscriberB(inbox := to-b, acks := from-b, handled := b-handled)
+end
+
+def ideal = world(
+  hub    := Machine(hub-site, rack := rack, crashes := at-most(1, whole-run), restart := unknown),
+  out-a  := Link(hub-site, a-site, loss := at-most(0, whole-run)),
+  out-b  := Link(hub-site, b-site, loss := at-most(0, whole-run)),
+  back-a := Link(a-site, hub-site, loss := at-most(0, whole-run)),
+  back-b := Link(b-site, hub-site, loss := at-most(0, whole-run)),
+  power  := no-cuts)
+
+def lossy(w : World) : World =
+  w |> with(out-a  := w.out-a |> with(loss := at-most(1, whole-run)),
+            out-b  := w.out-b |> with(loss := at-most(1, whole-run)),
+            back-a := w.back-a |> with(loss := at-most(1, whole-run)),
+            back-b := w.back-b |> with(loss := at-most(1, whole-run)))
+
+@[check fast := 12, thorough := 24]
+def production = Fanout(world := lossy(ideal), most-sends := 3)
