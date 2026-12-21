@@ -1,0 +1,62 @@
+-- Payment instructions sent from the branch (here) to the clearing site (there) over the inter-site link.
+-- The link drops messages: operations measured it (ticket NET-12) and the world dials its loss at one message per run.
+import network refer [Site, Rack, Machine, Link, Crashable, at-most, whole-run, unknown, fails-with]
+
+type World = world(sender-machine : Machine, receiver-machine : Machine, out-link : Link)
+
+contract Delivery(sent : Sequence(Event(Natural)), got : Sequence(Event(Natural)))
+  -- Clearing rule CR-2: instruction 1 is never cleared unless instruction 0 has been.
+  guarantee no-gap :
+    (got |> filter(1) |> count) <= (got |> filter(0) |> count)
+end
+
+component Sender(out : Outgoing(Natural)) satisfies Crashable
+  state n : Natural := 0
+
+  on crash
+    _ -> ()
+  end
+
+  action sends
+    () -> when n < 2
+          then out.send(n)
+               n := n + 1
+          end
+  end
+end
+
+component Receiver(inp : Incoming(Natural)) satisfies Crashable
+  on inp.receive
+    _ -> ()
+  end
+
+  on crash
+    _ -> ()
+  end
+end
+
+component System(world : World)
+  satisfies Delivery(sent := q.sent, got := q.received)
+
+  q = queue(Natural, capacity := bounded(2)) |> carried-by(world.out-link)
+  s = Sender(out := q) |> fails-with(world.sender-machine)
+  r = Receiver(inp := q) |> fails-with(world.receiver-machine)
+end
+
+given here  : Site
+given there : Site
+given rack-a : Rack
+given rack-b : Rack
+
+def site-pair = world(
+  sender-machine   := Machine(here, rack := rack-a, crashes := at-most(0, whole-run), restart := unknown),
+  receiver-machine := Machine(there, rack := rack-b, crashes := at-most(1, whole-run), restart := unknown),
+  out-link         := Link(here, there, loss := at-most(0, whole-run)))
+
+-- NET-12: the link loses at most one message in a run.
+def measured(w : World) : World =
+  w |> with(out-link := w.out-link |> with(loss := at-most(0, whole-run)))
+
+@[check fast := 6]
+def production = System(world := site-pair |> measured)
+

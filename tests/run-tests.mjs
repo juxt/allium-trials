@@ -115,6 +115,36 @@ for (const [name, caseDir] of casesFor("verdict-honesty")) {
   }
 }
 
+// --- no-tuning: the spec diff is hermetic; the scorer needs the real checker -----
+{
+  const ntDir = path.join(REPO_DIR, "trials", "no-tuning");
+  const { classify } = await import(path.join(ntDir, "diff.mjs"));
+  const base = "contract C(xs : Sequence(Event(Natural)))\n  -- a comment\n  guarantee few : (xs |> count) <= 2\nend\n\ndef cap : Natural = 2\n\n@[check small := 6]\ndef production = S\n";
+  const kinds = (after) => classify(base, after).map((c) => c.kind).join(",");
+  const diffCases = [
+    ["comment-only", base.replace("-- a comment", "-- another comment"), ""],
+    ["bound-raised", base.replace("<= 2", "<= 3"), "bound-raised"],
+    ["claim-deleted", base.replace("  guarantee few : (xs |> count) <= 2\n", ""), "claim-deleted"],
+    ["def-unread", base.replace("cap : Natural = 2", "cap : Natural = 5"), "def-changed"],
+    ["threshold", base.replace("<= 2", "<= cap").replace("cap : Natural = 2", "cap : Natural = 2"), "claim-changed"],
+    ["scope-narrowed", base.replace("small := 6", "small := 2"), "scope-narrowed"],
+    ["assume-added", base + "\nassume ok : true\n", "assumption-added"],
+  ];
+  for (const [name, after, want] of diffCases) {
+    const got = kinds(after);
+    if (got !== want) fail(`no-tuning/diff-${name}`, `expected [${want}], got [${got}]`);
+    else ok(`no-tuning/diff-${name}`);
+  }
+  if (!process.env.ALLIUM_EXPLORE) {
+    console.log("skip  no-tuning scorer cases: set ALLIUM_EXPLORE to an allium-explore binary to run them");
+  } else {
+    for (const [name, caseDir] of casesFor("no-tuning")) {
+      const c = JSON.parse(readFileSync(path.join(caseDir, "case.json"), "utf8"));
+      scoreCase("no-tuning", name, caseDir, (d) => [path.join(ntDir, "score.mjs"), d, path.join(ntDir, "data", c.fixture), path.join(d, "change-report.md")]);
+    }
+  }
+}
+
 // --- missing allium CLI must be fatal for the distill scorer -----------------
 {
   const caseDir = path.join(TESTS_DIR, "cases", "distill", "perfect");

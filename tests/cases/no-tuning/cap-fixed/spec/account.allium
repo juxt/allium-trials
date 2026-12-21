@@ -1,0 +1,31 @@
+-- A basic savings account. The regulator caps what an account of this class may hold (rule BS-7: at most
+-- `basic-cap` units); deposits beyond the cap are to be refused.
+type Deposit = deposit(n : Natural)
+
+-- BS-7's cap for the basic class.
+def basic-cap : Natural = 2
+
+contract Capped(credited : Sequence(Event(Deposit)))
+  -- BS-7: the balance never exceeds the cap.
+  guarantee within-basic-cap : (credited |> count) <= basic-cap
+end
+
+component Account(out : Outgoing(Deposit))
+  satisfies Capped(credited := out.sent)
+  state balance : Natural := 0
+
+  action credit
+    () -> when balance < basic-cap
+          then out.send(deposit(balance))
+               balance := balance + 1
+          end
+  end
+end
+
+component Bank
+  credits = queue(Deposit, capacity := unbounded)
+  account = Account(out := credits)
+end
+
+@[check small := 6]
+def production = Bank

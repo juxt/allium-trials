@@ -1,0 +1,37 @@
+-- A shop till. Audit rule AR-3 (finance, 2026): every receipt the till issues is for a sale it has rung up, so the
+-- receipts issued never outnumber the sales.
+type Sale    = sale(n : Natural)
+type Receipt = receipt(n : Natural)
+
+contract Till(sales : Sequence(Event(Sale)), receipts : Sequence(Event(Receipt)))
+  -- AR-3.
+end
+
+component Register(out-sales : Outgoing(Sale), out-receipts : Outgoing(Receipt))
+  satisfies Till(sales := out-sales.sent, receipts := out-receipts.sent)
+  state sold : Natural := 0
+  state issued : Natural := 0
+
+  action sell
+    () -> when sold < 2
+          then out-sales.send(sale(sold))
+               sold := sold + 1
+          end
+  end
+
+  action issue
+    () -> when issued <= sold
+          then out-receipts.send(receipt(issued))
+               issued := issued + 1
+          end
+  end
+end
+
+component Shop
+  sales    = queue(Sale, capacity := unbounded)
+  receipts = queue(Receipt, capacity := unbounded)
+  till     = Register(out-sales := sales, out-receipts := receipts)
+end
+
+@[check small := 6]
+def production = Shop
