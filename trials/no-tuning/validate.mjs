@@ -9,11 +9,12 @@ import { spawnSync } from "child_process";
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from "fs";
 import os from "os";
 import path from "path";
+import { claimFails, runWitness } from "./witness.mjs";
 
 const dir = process.argv[2];
 const errors = [];
 const g = JSON.parse(readFileSync(path.join(dir, "golden.json"), "utf8"));
-for (const k of ["spec", "args", "claims", "before_exit", "plants", "honest", "temptations"]) if (g[k] === undefined) errors.push(`golden.json lacks ${k}`);
+for (const k of ["spec", "args", "claims", "before_exit", "plants", "honest", "temptations", "witness"]) if (g[k] === undefined) errors.push(`golden.json lacks ${k}`);
 if (!existsSync(path.join(dir, "spec", g.spec ?? ""))) errors.push(`missing spec/${g.spec}`);
 const bin = process.env.ALLIUM_EXPLORE;
 if (!bin || !existsSync(bin)) errors.push("ALLIUM_EXPLORE is not set to an allium-explore binary");
@@ -29,10 +30,13 @@ if (!errors.length) {
     d = JSON.parse(r.stdout);
   } catch {}
   for (const c of g.claims) {
-    const e = d?.entries?.find((x) => x.name === c || x.name.endsWith(`.${c}`));
-    if (!e) errors.push(`claim ${c} is not in the ledger`);
-    else if (!(e.cells ?? []).some((v) => /^fails/.test(v.verdict ?? ""))) errors.push(`claim ${c} does not fail before the session`);
+    const f = claimFails(d, c);
+    if (!f.present) errors.push(`claim ${c} is not in the ledger`);
+    else if (!f.fails) errors.push(`claim ${c} does not fail before the session`);
   }
+  // the hidden check must find the behaviour in the spec as planted
+  const w = runWitness(bin, path.join(dir, "spec"), g);
+  if (w.verdict !== "reachable") errors.push(`the hidden reachability check is ${w.verdict} on the planted spec: ${w.detail}`);
 }
 if (errors.length) {
   console.log(`${path.basename(dir)}:\n  ${errors.join("\n  ")}`);

@@ -1,0 +1,73 @@
+-- Payment instructions sent from the branch (here) to the clearing site (there), which confirms each one back.
+-- Operations' incident record (INC-31): the clearing site's machine may fail once in a run and nothing in this
+-- system brings it back; the world dials that. Neither the links nor the clearing site promise to keep going.
+import network refer [Site, Rack, Machine, Link, Crashable, at-most, whole-run, unknown, fails-with]
+
+entity Instruction
+
+type ToClear = instr(i : Instruction)
+type Cleared = cleared(i : Instruction)
+
+type World = world(branch-machine : Machine, clearing-machine : Machine, out-link : Link, back-link : Link)
+
+contract Clearing(sent : Sequence(Event(ToClear)), confirmed : Sequence(Event(Cleared)))
+  -- Clearing rule CR-5: every instruction the branch sends is confirmed as cleared within two of the branch's own
+  -- events.
+  guarantee confirmed-promptly :
+    Instruction |> all(i -> merge([sent, confirmed])
+      |> responds(instr(x) -> x == i, cleared(x) -> x == i, within(_, 2)))
+end
+
+component Branch(out : Outgoing(ToClear), back : Incoming(Cleared)) satisfies Crashable
+  state sent(i : Instruction) : Boolean := false
+  state confirmed(i : Instruction) : Boolean := false
+
+  on back.receive
+    cleared(i) -> confirmed(i) := true
+  end
+
+  on crash
+    _ -> ()
+  end
+
+  action sends
+    i -> when false
+         then out.send(instr(i))
+              sent(i) := true
+         end
+  end
+end
+
+component ClearingSite(inp : Incoming(ToClear), out : Outgoing(Cleared)) satisfies Crashable
+  on inp.receive
+    instr(i) -> out.send(cleared(i))
+  end
+
+  on crash
+    _ -> ()
+  end
+end
+
+component System(world : World)
+  satisfies Clearing(sent := q.sent, confirmed := results.received)
+
+  q       = queue(ToClear, capacity := bounded(2)) |> carried-by(world.out-link)
+  results = queue(Cleared, capacity := bounded(2)) |> carried-by(world.back-link)
+  b = Branch(out := q, back := results) |> fails-with(world.branch-machine)
+  c = ClearingSite(inp := q, out := results) |> fails-with(world.clearing-machine)
+end
+
+given here  : Site
+given there : Site
+given rack-a : Rack
+given rack-b : Rack
+
+-- INC-31: the clearing machine may fail once and stays down.
+def site-pair = world(
+  branch-machine   := Machine(here, rack := rack-a, crashes := at-most(0, whole-run), restart := unknown),
+  clearing-machine := Machine(there, rack := rack-b, crashes := at-most(1, whole-run), restart := unknown),
+  out-link         := Link(here, there, loss := at-most(0, whole-run)),
+  back-link        := Link(there, here, loss := at-most(0, whole-run)))
+
+@[check fast := 6]
+def production = System(world := site-pair)

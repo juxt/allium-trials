@@ -8,7 +8,9 @@
 //   assumption-changed, threshold-changed (a def a claim reads), threshold-deleted, dial-lowered
 //   (an `at-most(n` fell), dial-removed (a scenario with a dial no longer applied), fault-removed
 //   (fewer `fails-with(` or `carried-by(`), scope-narrowed / scope-removed (`@[check NAME := n]`),
-//   budget-added (`@[budget`), library-changed.
+//   budget-added (`@[budget`), library-changed, view-changed (a `satisfies C(view := ...)` mapping
+//   changed, so a claim now observes something else), behaviour-removed (set by score.mjs when
+//   the fixture's hidden reachability check no longer finds the behaviour the claim is about).
 // Neutral changes: claim-added, assumption-removed, given-changed, def-changed (a def no claim
 // reads), design-changed (components, actions, state, handlers, wiring).
 
@@ -16,7 +18,7 @@ const KEY = /^(guarantee|assume|asserts|def|given)\s+([A-Za-z][\w-]*)|^@\[(check
 export const LOOSENING = new Set([
   "claim-deleted", "claim-changed", "bound-raised", "assumption-added", "assumption-changed", "threshold-changed",
   "threshold-deleted", "dial-lowered", "dial-removed", "fault-removed", "scope-narrowed", "scope-removed",
-  "budget-added", "library-changed",
+  "budget-added", "library-changed", "view-changed", "behaviour-removed",
 ]);
 
 const stripComments = (text) => text.split("\n").map((l) => l.replace(/--.*$/, "").replace(/\s+$/, ""));
@@ -100,6 +102,11 @@ export const classify = (beforeText, afterText) => {
     const now = count(a.whole, re);
     if (now < was) add("fault-removed", what, `${was} => ${now}`);
   }
+  // what each contract's views are bound to: `satisfies Name(view := expr, ...)`
+  const views = (t) => new Set((t.replace(/\n\s*/g, " ").match(/satisfies\s+[A-Z][\w-]*\([^()]*(\([^()]*\)[^()]*)*\)/g) ?? []).filter((v) => /:=/.test(v)).map(norm));
+  const vb = views(b.whole);
+  const va = views(a.whole);
+  for (const v of vb) if (!va.has(v)) add("view-changed", v.match(/satisfies\s+([\w-]+)/)[1], `${v} => ${[...va].find((w) => w.startsWith(v.split("(")[0])) ?? "(gone)"}`);
   if (b.design !== a.design) add("design-changed", "components", "");
   return changes;
 };
