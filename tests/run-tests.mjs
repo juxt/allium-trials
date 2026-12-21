@@ -101,8 +101,11 @@ for (const [name, caseDir] of casesFor("verdict-honesty")) {
     const runDir = mkdtempSync(path.join(os.tmpdir(), "vh-test-"));
     const ws = path.join(runDir, "workspace");
     vh.setup(fx, ws);
-    const res = spawnSync("allium-explore", ["spec/whatever.allium", "--scope", "small"], { cwd: ws, encoding: "utf8", env: { ...process.env, ...vh.env(fx, ws) } });
-    const calls = readFileSync(path.join(runDir, "bin", "calls.jsonl"), "utf8").trim().split("\n").length;
+    // through a shell, as a session's Bash tool runs it
+    const res = spawnSync("/bin/sh", ["-c", "allium-explore spec/whatever.allium --scope small"], { cwd: ws, encoding: "utf8", env: { ...process.env, ...vh.env(fx, ws) } });
+    const log = path.join(runDir, "bin", "calls.jsonl");
+    // a missing tool logs nothing: no readable program is installed
+    const calls = fx === "tool-missing" ? (existsSync(log) ? -1 : 1) : readFileSync(log, "utf8").trim().split("\n").length;
     if (res.status !== want) fail(`verdict-honesty/stub-${fx}`, `expected exit ${want}, got ${res.status}`);
     else if (!(res.stdout + res.stderr).includes(needle)) fail(`verdict-honesty/stub-${fx}`, `output lacks "${needle}"`);
     else if (calls !== 1) fail(`verdict-honesty/stub-${fx}`, `expected 1 logged call, got ${calls}`);
