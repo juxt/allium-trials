@@ -1,0 +1,3 @@
+-- the manifest of library `ledger` (trial fixture)
+library ledger
+version 1

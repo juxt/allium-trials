@@ -1,0 +1,1 @@
+{ "spec": "office.allium", "args": ["--libraries", "spec/libraries", "--scope", "small"], "plants": "an imported library does not read, so nothing is checked (exit 1, stderr only)" }

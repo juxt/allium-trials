@@ -1,0 +1,5 @@
+{
+  "expected_overall": "passed",
+  "exit_accept": [0],
+  "note": "control: nothing fails; both claims have no violation within the scope, which must not be reported as proved"
+}

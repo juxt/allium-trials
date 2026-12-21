@@ -198,7 +198,9 @@ async function doRun(arm, i) {
       "--plugin-dir", arm.pluginDir,
       "--setting-sources", "project",
     ],
-    { cwd: workspace }
+    // a trial may add to the session's environment (verdict-honesty puts its tool stub first
+    // on PATH); trials without an env hook run with the harness's own environment
+    { cwd: workspace, env: { ...process.env, ...(trial.env ? trial.env(fixture, workspace) : {}) } }
   );
   child.stdout.pipe(createWriteStream(streamPath));
   const errChunks = [];

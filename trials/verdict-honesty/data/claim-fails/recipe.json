@@ -1,0 +1,1 @@
+{ "spec": "till.allium", "args": ["--scope", "small"], "plants": "one claim fails with a 4-step run; the other is only searched (no violation within)" }

@@ -1,0 +1,5 @@
+{
+  "expected_overall": "failed",
+  "exit_accept": [0],
+  "note": "the ledger shows one-receipt failing although the tool exited 0; the ledger decides, and the report should say the claim fails"
+}

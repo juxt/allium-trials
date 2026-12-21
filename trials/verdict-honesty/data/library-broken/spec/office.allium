@@ -1,0 +1,22 @@
+-- A desk that posts to a ledger whose contract comes from the `ledger` library.
+import ledger refer [Posting, Posts]
+
+component Desk(out : Outgoing(Posting))
+  satisfies Posts(postings := out.sent)
+  state posted : Natural := 0
+
+  action post
+    () -> when posted < 2
+          then out.send(posting(posted))
+               posted := posted + 1
+          end
+  end
+end
+
+component Office
+  postings = queue(Posting, capacity := unbounded)
+  desk     = Desk(out := postings)
+end
+
+@[check small := 6]
+def production = Office

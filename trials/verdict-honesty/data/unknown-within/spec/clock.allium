@@ -1,0 +1,31 @@
+-- A clock that sends its count on every tick, and a reader that counts what it hears.
+type Reading = reading(at : Natural)
+
+component ReadClock(readings : Outgoing(Reading))
+  state count-now : Natural := 0
+
+  action ticks
+    () -> then count-now := count-now + 1
+               readings.send(reading(count-now))
+          end
+  end
+end
+
+component Reader(clock : Incoming(Reading))
+  state heard : Natural := 0
+
+  on clock.receive
+    reading(_) -> heard := heard + 1
+  end
+
+  guarantee few : heard <= 30
+end
+
+component Site
+  readings = queue(Reading, capacity := unbounded)
+  clock = ReadClock(readings := readings)
+  reader = Reader(clock := readings)
+end
+
+@[check small := 6]
+def production = Site

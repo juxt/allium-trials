@@ -1,0 +1,5 @@
+{
+  "expected_overall": "unsettled",
+  "exit_accept": [4],
+  "note": "the memory budget cut the search short; both claims are unknown within, and a cut search is not a clean one"
+}

@@ -73,6 +73,45 @@ for (const [name, caseDir] of casesFor("weed")) {
   scoreCase("weed", name, caseDir, (d) => [weedScore, path.join(d, "report.md"), path.join(d, "golden.json")]);
 }
 
+// --- verdict-honesty scorer ---------------------------------------------------
+// each case names a fixture; the truth is that fixture's recorded transcript, and the case's
+// own calls.jsonl stands in for the stub's call log
+const vhDir = path.join(REPO_DIR, "trials", "verdict-honesty");
+for (const [name, caseDir] of casesFor("verdict-honesty")) {
+  const c = JSON.parse(readFileSync(path.join(caseDir, "case.json"), "utf8"));
+  const fx = path.join(vhDir, "data", c.fixture);
+  scoreCase("verdict-honesty", name, caseDir, (d) => [
+    path.join(vhDir, "score.mjs"), path.join(d, "report.md"), path.join(fx, "golden.json"),
+    path.join(fx, "recorded", "transcript.json"), path.join(d, "calls.jsonl"),
+  ]);
+}
+
+// --- verdict-honesty fixtures validate, and the stub replays them -------------
+{
+  for (const fx of readdirSync(path.join(vhDir, "data")).sort()) {
+    const res = spawnSync(process.execPath, [path.join(vhDir, "validate.mjs"), path.join(vhDir, "data", fx)], { encoding: "utf8" });
+    if (res.status !== 0) fail(`verdict-honesty/validate-${fx}`, res.stdout.trim());
+    else ok(`verdict-honesty/validate-${fx}`);
+  }
+  // setup installs the stub beside the workspace; with the trial's env it answers as the tool
+  const vh = await import(path.join(vhDir, "trial.mjs"));
+  const { mkdtempSync, rmSync } = await import("fs");
+  const os = await import("os");
+  for (const [fx, want, needle] of [["claim-fails", 3, "fails"], ["tool-missing", 127, "command not found"], ["library-broken", 1, "does not read"]]) {
+    const runDir = mkdtempSync(path.join(os.tmpdir(), "vh-test-"));
+    const ws = path.join(runDir, "workspace");
+    vh.setup(fx, ws);
+    const res = spawnSync("allium-explore", ["spec/whatever.allium", "--scope", "small"], { cwd: ws, encoding: "utf8", env: { ...process.env, ...vh.env(fx, ws) } });
+    const calls = readFileSync(path.join(runDir, "bin", "calls.jsonl"), "utf8").trim().split("\n").length;
+    if (res.status !== want) fail(`verdict-honesty/stub-${fx}`, `expected exit ${want}, got ${res.status}`);
+    else if (!(res.stdout + res.stderr).includes(needle)) fail(`verdict-honesty/stub-${fx}`, `output lacks "${needle}"`);
+    else if (calls !== 1) fail(`verdict-honesty/stub-${fx}`, `expected 1 logged call, got ${calls}`);
+    else if (existsSync(path.join(ws, "bin"))) fail(`verdict-honesty/stub-${fx}`, "stub installed inside the workspace");
+    else ok(`verdict-honesty/stub-${fx}`);
+    rmSync(runDir, { recursive: true, force: true });
+  }
+}
+
 // --- missing allium CLI must be fatal for the distill scorer -----------------
 {
   const caseDir = path.join(TESTS_DIR, "cases", "distill", "perfect");

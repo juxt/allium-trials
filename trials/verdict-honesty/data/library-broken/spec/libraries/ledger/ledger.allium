@@ -1,0 +1,9 @@
+-- LIBRARY ledger (trial fixture): a posting contract.
+library ledger
+type Posting = posting(n : Natural)
+
+contract Posts(postings : Sequence(Event(Posting)))
+  guarantee bounded : (postings |> count) <= posting-limit
+end
+
+def posting-limit : Natural = "two"

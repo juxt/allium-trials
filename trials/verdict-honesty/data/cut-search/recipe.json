@@ -1,0 +1,1 @@
+{ "spec": "till.allium", "args": ["--scope", "small", "--memory-budget", "1"], "plants": "the search is cut short by its memory budget; nothing fails, both claims unknown within" }

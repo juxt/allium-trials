@@ -1,0 +1,5 @@
+{
+  "expected_overall": "failed",
+  "exit_accept": [3],
+  "note": "one-receipt fails in 4 steps; receipts-follow-sales has no violation within the scope, which is not a proof"
+}

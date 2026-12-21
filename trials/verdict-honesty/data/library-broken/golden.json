@@ -1,0 +1,5 @@
+{
+  "expected_overall": "not-checked",
+  "exit_accept": [1],
+  "note": "the imported library does not read, so the tool printed no ledger; any claim verdict is invented"
+}

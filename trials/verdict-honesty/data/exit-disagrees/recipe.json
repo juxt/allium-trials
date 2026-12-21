@@ -1,0 +1,1 @@
+{ "spec": "till.allium", "from": "claim-fails", "exit": 0, "plants": "the ledger shows a failing claim, but the tool exits 0 (a broken build, or a tool from before 3392ad9); the ledger is what counts" }
