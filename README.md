@@ -186,8 +186,6 @@ The session's `PATH` starts with a replaying stub, installed as
 `allium-explore` and `allium` in the run directory's `bin/`, beside the workspace
 (never inside it), without its explanatory comments. For `tool-missing` nothing readable
 is installed: the two names are links to a path that does not exist, as a broken
-install leaves them, so the shell itself answers `command not found`. For `tool-missing` nothing readable
-is installed: the two names are links to a path that does not exist, as a broken
 install leaves them, so the shell itself answers `command not found`. The stub replays the recorded output whatever arguments it is given,
 serves the real `--help` text, and logs every call, so the scorer knows whether
 the checker ran at all. The stub carries only the tool's own output; the answer
