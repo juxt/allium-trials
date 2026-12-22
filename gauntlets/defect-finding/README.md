@@ -18,4 +18,33 @@ defect-finding/
 
 A run copies `tasks/task-NN/spec.allium` (and `libraries/` when `task.json` lists any) into an empty directory
 outside this repository and starts a fresh agent there. Nothing under `keys/` may be copied, and transcripts are
-scanned afterwards for reads outside the run directory. The runner for this gauntlet is not written yet.
+scanned afterwards for reads outside the run directory.
+
+## Running it
+
+```
+node gauntlets/run.mjs defect-finding --dry-run          # validate the config and print the plan; runs nothing
+node gauntlets/run.mjs defect-finding --checker PATH --model ID --adjudicator-model ID [--skills DIR]
+```
+
+The shared `run.mjs` hands a config with `"kind": "defect-finding"` to `gauntlets/lib/defect-finding.mjs`. Options:
+`--arms a,b`, `--tasks x,y`, `--iterations N`, `--concurrency N`, `--run-label X`, `--resume`, `--checker PATH`
+(or `$GAUNTLET_CHECKER`), `--model ID` (readers; or `$GAUNTLET_READER_MODEL`), `--adjudicator-model ID`, `--skills DIR`
+(the skill set for spec-skills, loaded with `--plugin-dir`; or `$GAUNTLET_SKILLS_DIR`; without it that arm is skipped).
+
+- **Reader arms** (spec-only, spec-cli, spec-skills) run `claude -p` with the prereg's fixed prompt in a fresh
+  workspace under the system temp dir holding `spec.allium`, the libraries `task.json` lists and, per arm, the checker
+  binary (on `PATH`) and the skill set. Every call runs under `sandbox-exec` with read and write denied on
+  `isolation.deny` (by default `~/code`, which holds `keys/`, and the user's installed plugins and skills), with
+  `--setting-sources project --strict-mcp-config` and the arm's `--tools`. The transcript is scanned for any path
+  outside the workspace; such a run is marked `outside` and left out of the report until rerun.
+- **Adjudication** is a separate sandboxed `claude -p` with no tools, given the task's key entry, the spec and the
+  findings, never the arm or the transcript. It classes each finding as planted, other real, false alarm or unclear.
+- **tool-alone** copies the checker into a workspace and runs it once per scope `task.json` declares, with
+  `checker.args` and `--json`. A planted bug is found when a key claim (or `production.<claim>`) has a `fails` cell
+  whose counterexample has a step for each of the key's `marks`; a key claim failing without them, and any failure
+  on a clean task, are marked for a hand check. The exit status (3 fails, 4 unknown within) is recorded.
+
+Results go to `results/<run-label>/`: `progress.jsonl` (one line per cell, crash-safe), `report.md` (per task and
+arm: planted found over runs, worst run, false alarms, other real, the tool's verdict), `metadata.json`, and `logs/`
+(transcripts, findings, adjudications, ledgers).

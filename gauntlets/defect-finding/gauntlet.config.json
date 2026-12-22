@@ -1,41 +1,166 @@
 {
-  "_about": "Defect-finding gauntlet (planted-bug review). See README.md and prereg.md. keys/ is never shown to an arm.",
+  "_about": "Defect-finding gauntlet (planted-bug review). Run: node gauntlets/run.mjs defect-finding [--dry-run]. See README.md and prereg.md. keys/ is never shown to an arm.",
+  "kind": "defect-finding",
+  "run_label": "run-001",
   "execution": {
     "iterations": 5,
-    "_iterations": "Runs per (arm, task) cell; at least five (prereg). Model fixed per stage and recorded with results.",
-    "author_model": null,
-    "adjudicator_model": null
+    "_iterations": "Reader runs per (arm, task) cell; at least five (prereg). The tool-alone arm runs once per task (deterministic).",
+    "concurrency": 1,
+    "_concurrency": "Cells at once. Keep 1 unless the machine-wide heavy lock is free: concurrent workspaces share the temp dir.",
+    "reader_model": null,
+    "adjudicator_model": null,
+    "_models": "Fixed per stage before the first run and recorded with the results (prereg). Override with --model and --adjudicator-model.",
+    "reader_timeout_s": 1800
+  },
+  "checker": {
+    "path": null,
+    "_path": "The checker binary (today allium-tools target/release/allium-explore; later `allium`). Override with --checker or $GAUNTLET_CHECKER. Rebuild at a recorded commit first: exit 3/4 need allium-tools 3392ad9 or later.",
+    "command": "allium-explore",
+    "sentence": "The checker `allium-explore` is on your path; `allium-explore --help` describes it, and the libraries the spec imports are in `libraries/`.",
+    "args": [
+      "--state-cap",
+      "50000000",
+      "--no-proof-record",
+      "--no-cache"
+    ],
+    "timeout_s": 3600
+  },
+  "isolation": {
+    "deny": [
+      "~/code",
+      "~/.claude/plugins",
+      "~/.claude/skills"
+    ],
+    "_deny": "sandbox-exec denies read and write on these for every reader, adjudicator and tool run. ~/code holds keys/ and the skill sources; the two ~/.claude paths hold the user's installed plugins and skills."
   },
   "arms": [
-    {"id": "spec-only", "enabled": true, "_what": "R1: spec and libraries, no tool"},
-    {"id": "spec-cli", "enabled": true, "_what": "R2: as spec-only, with the allium command line on the path"},
-    {"id": "spec-skills", "enabled": true, "_what": "as spec-cli, with the v4 skills loaded and the checker live"},
-    {"id": "tool-alone", "enabled": true, "_what": "T: allium check on every declared scope of production, by script"}
+    {
+      "id": "spec-only",
+      "enabled": true,
+      "kind": "reader",
+      "tools": "Read,Write,Glob,Grep",
+      "_what": "R1: spec and libraries, no tool"
+    },
+    {
+      "id": "spec-cli",
+      "enabled": true,
+      "kind": "reader",
+      "tools": "Read,Write,Edit,Glob,Grep,Bash",
+      "checker": true,
+      "_what": "R2: as spec-only, with the checker on the path"
+    },
+    {
+      "id": "spec-skills",
+      "enabled": true,
+      "kind": "reader",
+      "tools": "Read,Write,Edit,Glob,Grep,Bash,Skill",
+      "checker": true,
+      "skills": true,
+      "_what": "as spec-cli, with a skill set loaded as --plugin-dir; the set is a parameter (--skills DIR or $GAUNTLET_SKILLS_DIR), copied into each workspace"
+    },
+    {
+      "id": "tool-alone",
+      "enabled": true,
+      "kind": "tool",
+      "_what": "T: the checker on every scope task.json declares, scored from --json and the exit status"
+    }
   ],
   "tasks": [
-    {"id": "task-01", "enabled": true},
-    {"id": "task-02", "enabled": true},
-    {"id": "task-03", "enabled": true},
-    {"id": "task-04", "enabled": true},
-    {"id": "task-05", "enabled": true},
-    {"id": "task-06", "enabled": true},
-    {"id": "task-07", "enabled": true},
-    {"id": "task-08", "enabled": true},
-    {"id": "task-09", "enabled": true},
-    {"id": "task-10", "enabled": true},
-    {"id": "task-11", "enabled": true},
-    {"id": "task-12", "enabled": true},
-    {"id": "task-13", "enabled": true},
-    {"id": "task-14", "enabled": true},
-    {"id": "task-15", "enabled": true},
-    {"id": "task-16", "enabled": true},
-    {"id": "task-17", "enabled": true},
-    {"id": "task-18", "enabled": true},
-    {"id": "task-19", "enabled": true},
-    {"id": "task-20", "enabled": true},
-    {"id": "task-21", "enabled": true},
-    {"id": "task-22", "enabled": true},
-    {"id": "task-23", "enabled": true},
-    {"id": "task-24", "enabled": true}
+    {
+      "id": "task-01",
+      "enabled": true
+    },
+    {
+      "id": "task-02",
+      "enabled": true
+    },
+    {
+      "id": "task-03",
+      "enabled": true
+    },
+    {
+      "id": "task-04",
+      "enabled": true
+    },
+    {
+      "id": "task-05",
+      "enabled": true
+    },
+    {
+      "id": "task-06",
+      "enabled": true
+    },
+    {
+      "id": "task-07",
+      "enabled": true
+    },
+    {
+      "id": "task-08",
+      "enabled": true
+    },
+    {
+      "id": "task-09",
+      "enabled": true
+    },
+    {
+      "id": "task-10",
+      "enabled": true
+    },
+    {
+      "id": "task-11",
+      "enabled": true
+    },
+    {
+      "id": "task-12",
+      "enabled": true
+    },
+    {
+      "id": "task-13",
+      "enabled": true
+    },
+    {
+      "id": "task-14",
+      "enabled": true
+    },
+    {
+      "id": "task-15",
+      "enabled": true
+    },
+    {
+      "id": "task-16",
+      "enabled": true
+    },
+    {
+      "id": "task-17",
+      "enabled": true
+    },
+    {
+      "id": "task-18",
+      "enabled": true
+    },
+    {
+      "id": "task-19",
+      "enabled": true
+    },
+    {
+      "id": "task-20",
+      "enabled": true
+    },
+    {
+      "id": "task-21",
+      "enabled": true
+    },
+    {
+      "id": "task-22",
+      "enabled": true
+    },
+    {
+      "id": "task-23",
+      "enabled": true
+    },
+    {
+      "id": "task-24",
+      "enabled": true
+    }
   ]
 }

@@ -9,7 +9,10 @@
    "complete-only-if-handled-by-both"
   ],
   "steps": 6,
-  "class": "duplication by retry"
+  "class": "duplication by retry",
+  "marks": [
+   "fires"
+  ]
  },
  {
   "task": "task-02",
@@ -41,7 +44,11 @@
    "fees-within-cap"
   ],
   "steps": 4,
-  "class": "check and update split across steps"
+  "class": "check and update split across steps",
+  "marks": [
+   "quote",
+   "quote"
+  ]
  },
  {
   "task": "task-05",
@@ -53,7 +60,10 @@
    "completed-only-if-credited"
   ],
   "steps": 4,
-  "class": "deadline: timeout taken as success"
+  "class": "deadline: timeout taken as success",
+  "marks": [
+   "fires"
+  ]
  },
  {
   "task": "task-06",
@@ -65,7 +75,11 @@
    "fees-within-cap"
   ],
   "steps": 4,
-  "class": "stale term in arithmetic"
+  "class": "stale term in arithmetic",
+  "marks": [
+   "quote",
+   "quote"
+  ]
  },
  {
   "task": "task-07",
@@ -77,7 +91,8 @@
    "count-matches"
   ],
   "steps": 1,
-  "class": "off by one (order of effects)"
+  "class": "off by one (order of effects)",
+  "marks": []
  },
  {
   "task": "task-08",
@@ -109,7 +124,12 @@
    "b-handles-once"
   ],
   "steps": 6,
-  "class": "race (dedup forgets)"
+  "class": "race (dedup forgets)",
+  "marks": [
+   "publish",
+   "publish",
+   "fires"
+  ]
  },
  {
   "task": "task-11",
@@ -121,7 +141,11 @@
    "terms-never-go-back"
   ],
   "steps": 8,
-  "class": "race (fence per key)"
+  "class": "race (fence per key)",
+  "marks": [
+   "hand-over",
+   "hand-over"
+  ]
  },
  {
   "task": "task-12",
@@ -133,7 +157,11 @@
    "no-bucket-overpaid"
   ],
   "steps": 2,
-  "class": "missing state update"
+  "class": "missing state update",
+  "marks": [
+   "apply",
+   "apply"
+  ]
  },
  {
   "task": "task-13",
@@ -145,7 +173,8 @@
    "complete-only-if-handled-by-both"
   ],
   "steps": 5,
-  "class": "race (ack before handling)"
+  "class": "race (ack before handling)",
+  "marks": []
  },
  {
   "task": "task-14",
@@ -157,7 +186,11 @@
    "count-matches"
   ],
   "steps": 2,
-  "class": "state shared across entities"
+  "class": "state shared across entities",
+  "marks": [
+   "issue-last",
+   "issue-last"
+  ]
  },
  {
   "task": "task-15",
@@ -169,7 +202,11 @@
    "completed-only-if-credited"
   ],
   "steps": 6,
-  "class": "race (sequence reused)"
+  "class": "race (sequence reused)",
+  "marks": [
+   "initiate",
+   "initiate"
+  ]
  },
  {
   "task": "task-16",
@@ -181,7 +218,10 @@
    "no-empty-instalment"
   ],
   "steps": 2,
-  "class": "boundary (rounding remainder)"
+  "class": "boundary (rounding remainder)",
+  "marks": [
+   "issue"
+  ]
  },
  {
   "task": "task-17",
@@ -193,7 +233,11 @@
    "terms-never-go-back"
   ],
   "steps": 8,
-  "class": "configuration breaking a rule"
+  "class": "configuration breaking a rule",
+  "marks": [
+   "hand-over",
+   "hand-over"
+  ]
  },
  {
   "task": "task-18",
@@ -205,7 +249,8 @@
    "in-order"
   ],
   "steps": 1,
-  "class": "allocation order"
+  "class": "allocation order",
+  "marks": []
  },
  {
   "task": "task-19",
@@ -227,7 +272,11 @@
    "whole-amount-allocated"
   ],
   "steps": 2,
-  "class": "state carried across entities"
+  "class": "state carried across entities",
+  "marks": [
+   "apply",
+   "apply"
+  ]
  },
  {
   "task": "task-21",
@@ -239,7 +288,8 @@
    "domestic-pays-at-most-domestic-fee"
   ],
   "steps": 2,
-  "class": "currency (wrong reference currency)"
+  "class": "currency (wrong reference currency)",
+  "marks": []
  },
  {
   "task": "task-22",
@@ -251,7 +301,12 @@
    "completed-only-if-credited"
   ],
   "steps": 7,
-  "class": "crash interleaving (process restart)"
+  "class": "crash interleaving (process restart)",
+  "marks": [
+   "process-restarts",
+   "initiate",
+   "initiate"
+  ]
  },
  {
   "task": "task-23",
@@ -263,7 +318,10 @@
    "terms-never-go-back"
   ],
   "steps": 9,
-  "class": "crash interleaving (process restart)"
+  "class": "crash interleaving (process restart)",
+  "marks": [
+   "process-restarts"
+  ]
  },
  {
   "task": "task-24",
