@@ -102,3 +102,10 @@ debit carries a sum above the scope's numbers, so the base could test readers bu
 comparison between them. The gauntlet is now five bases and 20 tasks: 15 bugged (8 shallow, 7 deep) and 5 clean;
 arithmetic and state has 8 tasks. A replacement arithmetic base comes once the tool can reach such specs. The
 thresholds apply as written, over the deep bugs that remain.
+
+**Added 2026-12-22 (G6a, reversing G6).** The fees base returns with its four tasks: six bases and 24 tasks again (18
+bugged, 9 shallow and 9 deep; 6 clean). Reason: allium-tools 46ca1ab no longer cuts a run on a value held in a queue
+that no component receives from (DS2), so the tool now reaches the base. Checked with the tool alone before any
+reader saw these tasks in the full run: the clean variant reads no violation on every claim at both scopes (exit 0),
+and one bugged variant's planted failure is found at `thorough`. The planter already knew the key, so this check
+leaks nothing. Readers saw the clean fees variant only in the pilot.

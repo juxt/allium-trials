@@ -189,7 +189,9 @@ is 6 steps. Same behaviour as the base.
 
 ### fees (a2): base `bases/fees.allium`
 
-**Withdrawn 2026-12-22 (G6).** The fees base and its four tasks (task-03, task-04, task-06, task-21) left the
+**Withdrawn 2026-12-22 (G6), restored the same day (G6a).** Restored once allium-tools 46ca1ab stopped cutting
+runs on a value in a queue no component receives from: task-03 then reads no violation at both scopes (exit 0) and
+task-04's planted bug fails `fees-within-cap` at `thorough` in 4 steps. As first withdrawn: The fees base and its four tasks (task-03, task-04, task-06, task-21) left the
 gauntlet: in the pilot every tool run on it was cut at step 1 (each debit carries cost plus fee, above the scope's
 numbers), so the tool can reach none of its bugs. The files are kept; the tasks are disabled in the config. A
 replacement arithmetic base comes once the tool can reach such specs.
@@ -264,7 +266,7 @@ so the same events result.
   hold every write the scopes allow (3 nodes × 2 keys × 2 terms). The planted runs need one write per node and key
   and are unchanged. task-08 loses its earlier second change (a writes queue of 3).
 
-## Counts after G6 (2026-12-22)
+## Counts after G6 and G6a (2026-12-22)
 
-Five bases, 20 tasks: 15 bugged (8 shallow, 7 deep), 5 clean. Distributed protocol 12 (5 shallow, 4 deep, 3 clean);
-arithmetic and state 8 (3 shallow, 3 deep, 2 clean). The table above still lists the four withdrawn fees tasks.
+G6 withdrew the fees base (five bases, 20 tasks); G6a restored it the same day. The counts are again those of the
+summary: six bases, 24 tasks, 18 bugged (9 shallow, 9 deep), 6 clean.

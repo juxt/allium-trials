@@ -13,8 +13,8 @@
     "reader_timeout_s": 1800
   },
   "checker": {
-    "path": "~/.local/share/allium-gauntlet/allium-explore-eaf7673",
-    "_path": "Durable release build of allium-tools v4-open at eaf7673 (BUILD.txt beside it: commit, sha256). Override with --checker or $GAUNTLET_CHECKER.",
+    "path": "~/.local/share/allium-gauntlet/allium-explore-46ca1ab",
+    "_path": "Durable release build of allium-tools v4-open (BUILD.txt beside it: commit, sha256). Rebuilt before the full run from the commit with every fix it waits for.",
     "command": "allium-explore",
     "sentence": "The checker `allium-explore` is on your path; `allium-explore --help` describes it, and the libraries the spec imports are in `libraries/`.",
     "args": [
@@ -51,6 +51,7 @@
   "pilot": {
     "tasks": [
       "task-02",
+      "task-03",
       "task-08",
       "task-09",
       "task-19",
@@ -101,13 +102,11 @@
     },
     {
       "id": "task-03",
-      "enabled": false,
-      "_withdrawn": "G6, 2026-12-22: fees base withdrawn"
+      "enabled": true
     },
     {
       "id": "task-04",
-      "enabled": false,
-      "_withdrawn": "G6, 2026-12-22: fees base withdrawn"
+      "enabled": true
     },
     {
       "id": "task-05",
@@ -115,8 +114,7 @@
     },
     {
       "id": "task-06",
-      "enabled": false,
-      "_withdrawn": "G6, 2026-12-22: fees base withdrawn"
+      "enabled": true
     },
     {
       "id": "task-07",
@@ -176,8 +174,7 @@
     },
     {
       "id": "task-21",
-      "enabled": false,
-      "_withdrawn": "G6, 2026-12-22: fees base withdrawn"
+      "enabled": true
     },
     {
       "id": "task-22",

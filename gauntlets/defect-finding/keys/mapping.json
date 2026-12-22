@@ -33,7 +33,7 @@
   "claims": [],
   "steps": null,
   "class": "clean",
-  "withdrawn": "2026-12-22 (G6): the fees base left the gauntlet; the tool reaches none of its bugs"
+  "restored": "2026-12-22 (G6a): restored once the tool reached the base (allium-tools 46ca1ab)"
  },
  {
   "task": "task-04",
@@ -50,7 +50,7 @@
    "quote",
    "quote"
   ],
-  "withdrawn": "2026-12-22 (G6): the fees base left the gauntlet; the tool reaches none of its bugs"
+  "restored": "2026-12-22 (G6a): restored once the tool reached the base (allium-tools 46ca1ab)"
  },
  {
   "task": "task-05",
@@ -82,7 +82,7 @@
    "quote",
    "quote"
   ],
-  "withdrawn": "2026-12-22 (G6): the fees base left the gauntlet; the tool reaches none of its bugs"
+  "restored": "2026-12-22 (G6a): restored once the tool reached the base (allium-tools 46ca1ab)"
  },
  {
   "task": "task-07",
@@ -293,7 +293,7 @@
   "steps": 2,
   "class": "currency (wrong reference currency)",
   "marks": [],
-  "withdrawn": "2026-12-22 (G6): the fees base left the gauntlet; the tool reaches none of its bugs"
+  "restored": "2026-12-22 (G6a): restored once the tool reached the base (allium-tools 46ca1ab)"
  },
  {
   "task": "task-22",
