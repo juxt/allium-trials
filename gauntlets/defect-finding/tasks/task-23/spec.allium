@@ -53,14 +53,16 @@ end
 
 component Nodes(grants : Incoming(Grant), writes : Outgoing(Write))
   state lease(n : Node) : Natural? := none
+  state written(n : Node, k : Key) : Natural? := none
 
   on grants.receive
     granted(n, t) -> lease(n) := some(t)
   end
 
   action write
-    (n, k, t, v) -> when lease(n) == some(t)
+    (n, k, t, v) -> when lease(n) == some(t) and written(n, k) != some(t)
                     then writes.send(put(n, k, t, v))
+                         written(n, k) := some(t)
                     end
   end
 end
@@ -111,7 +113,7 @@ component Cluster(world : World, tolerance : Natural)
     accepted := applies.sent)
 
   grants  = queue(Grant, capacity := bounded(2)) |> carried-by(world.to-nodes)
-  writes  = queue(Write, capacity := bounded(2)) |> carried-by(world.to-register)
+  writes  = queue(Write, capacity := bounded(12)) |> carried-by(world.to-register)
   applies  = queue(Applied, capacity := unbounded)
   refusals = queue(Refused, capacity := unbounded)
   terms   = TransactionalStore |> fails-with(world.coordinator-machine)

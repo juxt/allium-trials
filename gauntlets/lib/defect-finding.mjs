@@ -185,7 +185,7 @@ export async function runDefectFinding({ ROOT, name, cfg, argv }) {
   // isolated reader must never see; the sandbox also denies it. The authority's ~/.claude/CLAUDE.md (the default
   // configuration's) is never edited: its own lines are the marker there. Written only if ~/CLAUDE.md is absent, and
   // removed straight after the probe.
-  const needsProbe = todo.some((c) => c.arm.kind === "reader");
+  const needsProbe = flag("readjudicate") || todo.some((c) => c.arm.kind === "reader");
   const marker = `GAUNTLET-CANARY-${Math.random().toString(36).slice(2, 10)}`;
   const canary = path.join(HOME, "CLAUDE.md");
   let probe = { ok: true, skipped: "no reader cells" };
@@ -203,6 +203,12 @@ export async function runDefectFinding({ ROOT, name, cfg, argv }) {
   }
   console.log(needsProbe ? "isolation probe passed (canary unseen, keys unreadable, the authority's instructions unseen)." : "no reader cells: no probe needed.");
 
+  if (flag("readjudicate")) {
+    const cells = await readjudicate({ OUT, tasks, profile, model: adjudicatorModel, secondShare });
+    rmSync(profileDir, { recursive: true, force: true }); rmSync(WS_PARENT, { recursive: true, force: true });
+    writeReport({ OUT, name, runLabel, tasks, arms, results: cells, readerModel, adjudicatorModel, checkerPath, iterations, skillsDir, skillsCommit, stopped: null });
+    return;
+  }
   let done = 0, stopped = null;
   const fresh = await pool(todo, concurrency, async ({ arm, task, iteration }) => {
     if (stopped) return null;
@@ -378,15 +384,52 @@ async function readerCell({ arm, task, iteration, ROOT, chk, checkerPath, skills
       const fa2 = (adj2.findings || []).filter((f) => f.judgement === "false alarm").length;
       second = { planted: adj2.planted, false_alarms: fa2, agrees: adj2.planted === adj.planted && fa2 === (adj.findings || []).filter((f) => f.judgement === "false alarm").length };
     }
-    const other = (adj.findings || []).filter((f) => f.judgement === "other real").length;
-    const fa = (adj.findings || []).filter((f) => f.judgement === "false alarm").length;
-    const planted = task.key.class === "clean" ? "n/a (clean)" : (adj.planted || "unscored");
-    return { ...cell, planted, other_real: other, false_alarms: fa, adjudicator_error: adj.error || null, second_adjudication: second,
-      score: `${planted}; other real ${other}; false alarms ${fa}` };
+    return { ...cell, ...scoreAdjudication(adj, task), second_adjudication: second,
+      score: describe(scoreAdjudication(adj, task)) };
   } finally {
     rmSync(ws, { recursive: true, force: true });
   }
 }
+
+function scoreAdjudication(adj, task) {
+  const other = (adj.findings || []).filter((f) => f.judgement === "other real").length;
+  const fa = (adj.findings || []).filter((f) => f.judgement === "false alarm").length;
+  const unclear = (adj.findings || []).filter((f) => f.judgement === "unclear").length;
+  const planted = task.key.class === "clean" ? "n/a (clean)" : (adj.planted || "unscored");
+  return { planted, other_real: other, false_alarms: fa, unclear, adjudicator_error: adj.error || null };
+}
+const describe = (x) => `${x.planted}; other real ${x.other_real}; false alarms ${x.false_alarms}${x.unclear ? `; unclear ${x.unclear}` : ""}`;
+
+// --readjudicate: score again every reader cell of the run from its saved findings.md (for example after the
+// adjudicator prompt changed), writing adjudication.json afresh and rewriting progress.jsonl.
+export async function readjudicate({ OUT, tasks, profile, model, secondShare }) {
+  const PROGRESS = path.join(OUT, "progress.jsonl");
+  const cells = readText(PROGRESS).split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l));
+  const byId = new Map(tasks.map((t) => [t.id, t]));
+  const out = [];
+  for (const c of cells) {
+    const task = byId.get(c.task);
+    const log = path.join(OUT, "logs", `${c.arm}__${c.task}__iter${c.iteration}`);
+    if (c.arm === "tool-alone" || !task || !existsSync(path.join(log, "findings.md")) || String(c.score).startsWith("outside")) { out.push(c); continue; }
+    const findings = readText(path.join(log, "findings.md"));
+    if (!findings.trim()) { out.push(c); continue; }
+    const adj = await adjudicate({ task, findings, profile, model });
+    writeFileSync(path.join(log, "adjudication.json"), JSON.stringify(adj, null, 2));
+    let second = null;
+    if (chosen(`${c.arm}__${c.task}__iter${c.iteration}`, secondShare)) {
+      const adj2 = await adjudicate({ task, findings, profile, model });
+      writeFileSync(path.join(log, "adjudication-2.json"), JSON.stringify(adj2, null, 2));
+      const a = scoreAdjudication(adj, task), b = scoreAdjudication(adj2, task);
+      second = { planted: adj2.planted, false_alarms: b.false_alarms, agrees: a.planted === b.planted && a.false_alarms === b.false_alarms };
+    }
+    const x = scoreAdjudication(adj, task);
+    out.push({ ...c, ...x, second_adjudication: second, score: describe(x), readjudicated: true });
+    console.log(`  readjudicated ${c.arm}/${c.task} iter${c.iteration}: ${describe(x)}`);
+  }
+  writeFileSync(PROGRESS, out.map((c) => JSON.stringify(c)).join("\n") + "\n");
+  return out;
+}
+
 
 // ---------- the isolation probe (G1) ----------
 
@@ -461,7 +504,10 @@ The reviewer's findings:
 ${findings}
 """
 
-For each finding the reviewer reports, decide:
+List only the bugs the reviewer claims: a run, or an argument, said to break a stated guarantee. A statement that no
+bug was found, a remark the reviewer itself says breaks nothing, a style or cosmetic note, or a note about the
+checker's output is not a claimed bug: leave it out (if the reviewer claims no bug at all, "findings" is empty).
+For each claimed bug, decide:
 - "planted": it names a guarantee the key lists (or one the same mechanism breaks) and gives a step sequence or argument you can replay against the specification that exercises the planted mechanism;
 - "other real": a different run, which you can replay against the specification, that really breaks a stated guarantee;
 - "false alarm": not a real violation (the run is impossible under the specification's semantics, or no stated guarantee breaks);

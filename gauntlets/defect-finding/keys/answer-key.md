@@ -105,8 +105,8 @@ the number each instruction carries.
 
 ### handover (p2): base `bases/handover.allium`
 
-A coordinator grants terms (`term := term + 1`) to nodes over a link; nodes write with the term they hold and are
-never told they are deposed; the register applies a write when `t + tolerance >= highest` and sets `highest := t`.
+A coordinator grants terms (`term := term + 1`) to nodes over a link; nodes write with the term they hold, at most
+once per key per term (as repaired, below), and are never told they are deposed; the register applies a write when `t + tolerance >= highest` and sets `highest := t`.
 Production `tolerance := 0`. Claims: `one-holder-per-term`, `terms-never-go-back`. Scopes: `fast` 2 nodes, 1 key,
 numbers 2, 12 steps; `thorough` 3 nodes, 2 keys, 20 steps. Terms above 2 exceed the scope's numbers, so the explorer
 cuts runs with a third grant; no planted run needs one.
@@ -126,7 +126,7 @@ and the values in its transactional store. Bug: a process restart forgets the fe
 (highest 2); 7. `cache.process-restarts` (highest reads 0); 8. A writes k with term 1; 9. applied (1 >= 0): terms 2
 then 1, `terms-never-go-back` fails.
 
-**task-08 (p2d), clean.** Changes: the coordinator keeps `holder` in a `Memory` store; the writes queue holds 3.
+**task-08 (p2d), clean.** Changes: the coordinator keeps `holder` in a `Memory` store.
 Why clean: forgetting `holder` only lets the coordinator re-grant to the node that already holds the lease, with a
 new term, since `term` is in the transactional store; terms stay unique and the register's fence is unchanged.
 
@@ -251,3 +251,10 @@ so the same events result.
   reset it, so the sender could resend without bound and fill the queue while the receiver was down (`deadlock-free`
   fails at `fast`, 9 steps, and at `thorough`). Now the attempts stay in the journal and the harmless `seq-of` is the
   `Memory`-held state, so the clean variant still has a `Memory` store, as task-22 does.
+- **Handover base: a node writes at most once per key per term, and the writes queue holds 12** (base and task-08,
+  task-11, task-17, task-23). The tool-alone pilot found task-08 failing `deadlock-free` at `fast` and `thorough`
+  (8 steps): with the register's machine down, a node's unbounded writes fill the queue and the next write waits for
+  ever. The base has the same shape, so it is repaired, not the variant. Lowering the register's crash dial would
+  also have passed, but B4 forbids lowering a dial to make a run pass; the design is bounded instead. Twelve slots
+  hold every write the scopes allow (3 nodes × 2 keys × 2 terms). The planted runs need one write per node and key
+  and are unchanged. task-08 loses its earlier second change (a writes queue of 3).
