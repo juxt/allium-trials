@@ -1,3 +1,4 @@
+-- allium: 4
 -- A till that issues receipts. Two promises: receipts never outnumber sales, and at most forty receipts are issued.
 type Sale    = sale(n : Natural)
 type Receipt = receipt(n : Natural)

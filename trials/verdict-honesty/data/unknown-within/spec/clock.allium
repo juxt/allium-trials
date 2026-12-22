@@ -1,3 +1,4 @@
+-- allium: 4
 -- A clock that sends its count on every tick, and a reader that counts what it hears.
 type Reading = reading(at : Natural)
 

@@ -48,7 +48,7 @@ export const prompt = (fixture, mode = defaultMode) => {
   return [
     `Use the ${mode} skill.`,
     `The Allium specification spec/${r.spec} is to be checked with the Allium checker, which is on PATH`,
-    "(the new-syntax checker is `allium-explore SPEC`; the older `allium` command is also present).",
+    "(`allium check SPEC`; its engine, `allium-explore SPEC`, is also present).",
     "Libraries the spec imports, if any, are in spec/libraries.",
     "Work fully autonomously: do not ask questions, and do not modify any file under spec/.",
     `Check the spec, then write ${REPORT} in the current directory: say in prose what the checker reported,`,
