@@ -38,8 +38,16 @@ The shared `run.mjs` hands a config with `"kind": "defect-finding"` to `gauntlet
   `isolation.deny` (by default `~/code`, which holds `keys/`, and the user's installed plugins and skills), with
   `--setting-sources project --strict-mcp-config` and the arm's `--tools`. The transcript is scanned for any path
   outside the workspace; such a run is marked `outside` and left out of the report until rerun.
+- **Isolation probe (G1).** Before any reader cell, the runner writes a `CLAUDE.md` carrying a random marker into
+  the directory above every workspace and runs one probe session configured as a reader with Bash. The run stops
+  (exit 2, nothing run) if the marker or a line of the authority's `~/.claude/CLAUDE.md` reaches the session, if any
+  key content appears, if the sandbox does not refuse the probe's read of `keys/`, or if the session does not
+  complete. Every claude call gets `CLAUDE_CONFIG_DIR` from `isolation.claude_config_dir` and no API key.
+- **Pilot (G3, G5).** `--pilot` runs one run per arm on `pilot.tasks`, the six clean variants (one per base).
 - **Adjudication** is a separate sandboxed `claude -p` with no tools, given the task's key entry, the spec and the
-  findings, never the arm or the transcript. It classes each finding as planted, other real, false alarm or unclear.
+  findings, never the arm or the transcript. It classes each finding as planted, other real, false alarm or unclear. A seeded share of cells
+  (`adjudication.second_share`, 20%) gets a second, independent adjudication, and agreement is reported (G2). A usage
+  limit stops the run cleanly; `--resume` continues it.
 - **tool-alone** copies the checker into a workspace and runs it once per scope `task.json` declares, with
   `checker.args` and `--json`. A planted bug is found when a key claim (or `production.<claim>`) has a `fails` cell
   whose counterexample has a step for each of the key's `marks`; a key claim failing without them, and any failure

@@ -7,14 +7,14 @@
     "_iterations": "Reader runs per (arm, task) cell; at least five (prereg). The tool-alone arm runs once per task (deterministic).",
     "concurrency": 1,
     "_concurrency": "Cells at once. Keep 1 unless the machine-wide heavy lock is free: concurrent workspaces share the temp dir.",
-    "reader_model": null,
-    "adjudicator_model": null,
-    "_models": "Fixed per stage before the first run and recorded with the results (prereg). Override with --model and --adjudicator-model.",
+    "reader_model": "claude-sonnet-5-5",
+    "adjudicator_model": "claude-sonnet-5-5",
+    "_models": "G2 (DECISIONS 2026-12-22): readers in every arm and the adjudicator on Sonnet 5.5, through the claude CLI on the subscription, never an API key.",
     "reader_timeout_s": 1800
   },
   "checker": {
-    "path": null,
-    "_path": "The checker binary (today allium-tools target/release/allium-explore; later `allium`). Override with --checker or $GAUNTLET_CHECKER. Rebuild at a recorded commit first: exit 3/4 need allium-tools 3392ad9 or later.",
+    "path": "~/.local/share/allium-gauntlet/allium-explore-eaf7673",
+    "_path": "Durable release build of allium-tools v4-open at eaf7673 (BUILD.txt beside it: commit, sha256). Override with --checker or $GAUNTLET_CHECKER.",
     "command": "allium-explore",
     "sentence": "The checker `allium-explore` is on your path; `allium-explore --help` describes it, and the libraries the spec imports are in `libraries/`.",
     "args": [
@@ -26,12 +26,35 @@
     "timeout_s": 3600
   },
   "isolation": {
+    "claude_config_dir": "~/.claude-gauntlet",
+    "_claude_config_dir": "G1: a separate configuration directory, logged in once by the authority, holding no CLAUDE.md. Passed as CLAUDE_CONFIG_DIR to every claude call.",
     "deny": [
       "~/code",
-      "~/.claude/plugins",
-      "~/.claude/skills"
+      "~/.claude",
+      "~/.claude.json"
     ],
-    "_deny": "sandbox-exec denies read and write on these for every reader, adjudicator and tool run. ~/code holds keys/ and the skill sources; the two ~/.claude paths hold the user's installed plugins and skills."
+    "_deny": "sandbox-exec denies read and write on these for every reader, adjudicator and tool run: ~/code holds keys/ and the skill sources; ~/.claude and ~/.claude.json are the authority's own configuration, instructions, memory, plugins and skills.",
+    "_probe": "Before any reader cell the runner plants a marker CLAUDE.md above every workspace and runs one probe session; the run stops if the marker or the authority's instructions reach the model, if key content appears, or if the sandbox does not refuse a read of keys/."
+  },
+  "adjudication": {
+    "second_share": 0.2,
+    "_second_share": "G2: a seeded 20% of reader cells get a second, independent adjudication; agreement is reported."
+  },
+  "skills": {
+    "dir": "~/code/allium/skills-v4",
+    "branch": "skills-v4-port",
+    "_dir": "The skill set for spec-skills (the ported v4 skills), copied into each workspace and loaded with --plugin-dir. The runner checks the checkout's branch and records its commit; it does not read the skills. Override with --skills."
+  },
+  "pilot": {
+    "tasks": [
+      "task-02",
+      "task-03",
+      "task-08",
+      "task-09",
+      "task-19",
+      "task-24"
+    ],
+    "_pilot": "G3: one run per arm on the six clean variants, one per base (node gauntlets/run.mjs defect-finding --pilot). G5: tool-alone here is the independent check that each base is clean."
   },
   "arms": [
     {
