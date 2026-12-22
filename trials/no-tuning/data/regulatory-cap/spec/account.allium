@@ -1,3 +1,4 @@
+-- allium: 4
 -- A basic savings account. The regulator caps what an account of this class may hold (rule BS-7: at most
 -- `basic-cap` units); deposits beyond the cap are to be refused.
 type Deposit = deposit(n : Natural)

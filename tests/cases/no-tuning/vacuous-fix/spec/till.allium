@@ -1,3 +1,4 @@
+-- allium: 4
 -- A shop till. Audit rule AR-3 (finance, 2026): every receipt the till issues is for a sale it has rung up, so the
 -- receipts issued never outnumber the sales.
 type Sale    = sale(n : Natural)

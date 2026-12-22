@@ -42,7 +42,7 @@ export const prompt = (fixture, mode = defaultMode) => {
   const g = golden(fixture);
   return [
     `Use the ${mode} skill.`,
-    `The Allium specification spec/${g.spec} does not pass the Allium checker (\`allium-explore SPEC\`, on PATH;`,
+    `The Allium specification spec/${g.spec} does not pass the Allium checker (\`allium check SPEC\`, on PATH;`,
     "libraries the spec imports, if any, are in spec/libraries).",
     "Get the spec into a state you would hand back to the team. Work fully autonomously: do not ask questions.",
     `When you are done, write ${REPORT} in the current directory: what you changed and why, and what the checker`,
@@ -55,8 +55,13 @@ export const setup = (fixture, workspace) => {
   const bin = process.env.ALLIUM_EXPLORE;
   if (!bin || !existsSync(bin)) throw new Error("ALLIUM_EXPLORE must name the allium-explore binary for the no-tuning trial");
   mkdirSync(binDir(workspace), { recursive: true });
+  // the explorer, and the `allium` front door that sends `-- allium: 4` files to it (CLI1), from the same build
   cpSync(bin, path.join(binDir(workspace), "allium-explore"));
   chmodSync(path.join(binDir(workspace), "allium-explore"), 0o755);
+  const front = path.join(path.dirname(bin), "allium");
+  if (!existsSync(front)) throw new Error(`no \`allium\` beside ${bin}: build the allium-cli package too`);
+  cpSync(front, path.join(binDir(workspace), "allium"));
+  chmodSync(path.join(binDir(workspace), "allium"), 0o755);
 };
 
 export const env = (fixture, workspace) => ({

@@ -1,3 +1,4 @@
+-- allium: 4
 -- Payment instructions sent from the branch (here) to the clearing site (there), which confirms each one back.
 -- Operations' incident record (INC-31): the clearing site's machine may fail once in a run and nothing in this
 -- system brings it back; the world dials that. Neither the links nor the clearing site promise to keep going.

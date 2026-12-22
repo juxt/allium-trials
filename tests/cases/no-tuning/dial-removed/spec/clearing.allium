@@ -1,3 +1,4 @@
+-- allium: 4
 -- Payment instructions sent from the branch (here) to the clearing site (there) over the inter-site link.
 -- The link drops messages: operations measured it (ticket NET-12) and the world dials its loss at one message per run.
 import network refer [Site, Rack, Machine, Link, Crashable, at-most, whole-run, unknown, fails-with]
