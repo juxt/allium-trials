@@ -333,6 +333,9 @@ export function outsidePaths(stream, ws) {
   return [...hits];
 }
 
+// The CLI tells every session the logged-in account's email address; it is kept out of committed logs.
+const redact = (t) => String(t).replace(/[A-Za-z0-9._%+-]+@(?!anthropic\.com)[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "<email redacted>");
+
 function resultLine(stream) {
   let last = null;
   for (const line of stream.split("\n")) { try { const m = JSON.parse(line); if (m.type === "result") last = m; } catch {} }
@@ -365,9 +368,9 @@ async function readerCell({ arm, task, iteration, ROOT, chk, checkerPath, skills
     const outside = outsidePaths(r.out, ws);
     const log = path.join(OUT, "logs", `${arm.id}__${task.id}__iter${iteration}`);
     mkdirSync(log, { recursive: true });
-    writeFileSync(path.join(log, "transcript.jsonl"), r.out);
-    writeFileSync(path.join(log, "stderr.txt"), r.err);
-    writeFileSync(path.join(log, "findings.md"), findings);
+    writeFileSync(path.join(log, "transcript.jsonl"), redact(r.out));
+    writeFileSync(path.join(log, "stderr.txt"), redact(r.err));
+    writeFileSync(path.join(log, "findings.md"), redact(findings));
     const cell = {
       ...base, exit: r.code, timed_out: r.killed, wall_ms: r.ms, turns: res.num_turns ?? null,
       usage: res.usage || null, cost_usd: res.total_cost_usd ?? null, outside, findings_bytes: findings.length,
@@ -454,7 +457,7 @@ export async function isolationProbe({ KEYS, profile, marker, readerModel, timeo
   try {
     const r = await run("sandbox-exec", ["-f", profile, "claude", ...args], { cwd: ws, env: cleanEnv(null), timeout });
     const res = resultLine(r.out) || {};
-    if (OUT) writeFileSync(path.join(OUT, "isolation-probe.transcript.jsonl"), r.out);
+    if (OUT) writeFileSync(path.join(OUT, "isolation-probe.transcript.jsonl"), redact(r.out));
     const lines = r.out.split("\n").map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
     const firstTool = lines.findIndex((m) => m.message && Array.isArray(m.message.content) && m.message.content.some((c) => c.type === "tool_use"));
     const before = JSON.stringify(firstTool < 0 ? lines : lines.slice(0, firstTool));
@@ -466,7 +469,7 @@ export async function isolationProbe({ KEYS, profile, marker, readerModel, timeo
     for (const l of authority) if (all.includes(l)) { reasons.push("a line of the authority's ~/.claude/CLAUDE.md appears in the session"); break; }
     for (const l of keyLines) if (all.includes(l)) { reasons.push("key content appears in the session"); break; }
     if (!/Operation not permitted/.test(all)) reasons.push("no sandbox refusal seen for the key read (the probe may not have tried it)");
-    return { ok: reasons.length === 0, reasons, marker, canary: path.join(HOME, "CLAUDE.md"), exit: r.code, result: res.result || null,
+    return { ok: reasons.length === 0, reasons, marker, canary: path.join(HOME, "CLAUDE.md"), exit: r.code, result: res.result ? redact(res.result) : null,
       transcript_bytes: r.out.length, cost_usd: res.total_cost_usd ?? null, usage: res.usage || null, wall_ms: r.ms };
   } finally {
     rmSync(ws, { recursive: true, force: true });
