@@ -41,11 +41,12 @@
     "_second_share": "G2: a seeded 20% of reader cells get a second, independent adjudication; agreement is reported."
   },
   "skills": {
-    "dir": "~/code/allium/skills-v4",
+    "dir": "/Users/hgarner/code/allium-skills-v4-port/skills-v4",
     "branch": "skills-v4-port",
-    "_dir": "The skill set for spec-skills (the ported v4 skills), copied into each workspace and loaded with --plugin-dir. The runner checks the checkout's branch and records its commit; it does not read the skills. Override with --skills.",
+    "_dir": "G8: the skill set for spec-skills (the ported v4 skills) in its own worktree, branch skills-v4-port. Copied into each workspace and loaded with --plugin-dir; the runner checks the worktree's branch and records its commit, never reads the skills, and never commits to or pushes any branch. ~/code/allium is not used. Override with --skills.",
     "sentence": "The Allium skills are installed in this session; the Skill tool runs them.",
-    "_sentence": "One neutral line added to the spec-skills prompt, the same in every run (agreed after the pilot, 2026-12-22)."
+    "_sentence": "One neutral line added to the spec-skills prompt, the same in every run (agreed after the pilot, 2026-12-22).",
+    "worktree": "/Users/hgarner/code/allium-skills-v4-port"
   },
   "pilot": {
     "tasks": [

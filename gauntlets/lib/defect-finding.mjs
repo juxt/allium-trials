@@ -113,6 +113,8 @@ export async function runDefectFinding({ ROOT, name, cfg, argv }) {
       const top = execFileSync("git", ["-C", expand(skillsDir), "rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
       const br = execFileSync("git", ["-C", top, "rev-parse", "--abbrev-ref", "HEAD"], { encoding: "utf8" }).trim();
       skillsCommit = execFileSync("git", ["-C", top, "rev-parse", "--short", "HEAD"], { encoding: "utf8" }).trim();
+      const wantTop = cfg.skills && cfg.skills.worktree && realpathSync(expand(cfg.skills.worktree));
+      if (wantTop && realpathSync(top) !== wantTop) problems.push(`skill set ${skillsDir} lies in ${top}, not the worktree ${cfg.skills.worktree} (G8)`);
       if (want && br !== want) problems.push(`skill set ${skillsDir} is on branch ${br}, not ${want}`);
       else warnings.push(`skill set: ${skillsDir} (${br} at ${skillsCommit}; passed as --plugin-dir, not read by the runner)`);
     } catch { warnings.push(`skill set ${skillsDir}: not in a git checkout; no commit recorded`); }
