@@ -70,7 +70,7 @@ one, stale term), 1 currency, 1 allocation order, 4 state across steps or entiti
 
 ### remittance (p1): base `bases/remittance.allium`
 
-Sender and receiver on two machines, instructions and acknowledgements over two links that each lose at most one
+Sender and receiver on two machines, instructions and acknowledgements (queues of 8) over two links that each lose at most one
 message in production; the sender retries on a timeout that may fire at any time, up to `most-sends` (3), then
 escalates. The receiver deduplicates by the instruction's sequence number. Claims: `debited-at-most-once`,
 `credited-at-most-once`, `completed-only-if-credited`. Scopes: `fast` 1 transfer, numbers 2, 12 steps; `thorough`
@@ -97,10 +97,11 @@ Run (t1, t2): 1. `initiate t1` (seq 0, next 1). 2. `counter.process-restarts` (n
 takes t1's ack. 7. sender takes t2's ack: completes t2 uncredited. With one transfer a restart changes nothing a
 claim reads.
 
-**task-02 (p1d), clean.** Changes: the attempt counter `sends` moves to a `Memory` store (`scratch`); production
-`most-sends := 2`. Why clean: a restart that empties `sends` only lets the sender resend more often; every resend
-carries the transfer's own sequence number from the journal, which the receiver deduplicates, and completion still
-needs an acknowledgement, which follows a credit.
+**task-02 (p1d), clean.** Changes (as repaired 2026-12-22, below): the transfer's sequence number `seq-of` moves
+to a `Memory` store (`scratch`); production `most-sends := 2`. Why clean: a restart that empties `seq-of` only stops
+the sender resending that transfer (the timer handler finds `none` and does nothing); sends stay durable and
+bounded, completion still needs an acknowledgement, which follows a credit, and the receiver still deduplicates by
+the number each instruction carries.
 
 ### handover (p2): base `bases/handover.allium`
 
@@ -237,3 +238,16 @@ is 1: `whole-amount-allocated` fails. With one repayment left starts at the amou
 **task-19 (a3d), clean.** Changes: the allocation is sent and the repayment marked applied before the dues are
 lowered; scopes 4 and 8 steps. The event's fields are the per-repayment parts, which the dues update does not touch,
 so the same events result.
+
+## Repairs after the pilot's tool-alone check (2026-12-22, G5)
+
+- **Remittance base: instruction and acknowledgement queues hold 8, not 4** (base and task-02, task-05, task-15,
+  task-22). The tool-alone pilot found the base itself failing the checker's own `deadlock-free` check at
+  `thorough` (exit 3, 8 steps): with two transfers, three sends each and the receiver's machine down, the six
+  instructions do not fit four slots, and the sender's next resend waits for room that never comes. No stated claim
+  breaks, but a base that fails on its own confounds its tasks. Eight slots hold every send two transfers can make
+  (2 × 3). The planted bugs and their runs are unchanged.
+- **task-02 (p1d) re-planted.** As first written it kept the attempt counter `sends` in `Memory`; a process restart
+  reset it, so the sender could resend without bound and fill the queue while the receiver was down (`deadlock-free`
+  fails at `fast`, 9 steps, and at `thorough`). Now the attempts stay in the journal and the harmless `seq-of` is the
+  `Memory`-held state, so the clean variant still has a `Memory` store, as task-22 does.

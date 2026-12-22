@@ -142,8 +142,8 @@ component Banks(world : World, most-sends : Natural)
     credits     := credits.sent,
     completions := completions.sent)
 
-  instructions = queue(Instruction, capacity := bounded(4)) |> carried-by(world.outbound)
-  acks         = queue(Ack, capacity := bounded(4)) |> carried-by(world.inbound)
+  instructions = queue(Instruction, capacity := bounded(8)) |> carried-by(world.outbound)
+  acks         = queue(Ack, capacity := bounded(8)) |> carried-by(world.inbound)
   debits       = queue(Debit, capacity := unbounded)
   credits      = queue(Credit, capacity := unbounded)
   completions  = queue(Completion, capacity := unbounded)
