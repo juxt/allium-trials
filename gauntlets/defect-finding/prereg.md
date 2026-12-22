@@ -119,3 +119,17 @@ run up to 14 of the 20 steps is checked; a 16 GiB budget reaches 18 steps and st
 This counts as a failure of the tool to reach a verdict, not as clean. Handover is included anyway so that the rest
 of the gauntlet runs. An exit 4 on any handover cell is reported as the tool failing to decide, never as a pass, and
 the run's report lists it under the tool's failures.
+
+**Added 2026-12-22 (inconclusive vs missed; replaces the line above, "handover inconclusive").** An inconclusive
+result (exit 4, "unknown within") is reported as inconclusive, never as a pass. On handover's clean base (task-08),
+exit 4 at `thorough` is inconclusive: no known bug, no verdict; it is neither clean nor a failure. On a handover task
+with a planted bug, exit 4 or no finding of the planted bug is a miss: the tool failed to find a bug that is there.
+The run's report keeps three outcomes apart: found, missed (including inconclusive on a bugged task) and
+inconclusive (no known bug). The tool-alone scorer is unchanged; its scores map onto these as follows. Bugged task:
+"found at <scope>" is found (the planted failure seen at some scope, even if another scope gave exit 4); "not found"
+and "not found (search cut short or unknown within)" are missed; "a key claim fails, mechanism unmatched (hand
+check)" is decided by hand as found or missed. Clean task: "no failure, but unknown within (cut short at <scope>)"
+is inconclusive; "no failure" is clean; "fails on a clean task (hand check: base bug or false alarm)" is decided by
+hand. Any task: "checker error at <scope> (exit n)" is unscored and reported as a checker error. The report's
+tool-verdict column shows the scorer's string, and the outcome is read from it by this mapping; reader arms are
+scored by the adjudicator as before.
