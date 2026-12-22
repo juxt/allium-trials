@@ -160,6 +160,12 @@ export async function runDefectFinding({ ROOT, name, cfg, argv }) {
   const PROGRESS = path.join(OUT, "progress.jsonl");
   const slug = (c) => `${c.arm}__${c.task}__iter${c.iteration}`;
   const prior = new Map();
+  // --report-only: rebuild the report from progress.jsonl (for example after two arms ran side by side).
+  if (flag("report-only")) {
+    if (existsSync(PROGRESS)) for (const l of readText(PROGRESS).split("\n")) if (l.trim()) { try { const c = JSON.parse(l); prior.set(slug(c), c); } catch {} }
+    writeReport({ OUT, name, runLabel, tasks, arms, results: [...prior.values()], readerModel, adjudicatorModel, checkerPath, iterations, skillsDir, skillsCommit, stopped: null });
+    return;
+  }
   if (resume && existsSync(PROGRESS)) for (const l of readText(PROGRESS).split("\n")) if (l.trim()) { try { const c = JSON.parse(l); prior.set(slug(c), c); } catch {} }
   const todo = cells.filter((c) => !prior.has(`${c.arm.id}__${c.task.id}__iter${c.iteration}`));
   if (resume) console.log(`resume:   ${prior.size} cells recorded; running ${todo.length}.`);
