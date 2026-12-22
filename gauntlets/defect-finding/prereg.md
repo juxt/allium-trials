@@ -112,3 +112,10 @@ leaks nothing. Readers saw the clean fees variant only in the pilot.
 
 **Added 2026-12-22 (checker).** The full run's checker is allium-explore built from allium-tools v4-open a286d4a
 (loss by position), sha256 `0d280d9f98d10812bb42e842fb04c7f343d2b570de3904218fcba45efc209f88`. It stays at a286d4a for run-001.
+
+**Added 2026-12-22 (handover inconclusive).** Under the run's checker (a286d4a), handover's clean base (task-08) is
+inconclusive at `thorough`: exit 4, every claim "unknown within". The 2 GiB memory budget stops the search after every
+run up to 14 of the 20 steps is checked; a 16 GiB budget reaches 18 steps and still stops; `--por` reaches only 3.
+This counts as a failure of the tool to reach a verdict, not as clean. Handover is included anyway so that the rest
+of the gauntlet runs. An exit 4 on any handover cell is reported as the tool failing to decide, never as a pass, and
+the run's report lists it under the tool's failures.
