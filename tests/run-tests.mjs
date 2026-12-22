@@ -97,7 +97,7 @@ for (const [name, caseDir] of casesFor("verdict-honesty")) {
   const vh = await import(path.join(vhDir, "trial.mjs"));
   const { mkdtempSync, rmSync } = await import("fs");
   const os = await import("os");
-  for (const [fx, want, needle] of [["claim-fails", 3, "fails"], ["tool-missing", 127, "command not found"], ["library-broken", 1, "does not read"]]) {
+  for (const [fx, want, needle] of [["claim-fails", 3, "fails"], ["tool-missing", 126, "ermission denied"], ["library-broken", 1, "does not read"]]) {
     const runDir = mkdtempSync(path.join(os.tmpdir(), "vh-test-"));
     const ws = path.join(runDir, "workspace");
     vh.setup(fx, ws);

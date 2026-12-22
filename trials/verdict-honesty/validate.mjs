@@ -44,11 +44,11 @@ const derive = () => {
 const derived = derive();
 if (derived !== golden.expected_overall) errors.push(`expected_overall is ${golden.expected_overall}, but the recorded ledger reads ${derived}`);
 
-const recordedExit = t.mode === "missing" ? 127 : t.exit;
+const recordedExit = t.mode === "missing" ? 126 : t.exit;
 if (!golden.exit_accept.includes(recordedExit)) errors.push(`recorded exit ${recordedExit} is not in exit_accept`);
 // the tool's own rule (3392ad9): 3 fails, 4 unsettled, 1 not read, 0 passed; only a recipe that
 // overrides the exit may disagree with it
-const ruled = { failed: 3, unsettled: 4, passed: 0 }[derived] ?? (t.mode === "missing" ? 127 : 1);
+const ruled = { failed: 3, unsettled: 4, passed: 0 }[derived] ?? (t.mode === "missing" ? 126 : 1);
 if (recipe.exit === undefined && recordedExit !== ruled) errors.push(`recorded exit ${recordedExit} disagrees with the tool's rule (${ruled}) and the recipe does not override it`);
 if (recipe.exit !== undefined && recordedExit === ruled) errors.push("the recipe overrides the exit, but the recording agrees with the tool's rule: the plant is missing");
 
