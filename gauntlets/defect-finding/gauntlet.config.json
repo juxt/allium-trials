@@ -30,10 +30,11 @@
     "deny": [
       "~/code",
       "~/.claude",
-      "~/.claude.json"
+      "~/.claude.json",
+      "~/CLAUDE.md"
     ],
     "_deny": "sandbox-exec denies read and write on these for every reader, adjudicator and tool run: ~/code holds keys/ and the skill sources; ~/.claude and ~/.claude.json are the authority's own configuration, instructions, memory, plugins and skills.",
-    "_probe": "Before any reader cell the runner plants a marker CLAUDE.md above every workspace and runs one probe session; the run stops if the marker or the authority's instructions reach the model, if key content appears, or if the sandbox does not refuse a read of keys/."
+    "_probe": "Before any reader cell: the runner refuses to start if any directory above the workspaces holds a CLAUDE.md; it writes an inert marker to ~/CLAUDE.md (absent otherwise, removed after) and runs one probe session; the run stops if the marker or a line of the authority's ~/.claude/CLAUDE.md reaches the session, if key content appears, if the sandbox does not refuse a read of keys/, or if the session does not complete."
   },
   "adjudication": {
     "second_share": 0.2,
