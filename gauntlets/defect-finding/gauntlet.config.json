@@ -18,12 +18,11 @@
     "command": "allium-explore",
     "sentence": "The checker `allium-explore` is on your path; `allium-explore --help` describes it, and the libraries the spec imports are in `libraries/`.",
     "args": [
-      "--state-cap",
-      "50000000",
       "--no-proof-record",
       "--no-cache"
     ],
-    "timeout_s": 3600
+    "timeout_s": 3600,
+    "_args": "Default memory budget (2048 MiB) and time cap (300 s per design) of the binary; --state-cap is gone at eaf7673."
   },
   "isolation": {
     "claude_config_dir": "~/.claude-gauntlet",

@@ -483,6 +483,8 @@ export async function toolCell({ arm, task, ROOT, chk, checkerPath, profile, OUT
       let ledger = null; try { ledger = JSON.parse(r.out); } catch {}
       scopes.push({ scope: s, exit: r.code, wall_ms: r.ms, timed_out: r.killed, ...scoreLedger(ledger, task.key) });
     }
+    const broken = scopes.filter((s) => s.error);
+    if (broken.length) return { ...base, scopes, planted: "unscored", score: `checker error at ${broken.map((s) => `${s.scope} (exit ${s.exit})`).join(", ")}: see logs` };
     const found = scopes.some((s) => s.planted_match);
     const failsAny = scopes.some((s) => s.fails.length);
     let score;
