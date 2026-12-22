@@ -13,7 +13,7 @@
     "reader_timeout_s": 1800
   },
   "checker": {
-    "path": "~/.local/share/allium-gauntlet/allium-explore-46ca1ab",
+    "path": "~/.local/share/allium-gauntlet/allium-explore-a286d4a",
     "_path": "Durable release build of allium-tools v4-open (BUILD.txt beside it: commit, sha256). Rebuilt before the full run from the commit with every fix it waits for.",
     "command": "allium-explore",
     "sentence": "The checker `allium-explore` is on your path; `allium-explore --help` describes it, and the libraries the spec imports are in `libraries/`.",

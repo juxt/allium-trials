@@ -109,3 +109,6 @@ that no component receives from (DS2), so the tool now reaches the base. Checked
 reader saw these tasks in the full run: the clean variant reads no violation on every claim at both scopes (exit 0),
 and one bugged variant's planted failure is found at `thorough`. The planter already knew the key, so this check
 leaks nothing. Readers saw the clean fees variant only in the pilot.
+
+**Added 2026-12-22 (checker).** The full run's checker is allium-explore built from allium-tools v4-open a286d4a
+(loss by position), sha256 `0d280d9f98d10812bb42e842fb04c7f343d2b570de3904218fcba45efc209f88`. It stays at a286d4a for run-001.
