@@ -81,7 +81,8 @@ export async function runDefectFinding({ ROOT, name, cfg, argv }) {
   if (!keyText) problems.push("keys/answer-key.md is missing");
   const byTask = new Map(mapping.map((m) => [m.task, m]));
 
-  const tasks = (cfg.tasks || []).filter((t) => t.enabled && (!onlyTasks || onlyTasks.has(t.id))).map((t) => {
+  // A task named in --tasks runs even if the config disables it (for checks on withdrawn tasks).
+  const tasks = (cfg.tasks || []).filter((t) => onlyTasks ? onlyTasks.has(t.id) && (t.enabled || only("tasks")) : t.enabled).map((t) => {
     const dir = path.join(ROOT, "tasks", t.id);
     const tj = existsSync(path.join(dir, "task.json")) ? readJSON(path.join(dir, "task.json")) : null;
     if (!tj) { problems.push(`task ${t.id}: no task.json`); return null; }
