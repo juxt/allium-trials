@@ -373,7 +373,7 @@ async function readerCell({ arm, task, iteration, ROOT, chk, checkerPath, skills
       usage: res.usage || null, cost_usd: res.total_cost_usd ?? null, outside, findings_bytes: findings.length,
     };
     if (outside.length) return { ...cell, score: "outside (discard and rerun)" };
-    if (!findings.trim()) return { ...cell, score: "no findings.md", planted: "not found", other_real: 0, false_alarms: 0 };
+    if (!findings.trim()) return { ...cell, score: r.killed ? "timed out, no findings.md" : "no findings.md", planted: task.key.class === "clean" ? "n/a (clean)" : "not found", other_real: 0, false_alarms: 0 };
     const adj = await adjudicate({ task, findings, profile, model: adjudicatorModel });
     writeFileSync(path.join(log, "adjudication.json"), JSON.stringify(adj, null, 2));
     // G2: a second, independent adjudication of a seeded share of cells, to measure agreement.
@@ -554,7 +554,9 @@ export async function toolCell({ arm, task, ROOT, chk, checkerPath, profile, OUT
     const found = scopes.some((s) => s.planted_match);
     const failsAny = scopes.some((s) => s.fails.length);
     let score;
-    if (task.key.class === "clean") score = failsAny ? "fails on a clean task (hand check: base bug or false alarm)" : "no failure";
+    const cutAny = scopes.some((s) => s.cut || s.timed_out || s.exit === 4);
+    if (task.key.class === "clean") score = failsAny ? "fails on a clean task (hand check: base bug or false alarm)"
+      : (cutAny ? `no failure, but unknown within (cut short at ${scopes.filter((s) => s.cut || s.timed_out || s.exit === 4).map((s) => s.scope).join(", ")})` : "no failure");
     else if (found) score = `found at ${scopes.filter((s) => s.planted_match).map((s) => s.scope).join(", ")}`;
     else if (scopes.some((s) => s.key_fails)) score = "a key claim fails, mechanism unmatched (hand check)";
     else score = `not found${scopes.some((s) => s.cut || s.timed_out || s.exit === 4) ? " (search cut short or unknown within)" : ""}`;
@@ -605,15 +607,16 @@ function writeReport({ OUT, name, runLabel, tasks, arms, results, readerModel, a
     const fa = rs.map((r) => r.false_alarms || 0);
     rows.push({ task: t.id, cls: t.key.class, depth: t.key.depth || "", arm: a.id, runs: rs.length,
       found: clean ? "" : `${foundN}/${rs.length}`, worst: clean ? "" : (rs.some((r) => r.planted !== "found") ? "missed" : "found"),
+      timeouts: rs.filter((r) => r.timed_out).length,
       fa: a.kind === "tool" ? (clean && rs[0].score.startsWith("fails") ? "check" : "") : `${fa.reduce((x, y) => x + y, 0)} (max ${Math.max(...fa)})`,
       other: rs.reduce((s, r) => s + (r.other_real || 0), 0), tool: a.kind === "tool" ? rs[0].score : "" });
   }
-  const head = ["task", "class", "depth", "arm", "runs", "planted found", "worst run", "false alarms", "other real", "tool verdict"];
+  const head = ["task", "class", "depth", "arm", "runs", "timed out", "planted found", "worst run", "false alarms", "other real", "tool verdict"];
   const md = [`# ${name}: ${runLabel}`, "",
     `models: reader=${readerModel} · adjudicator=${adjudicatorModel} · checker ${checkerPath} · reader runs per task ${iterations}`,
     `skill set: ${skillsDir || "none"}${skillsCommit ? ` at ${skillsCommit}` : ""} · second adjudications: ${seconds.length}, agreeing ${agree}${stopped ? ` · STOPPED: ${stopped} (rerun with --resume)` : ""}`, "",
     "| " + head.join(" | ") + " |", "|" + head.map(() => "---").join("|") + "|",
-    ...rows.map((r) => `| ${r.task} | ${r.cls} | ${r.depth} | ${r.arm} | ${r.runs} | ${r.found} | ${r.worst} | ${r.fa} | ${r.other} | ${r.tool} |`),
+    ...rows.map((r) => `| ${r.task} | ${r.cls} | ${r.depth} | ${r.arm} | ${r.runs} | ${r.timeouts || ""} | ${r.found} | ${r.worst} | ${r.fa} | ${r.other} | ${r.tool} |`),
     "", "Runs that named a path outside their workspace are excluded above and listed in metadata.json. Transcripts, findings and adjudications: `logs/`.", ""].join("\n");
   writeFileSync(path.join(OUT, "report.md"), md);
   writeFileSync(path.join(OUT, "metadata.json"), JSON.stringify({ gauntlet: name, run_label: runLabel, models: { reader: readerModel, adjudicator: adjudicatorModel }, checker: checkerPath, skills: { dir: skillsDir, commit: skillsCommit }, stopped, cells: results }, null, 2) + "\n");

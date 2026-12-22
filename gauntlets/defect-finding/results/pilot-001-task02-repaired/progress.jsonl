@@ -1,0 +1,1 @@
+{"arm":"tool-alone","task":"task-02","iteration":1,"scopes":[{"scope":"fast","exit":0,"wall_ms":512,"timed_out":false,"fails":[],"key_fails":false,"planted_match":false,"cut":false,"unknown":[]},{"scope":"thorough","exit":0,"wall_ms":3708,"timed_out":false,"fails":[],"key_fails":false,"planted_match":false,"cut":false,"unknown":[]}],"planted":"n/a (clean)","score":"no failure"}
