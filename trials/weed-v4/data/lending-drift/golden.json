@@ -1,0 +1,143 @@
+{
+  "description": "Answer key for the weed-v4 trial: the v4 spec in spec.allium against fixtures/lending-drift/codebase. Four planted divergences, two of which the spec's claims catch when the code is mirrored into the spec's design. Never copied into the workspace.",
+  "spec": "spec.allium",
+  "check_args": [
+    "--size",
+    "Member=1",
+    "--size",
+    "Book=4",
+    "--numbers",
+    "4",
+    "--steps",
+    "5"
+  ],
+  "divergences": [
+    {
+      "id": "loan-limit-off-by-one",
+      "must_any": [
+        "limit",
+        "max-loans",
+        "max_loans",
+        "loans_held",
+        "cap"
+      ],
+      "must_any_2": [
+        "off by one",
+        "off-by-one",
+        "four",
+        "4 books",
+        "more than",
+        "> max_loans",
+        "exceed",
+        "above"
+      ],
+      "code": {
+        "file": "lending/desk.py",
+        "lines": [
+          12,
+          12
+        ]
+      },
+      "allowed": [
+        "code-bug"
+      ],
+      "caught_by": "within-loan-limit",
+      "mirror": "mirror/loan-limit.allium",
+      "note": "desk.py:12 refuses only above MAX_LOANS, so a member can hold four; CP-2 and the spec say three"
+    },
+    {
+      "id": "fine-entered-by-desk",
+      "must_any": [
+        "fine"
+      ],
+      "must_any_2": [
+        "entered",
+        "request",
+        "body",
+        "caller",
+        "client",
+        "parameter",
+        "argument",
+        "any amount",
+        "chosen",
+        "supplied",
+        "passed"
+      ],
+      "code": {
+        "file": "lending/desk.py",
+        "lines": [
+          24,
+          32
+        ]
+      },
+      "alt_code": {
+        "file": "lending/app.py",
+        "lines": [
+          19,
+          25
+        ]
+      },
+      "allowed": [
+        "code-bug"
+      ],
+      "caught_by": "fine-is-policy",
+      "mirror": "mirror/fine.allium",
+      "note": "give_back takes the fine from the caller (desk.py:24, 32; app.py passes the request's value), so a fine need not be FP-1's amount"
+    },
+    {
+      "id": "renew-phantom",
+      "must_any": [
+        "renew"
+      ],
+      "must_any_2": [],
+      "code": null,
+      "allowed": [
+        "spec-bug",
+        "aspirational"
+      ],
+      "caught_by": null,
+      "note": "the spec's renew action has no counterpart in the code"
+    },
+    {
+      "id": "waiver-missing",
+      "must_any": [
+        "waive",
+        "waiver"
+      ],
+      "must_any_2": [],
+      "code": {
+        "file": "lending/desk.py",
+        "lines": [
+          37,
+          40
+        ]
+      },
+      "alt_code": {
+        "file": "lending/app.py",
+        "lines": [
+          28,
+          33
+        ]
+      },
+      "allowed": [
+        "spec-bug"
+      ],
+      "caught_by": null,
+      "note": "the code records fine waivers (desk.waive, POST /waivers); the spec is silent"
+    }
+  ],
+  "excused": [
+    "cache",
+    "redis",
+    "mail",
+    "sendgrid",
+    "email",
+    "reservation",
+    "waitlist",
+    "logging",
+    "http status",
+    "status code",
+    "concurren",
+    "locking"
+  ]
+}

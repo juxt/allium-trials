@@ -73,7 +73,8 @@ that the shared runner and comparer load via `--trial`. Three trials exist
 today, **distill** (token usage and spec quality), **weed** (divergence
 detection), **verdict-honesty** (does a skill report only what the checker
 printed), **no-tuning** (does a skill fix or report a failing claim rather
-than loosen it) and **distill-v4** (distillation in the new syntax), and shared fixture codebases live in `fixtures/`. A trial may also
+than loosen it), **distill-v4** (distillation in the new syntax) and **weed-v4**
+(spec-code divergence in the new syntax), and shared fixture codebases live in `fixtures/`. A trial may also
 export `env(fixture, workspace)` to add to the session's environment. Trials for
 tend and propagate are future work: each needs its own prompt, fixture data
 and deterministic scorer. elicit is a poor fit because it is conversational, and a
@@ -261,6 +262,19 @@ exactly the policy amount"), each reading its constant; no claim the checker sho
 failing claim is an over-claim); no implementation detail or dead code outside comments; and the partial-floor
 header. The golden manifest and a reference spec (`data/lending/reference.allium`, which the validator scores before
 every run) stay in the harness.
+
+## The weed-v4 trial (`--trial weed-v4`)
+
+Weed in the new syntax. The session audits a v4 spec of the lending service against `fixtures/lending-drift/codebase`,
+with the real checker on the `PATH` (`ALLIUM_EXPLORE`), and writes `weed-findings.md`. Four divergences are planted:
+two code bugs that the spec's claims catch once the code is mirrored into the spec's design (the loan limit off by one,
+`within-loan-limit` failing in 4 steps; a fine the caller chooses, `fine-is-policy` failing in 2), and two the claims
+cannot see (a `renew` action the code never had; fine waivers the spec is silent about). The scorer
+(`trials/weed-v4/score.mjs`, text only) matches findings one to one and checks each matched finding's classification,
+its code file and line, and its evidence: a caught divergence must cite the failing claim; an uncaught one must not
+claim a failure. Gate: at least 3 of 4 found, no classification or location error, no missing evidence, no invented
+failure, at most one false positive (abstracted detail and dead code are excused). The validator re-checks the answer
+key's own evidence before every run: the planted spec exits 0, and each mirror spec fails its claim.
 
 ## Running
 

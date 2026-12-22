@@ -157,6 +157,14 @@ if (process.env.ALLIUM_EXPLORE) {
   console.log("skip  distill-v4 scorer cases: set ALLIUM_EXPLORE to an allium-explore binary to run them");
 }
 
+// --- weed-v4 scorer (text only) ---------------------------------------------------
+{
+  const w4 = path.join(REPO_DIR, "trials", "weed-v4");
+  for (const [name, caseDir] of casesFor("weed-v4")) {
+    scoreCase("weed-v4", name, caseDir, (d) => [path.join(w4, "score.mjs"), path.join(d, "report.md"), path.join(w4, "data", "lending-drift", "golden.json")]);
+  }
+}
+
 // --- missing allium CLI must be fatal for the distill scorer -----------------
 {
   const caseDir = path.join(TESTS_DIR, "cases", "distill", "perfect");
