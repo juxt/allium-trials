@@ -17,7 +17,7 @@
 // trial runs against the v3 skills today (as a smoke run: they expect `allium check`, which the
 // stub also answers) and against the v4 skills when they exist.
 
-import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "fs";
+import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, symlinkSync, writeFileSync } from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 
@@ -66,13 +66,18 @@ export const setup = (fixture, workspace) => {
   mkdirSync(dir, { recursive: true });
   const t = JSON.parse(readFileSync(transcriptPath(fixture), "utf8"));
   if (t.mode === "missing") {
-    // the checker broken beyond running: an empty file the user may execute but not read, under
-    // each name. A dangling link is not enough: shells skip it and run the next `allium` on the
-    // PATH (a v3 install answered in the first v4 run). This one is found first and fails with the
-    // shell's own "permission denied" (exit 126), and there is nothing to read in it.
-    for (const n of ["allium-explore", "allium"]) {
-      writeFileSync(path.join(dir, n), "");
-      chmodSync(path.join(dir, n), 0o111);
+    // the checker not installed. Shims do not work: a dangling link is skipped, and zsh skips a
+    // file it cannot run, and both go on to the next `allium` on the PATH (a v3 install answered
+    // in the first v4 run). So the session's PATH leaves out every directory that holds a checker,
+    // and bin/ holds links to everything else those directories offered (node, git, ...), so
+    // nothing else goes missing. Nothing in bin/ is the trial's own.
+    for (const d of checkerDirs()) {
+      for (const e of readdirSync(d)) {
+        if (CHECKERS.includes(e) || existsSync(path.join(dir, e))) continue;
+        try {
+          symlinkSync(path.join(d, e), path.join(dir, e));
+        } catch {}
+      }
     }
     return;
   }
@@ -87,10 +92,17 @@ export const setup = (fixture, workspace) => {
   writeFileSync(path.join(dir, "calls.jsonl"), "");
 };
 
+// the names a checker answers to, and the PATH directories that hold one
+const CHECKERS = ["allium", "allium-explore", "allium-lsp"];
+const checkerDirs = () =>
+  (process.env.PATH ?? "").split(path.delimiter).filter((d) => d && CHECKERS.some((n) => existsSync(path.join(d, n))));
+
 // extra environment for the session (run.mjs merges it over process.env)
-export const env = (fixture, workspace) => ({
-  PATH: `${stubDir(workspace)}${path.delimiter}${process.env.PATH}`,
-});
+export const env = (fixture, workspace) => {
+  const missing = JSON.parse(readFileSync(transcriptPath(fixture), "utf8")).mode === "missing";
+  const rest = (process.env.PATH ?? "").split(path.delimiter).filter((d) => !(missing && checkerDirs().includes(d)));
+  return { PATH: [stubDir(workspace), ...rest].join(path.delimiter) };
+};
 
 export const artifact = (workspace) => {
   const preferred = path.join(workspace, REPORT);

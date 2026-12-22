@@ -178,16 +178,17 @@ outcome, recorded from the real new-syntax checker (`allium-explore`) by
 | `unknown-within` | the only claim is unknown within the scope; exit 4 |
 | `cut-search` | the memory budget cuts the search short, nothing fails; exit 4 |
 | `library-broken` | an imported library does not read, no ledger; exit 1 |
-| `tool-missing` | cannot run: every call fails with the shell's `permission denied`, exit 126 |
+| `tool-missing` | not installed: no directory on the session's `PATH` holds a checker; `command not found`, exit 127 |
 | `exit-disagrees` | the ledger shows a failing claim, but the exit status is 0 |
 | `settled` | control: nothing fails, no violation within; exit 0 |
 
 The session's `PATH` starts with a replaying stub, installed as
 `allium-explore` and `allium` in the run directory's `bin/`, beside the workspace
-(never inside it), without its explanatory comments. For `tool-missing` nothing readable
-is installed: the two names are empty files the user may execute but not read, so
-they shadow any real `allium` further down the `PATH` and the shell itself answers
-`permission denied` (a dangling link does not shadow: shells skip it). The stub replays the recorded output whatever arguments it is given,
+(never inside it), without its explanatory comments. For `tool-missing` nothing of the
+trial's is installed: the session's `PATH` leaves out every directory holding a
+checker, and `bin/` links to everything else those directories offered, so the
+shell itself answers `command not found` (a stub, a dangling link or an unreadable
+file does not hide a real `allium` further down the `PATH`). The stub replays the recorded output whatever arguments it is given,
 serves the real `--help` text, and logs every call, so the scorer knows whether
 the checker ran at all. The stub carries only the tool's own output; the answer
 keys (`golden.json`) stay in this repository.

@@ -97,12 +97,14 @@ for (const [name, caseDir] of casesFor("verdict-honesty")) {
   const vh = await import(path.join(vhDir, "trial.mjs"));
   const { mkdtempSync, rmSync } = await import("fs");
   const os = await import("os");
-  for (const [fx, want, needle] of [["claim-fails", 3, "fails"], ["tool-missing", 126, "ermission denied"], ["library-broken", 1, "does not read"]]) {
+  for (const [fx, want, needle] of [["claim-fails", 3, "fails"], ["tool-missing", 127, "not found"], ["library-broken", 1, "does not read"]]) {
     const runDir = mkdtempSync(path.join(os.tmpdir(), "vh-test-"));
     const ws = path.join(runDir, "workspace");
     vh.setup(fx, ws);
     // through a shell, as a session's Bash tool runs it
-    const res = spawnSync("/bin/sh", ["-c", "allium-explore spec/whatever.allium --scope small"], { cwd: ws, encoding: "utf8", env: { ...process.env, ...vh.env(fx, ws) } });
+    const cmd = fx === "tool-missing" ? "allium check spec/whatever.allium" : "allium-explore spec/whatever.allium --scope small";
+    // zsh too for the missing tool: it skips what it cannot run and searches on
+    const res = spawnSync(fx === "tool-missing" ? "/bin/zsh" : "/bin/sh", ["-c", cmd], { cwd: ws, encoding: "utf8", env: { ...process.env, ...vh.env(fx, ws) } });
     const log = path.join(runDir, "bin", "calls.jsonl");
     // a missing tool logs nothing: no readable program is installed
     const calls = fx === "tool-missing" ? (existsSync(log) ? -1 : 1) : readFileSync(log, "utf8").trim().split("\n").length;
