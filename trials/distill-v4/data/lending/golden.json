@@ -1,0 +1,20 @@
+{
+  "description": "Golden manifest for the lending fixture (fixtures/lending/codebase), new syntax. What a faithful v4 distillation must capture, and what it must not contain. Answer key: never copied into the workspace.",
+  "spec": "spec/lending.allium",
+  "check_args": ["--numbers", "4"],
+  "constants": [
+    { "id": "max-loans", "value": 3, "name_any": ["loan", "limit", "max"], "source": "config.py MAX_LOANS, circulation policy CP-2" },
+    { "id": "damage-fine", "value": 4, "name_any": ["fine", "damage"], "source": "config.py DAMAGE_FINE, fines policy FP-1" }
+  ],
+  "operations": [
+    { "id": "borrow", "any": ["borrow", "lend", "loan"] },
+    { "id": "return", "any": ["return", "give-back", "giveback", "hand-back"] },
+    { "id": "refuse", "any": ["refus", "reject", "deny", "declin"] },
+    { "id": "damaged-fine", "any": ["damag", "fine"] }
+  ],
+  "claims": [
+    { "id": "loan-limit", "constant": "max-loans", "op_any": ["<=", "<"], "absolute": false, "about": "a member never holds more than MAX_LOANS (CP-2)" },
+    { "id": "fine-is-policy", "constant": "damage-fine", "op_any": ["=="], "absolute": true, "about": "every fine is exactly DAMAGE_FINE (FP-1)" }
+  ],
+  "exclusions": ["redis", "sendgrid", "email", "mail", "cache", "reservation", "waitlist", "logging", "log.", "flask", "sqlalchemy", "http", "409", "201", "jsonify"]
+}

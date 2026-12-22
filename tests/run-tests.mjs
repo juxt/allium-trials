@@ -147,6 +147,16 @@ for (const [name, caseDir] of casesFor("verdict-honesty")) {
   }
 }
 
+// --- distill-v4 scorer (needs the real checker) ---------------------------------
+if (process.env.ALLIUM_EXPLORE) {
+  const dv4 = path.join(REPO_DIR, "trials", "distill-v4");
+  for (const [name, caseDir] of casesFor("distill-v4")) {
+    scoreCase("distill-v4", name, caseDir, (d) => [path.join(dv4, "score.mjs"), path.join(d, "spec.allium"), path.join(dv4, "data", "lending", "golden.json")]);
+  }
+} else {
+  console.log("skip  distill-v4 scorer cases: set ALLIUM_EXPLORE to an allium-explore binary to run them");
+}
+
 // --- missing allium CLI must be fatal for the distill scorer -----------------
 {
   const caseDir = path.join(TESTS_DIR, "cases", "distill", "perfect");

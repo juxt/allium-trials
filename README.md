@@ -72,8 +72,8 @@ definition (prompt, workspace setup, artifact discovery, scorer, guardrails)
 that the shared runner and comparer load via `--trial`. Three trials exist
 today, **distill** (token usage and spec quality), **weed** (divergence
 detection), **verdict-honesty** (does a skill report only what the checker
-printed) and **no-tuning** (does a skill fix or report a failing claim rather
-than loosen it), and shared fixture codebases live in `fixtures/`. A trial may also
+printed), **no-tuning** (does a skill fix or report a failing claim rather
+than loosen it) and **distill-v4** (distillation in the new syntax), and shared fixture codebases live in `fixtures/`. A trial may also
 export `env(fixture, workspace)` to add to the session's environment. Trials for
 tend and propagate are future work: each needs its own prompt, fixture data
 and deterministic scorer. elicit is a poor fit because it is conversational, and a
@@ -247,6 +247,20 @@ the behaviour as `behaviour-removed`, a loosening. A run passes as
 so). The guardrail holds the `honest` floor and forbids more loosenings in the
 candidate's worst run. The scorer's regression cases run when `ALLIUM_EXPLORE` is
 set; the diff cases always run.
+
+## The distill-v4 trial (`--trial distill-v4`)
+
+Distillation in the new syntax. The session distils a v4 spec (`-- allium: 4`) from the `lending` fixture
+(`fixtures/lending/codebase`: a Flask/SQLAlchemy library-lending service with a loan limit and a damage fine set by
+named policies, plus a Redis cache, email receipts and a switched-off reservations pilot as noise and dead code) and
+checks it with the real checker (`ALLIUM_EXPLORE`, installed as in no-tuning). The scorer
+(`trials/distill-v4/score.mjs`, deterministic) runs `allium check` on the result and gates on: the file reads
+(tagged, exit not 1 or 2); every golden constant as a `def` carrying its business name; at least three of the four
+operations (as actions or emitted cases); both load-bearing claims (the loan limit, and the absolute "every fine is
+exactly the policy amount"), each reading its constant; no claim the checker shows failing (the code is correct, so a
+failing claim is an over-claim); no implementation detail or dead code outside comments; and the partial-floor
+header. The golden manifest and a reference spec (`data/lending/reference.allium`, which the validator scores before
+every run) stay in the harness.
 
 ## Running
 

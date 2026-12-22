@@ -1,0 +1,78 @@
+-- allium: 4
+-- Distilled from lending/desk.py (borrow, give_back) and lending/config.py. Scope: loans, returns, fines and the audit
+-- log finance reconciles. Left out: the Redis availability cache, email receipts, logging, and the reservations pilot
+-- (switched off, never called).
+--
+-- This spec is a PARTIAL FLOOR. A change that keeps every claim here is NOT thereby safe.
+-- Checked with: allium check lending.allium --scope small --numbers 4
+
+entity Member
+entity Book
+
+-- CP-2: the most books a member holds at once.
+def MAX-LOANS : Natural = 3
+
+-- FP-1: the fine for a damaged return.
+def DAMAGE-FINE : Natural = 4
+
+type Audit = loan(m : Member, b : Book) | returned(m : Member, b : Book) | fine(m : Member, b : Book, amount : Natural)
+           | refused(m : Member, b : Book)
+
+contract Reconciled(audit : Sequence(Event(Audit)))
+  -- FP-1, absolute: every fine is exactly the policy amount.
+  guarantee fine-is-policy :
+    audit |> all(e -> match e
+                        fine(_, _, a) -> a == DAMAGE-FINE
+                        _             -> true
+                      end)
+end
+
+component Desk(out : Outgoing(Audit))
+  satisfies Reconciled(audit := out.sent)
+  state held(m : Member) : Natural := 0
+  state holder(b : Book) : Member? := none
+
+  -- CP-2.
+  guarantee within-loan-limit : Member |> all(m -> held(m) <= MAX-LOANS)
+
+  action borrow
+    (m, b) -> when holder(b) == none and held(m) < MAX-LOANS
+              then holder(b) := some(m)
+                   held(m) := held(m) + 1
+                   out.send(loan(m, b))
+              end
+  end
+
+  action refuse
+    (m, b) -> when holder(b) != none or held(m) >= MAX-LOANS
+              then out.send(refused(m, b))
+              end
+  end
+
+  action give-back
+    (m, b) -> when holder(b) == some(m) and held(m) >= 1
+              then holder(b) := none
+                   held(m) := held(m) - 1
+                   out.send(returned(m, b))
+              end
+  end
+
+  action give-back-damaged
+    (m, b) -> when holder(b) == some(m) and held(m) >= 1
+              then holder(b) := none
+                   held(m) := held(m) - 1
+                   out.send(returned(m, b))
+                   out.send(fine(m, b, DAMAGE-FINE))
+              end
+  end
+end
+
+component Library
+  -- cache
+  redis-cache = queue(Audit, capacity := unbounded)
+  audit = queue(Audit, capacity := unbounded)
+  desk  = Desk(out := audit)
+end
+
+@[check small := 6]
+def production = Library
