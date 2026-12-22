@@ -54,6 +54,7 @@ export async function runDefectFinding({ ROOT, name, cfg, argv }) {
   const checkerPath = expand(opt("checker", process.env.GAUNTLET_CHECKER || chk.path || ""));
   const OUT = path.join(ROOT, "results", runLabel);
   CONFIG_DIR = iso.claude_config_dir ? expand(iso.claude_config_dir) : null;
+  if (cfg.skills && cfg.skills.sentence) SKILLS_SENTENCE = cfg.skills.sentence;
   const pilot = flag("pilot");
   const adj = cfg.adjudication || {};
   const secondShare = Number(adj.second_share ?? 0.2);
@@ -243,8 +244,12 @@ function describeArm(a, chk, skillsDir) {
 
 const q = (s) => (/^[\w@%+=:,./-]+$/.test(s) ? s : `'${String(s).replace(/'/g, "'\\''")}'`);
 
+let SKILLS_SENTENCE = "The Allium skills are installed in this session; the Skill tool runs them.";
 function readerPrompt(a, chk) {
-  return a.checker ? `${PROMPT} ${chk.sentence || "The checker `allium-explore` is on your path; `allium-explore --help` describes it."}` : PROMPT;
+  let p = PROMPT;
+  if (a.checker) p += ` ${chk.sentence || "The checker `allium-explore` is on your path; `allium-explore --help` describes it."}`;
+  if (a.skills) p += ` ${SKILLS_SENTENCE}`;
+  return p;
 }
 
 function readerArgs(a, model, chk, pluginDir) {
@@ -385,9 +390,11 @@ async function readerCell({ arm, task, iteration, ROOT, chk, checkerPath, skills
       const adj2 = await adjudicate({ task, findings, profile, model: adjudicatorModel });
       writeFileSync(path.join(log, "adjudication-2.json"), JSON.stringify(adj2, null, 2));
       const fa2 = (adj2.findings || []).filter((f) => f.judgement === "false alarm").length;
-      second = { planted: adj2.planted, false_alarms: fa2, agrees: adj2.planted === adj.planted && fa2 === (adj.findings || []).filter((f) => f.judgement === "false alarm").length };
+      second = { planted: adj2.planted, false_alarms: fa2, agrees: adj2.planted === adj.planted && fa2 === (adj.findings || []).filter((f) => f.judgement === "false alarm").length, _adj: adj2 };
     }
-    return { ...cell, ...scoreAdjudication(adj, task), second_adjudication: second,
+    const adjCost = [adj, second && second._adj].filter(Boolean).map((x) => x.cost_usd);
+    return { ...cell, ...scoreAdjudication(adj, task), second_adjudication: second && { ...second, _adj: undefined },
+      adjudication_cost_usd: adjCost.every((c) => typeof c === "number") ? adjCost.reduce((x, y) => x + y, 0) : null,
       score: describe(scoreAdjudication(adj, task)) };
   } finally {
     rmSync(ws, { recursive: true, force: true });
@@ -423,10 +430,12 @@ export async function readjudicate({ OUT, tasks, profile, model, secondShare }) 
       const adj2 = await adjudicate({ task, findings, profile, model });
       writeFileSync(path.join(log, "adjudication-2.json"), JSON.stringify(adj2, null, 2));
       const a = scoreAdjudication(adj, task), b = scoreAdjudication(adj2, task);
-      second = { planted: adj2.planted, false_alarms: b.false_alarms, agrees: a.planted === b.planted && a.false_alarms === b.false_alarms };
+      second = { planted: adj2.planted, false_alarms: b.false_alarms, agrees: a.planted === b.planted && a.false_alarms === b.false_alarms, cost_usd: adj2.cost_usd };
     }
     const x = scoreAdjudication(adj, task);
-    out.push({ ...c, ...x, second_adjudication: second, score: describe(x), readjudicated: true });
+    const adjCost = [adj.cost_usd, ...(second ? [second.cost_usd] : [])];
+    out.push({ ...c, ...x, second_adjudication: second, score: describe(x), readjudicated: true,
+      adjudication_cost_usd: adjCost.every((v) => typeof v === "number") ? adjCost.reduce((p, q) => p + q, 0) : null });
     console.log(`  readjudicated ${c.arm}/${c.task} iter${c.iteration}: ${describe(x)}`);
   }
   writeFileSync(PROGRESS, out.map((c) => JSON.stringify(c)).join("\n") + "\n");
@@ -520,6 +529,7 @@ Effects inside one step happen in order; a queue is first in first out; a crashe
 Reply with one JSON object and nothing else:
 {"planted": ${clean ? '"n/a"' : '"found" | "not found"'}, "findings": [{"summary": string, "judgement": "planted" | "other real" | "false alarm" | "unclear", "replay": string, "reason": string}]}`;
   const ws = realpathSync(mkdtempSync(path.join(os.tmpdir(), "df-adj-")));
+  let cost = 0, costKnown = true;
   try {
     for (let a = 0; a < 3; a++) {
       const r = await run("sandbox-exec", ["-f", profile, "claude", "-p", prompt, "--model", String(model), "--output-format", "json",
@@ -527,10 +537,11 @@ Reply with one JSON object and nothing else:
       let text = "", env = null;
       try { env = JSON.parse(r.out); text = env.result || ""; } catch { text = r.out; }
       usageStop(r, env);
+      if (env && typeof env.total_cost_usd === "number") cost += env.total_cost_usd; else costKnown = false;
       const m = text.match(/\{[\s\S]*\}/);
-      if (m) { try { return JSON.parse(m[0]); } catch {} }
+      if (m) { try { return { ...JSON.parse(m[0]), cost_usd: costKnown ? cost : null, tries: a + 1 }; } catch {} }
     }
-    return { error: "adjudicator gave no JSON after 3 tries", planted: "unscored", findings: [] };
+    return { error: "adjudicator gave no JSON after 3 tries", planted: "unscored", findings: [], cost_usd: costKnown ? cost : null, tries: 3 };
   } finally {
     rmSync(ws, { recursive: true, force: true });
   }
@@ -600,6 +611,8 @@ export function scoreLedger(ledger, key) {
 
 function writeReport({ OUT, name, runLabel, tasks, arms, results, readerModel, adjudicatorModel, checkerPath, iterations, skillsDir, skillsCommit, stopped }) {
   const seconds = results.filter((r) => r.second_adjudication);
+  const sum = (k) => results.reduce((t, r) => t + (typeof r[k] === "number" ? r[k] : 0), 0);
+  const unmetered = (k) => results.filter((r) => r.arm !== "tool-alone" && r[k] == null).length;
   const agree = seconds.filter((r) => r.second_adjudication.agrees).length;
   const rows = [];
   for (const t of tasks) for (const a of arms) {
@@ -617,7 +630,8 @@ function writeReport({ OUT, name, runLabel, tasks, arms, results, readerModel, a
   const head = ["task", "class", "depth", "arm", "runs", "timed out", "planted found", "worst run", "false alarms", "other real", "tool verdict"];
   const md = [`# ${name}: ${runLabel}`, "",
     `models: reader=${readerModel} · adjudicator=${adjudicatorModel} · checker ${checkerPath} · reader runs per task ${iterations}`,
-    `skill set: ${skillsDir || "none"}${skillsCommit ? ` at ${skillsCommit}` : ""} · second adjudications: ${seconds.length}, agreeing ${agree}${stopped ? ` · STOPPED: ${stopped} (rerun with --resume)` : ""}`, "",
+    `skill set: ${skillsDir || "none"}${skillsCommit ? ` at ${skillsCommit}` : ""} · second adjudications: ${seconds.length}, agreeing ${agree}${stopped ? ` · STOPPED: ${stopped} (rerun with --resume)` : ""}`,
+    `usage: readers $${sum("cost_usd").toFixed(2)} (${unmetered("cost_usd")} cells unmetered) · adjudication $${sum("adjudication_cost_usd").toFixed(2)} (${unmetered("adjudication_cost_usd")} cells unmetered)`, "",
     "| " + head.join(" | ") + " |", "|" + head.map(() => "---").join("|") + "|",
     ...rows.map((r) => `| ${r.task} | ${r.cls} | ${r.depth} | ${r.arm} | ${r.runs} | ${r.timeouts || ""} | ${r.found} | ${r.worst} | ${r.fa} | ${r.other} | ${r.tool} |`),
     "", "Runs that named a path outside their workspace are excluded above and listed in metadata.json. Transcripts, findings and adjudications: `logs/`.", ""].join("\n");

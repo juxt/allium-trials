@@ -87,3 +87,11 @@ Inference, written before any run.
 - **Null:** R1 finds each deep bug within one run of R2's count, or T misses a deep bug inside a scope it reports as
   explored in full.
 - Anything between is reported as it falls, per task and per family, without a verdict on C1.
+
+---
+
+**Added 2026-12-22, after the pilot (before any bugged task ran).** The spec-skills prompt gains one neutral line,
+the same in every run: "The Allium skills are installed in this session; the Skill tool runs them." Reason: in the
+pilot no spec-skills reader invoked a skill in six runs, so the arm measured the checker alone. The other arms'
+prompts are unchanged. The remittance and handover bases were repaired under G5 (see `keys/`); the allocation base
+stays as it is. Adjudicator cost is now recorded per cell.
