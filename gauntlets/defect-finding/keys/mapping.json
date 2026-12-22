@@ -32,7 +32,8 @@
   "depth": null,
   "claims": [],
   "steps": null,
-  "class": "clean"
+  "class": "clean",
+  "withdrawn": "2026-12-22 (G6): the fees base left the gauntlet; the tool reaches none of its bugs"
  },
  {
   "task": "task-04",
@@ -48,7 +49,8 @@
   "marks": [
    "quote",
    "quote"
-  ]
+  ],
+  "withdrawn": "2026-12-22 (G6): the fees base left the gauntlet; the tool reaches none of its bugs"
  },
  {
   "task": "task-05",
@@ -79,7 +81,8 @@
   "marks": [
    "quote",
    "quote"
-  ]
+  ],
+  "withdrawn": "2026-12-22 (G6): the fees base left the gauntlet; the tool reaches none of its bugs"
  },
  {
   "task": "task-07",
@@ -289,7 +292,8 @@
   ],
   "steps": 2,
   "class": "currency (wrong reference currency)",
-  "marks": []
+  "marks": [],
+  "withdrawn": "2026-12-22 (G6): the fees base left the gauntlet; the tool reaches none of its bugs"
  },
  {
   "task": "task-22",

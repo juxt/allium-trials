@@ -50,7 +50,6 @@
   "pilot": {
     "tasks": [
       "task-02",
-      "task-03",
       "task-08",
       "task-09",
       "task-19",
@@ -101,11 +100,13 @@
     },
     {
       "id": "task-03",
-      "enabled": true
+      "enabled": false,
+      "_withdrawn": "G6, 2026-12-22: fees base withdrawn"
     },
     {
       "id": "task-04",
-      "enabled": true
+      "enabled": false,
+      "_withdrawn": "G6, 2026-12-22: fees base withdrawn"
     },
     {
       "id": "task-05",
@@ -113,7 +114,8 @@
     },
     {
       "id": "task-06",
-      "enabled": true
+      "enabled": false,
+      "_withdrawn": "G6, 2026-12-22: fees base withdrawn"
     },
     {
       "id": "task-07",
@@ -173,7 +175,8 @@
     },
     {
       "id": "task-21",
-      "enabled": true
+      "enabled": false,
+      "_withdrawn": "G6, 2026-12-22: fees base withdrawn"
     },
     {
       "id": "task-22",

@@ -95,3 +95,10 @@ the same in every run: "The Allium skills are installed in this session; the Ski
 pilot no spec-skills reader invoked a skill in six runs, so the arm measured the checker alone. The other arms'
 prompts are unchanged. The remittance and handover bases were repaired under G5 (see `keys/`); the allocation base
 stays as it is. Adjudicator cost is now recorded per cell.
+
+**Added 2026-12-22 (G6).** The fees base leaves the gauntlet with its four tasks (one clean, one shallow, two deep;
+which is which stays in `keys/`). In the pilot the tool reached none of it: every run was cut at step 1 because each
+debit carries a sum above the scope's numbers, so the base could test readers but never the tool, and C1 is a
+comparison between them. The gauntlet is now five bases and 20 tasks: 15 bugged (8 shallow, 7 deep) and 5 clean;
+arithmetic and state has 8 tasks. A replacement arithmetic base comes once the tool can reach such specs. The
+thresholds apply as written, over the deep bugs that remain.
