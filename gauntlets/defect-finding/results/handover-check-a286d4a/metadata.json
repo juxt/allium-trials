@@ -1,0 +1,64 @@
+{
+  "gauntlet": "defect-finding",
+  "run_label": "handover-check-a286d4a",
+  "models": {
+    "reader": "claude-sonnet-5-5",
+    "adjudicator": "claude-sonnet-5-5"
+  },
+  "checker": "/Users/hgarner/.local/share/allium-gauntlet/allium-explore-a286d4a",
+  "skills": {
+    "dir": "/Users/hgarner/code/allium-skills-v4-port/skills-v4",
+    "commit": null
+  },
+  "stopped": null,
+  "cells": [
+    {
+      "arm": "tool-alone",
+      "task": "task-08",
+      "iteration": 1,
+      "scopes": [
+        {
+          "scope": "fast",
+          "exit": 0,
+          "wall_ms": 1080,
+          "timed_out": false,
+          "fails": [],
+          "key_fails": false,
+          "planted_match": false,
+          "cut": false,
+          "unknown": []
+        },
+        {
+          "scope": "thorough",
+          "exit": 4,
+          "wall_ms": 216687,
+          "timed_out": false,
+          "fails": [],
+          "key_fails": false,
+          "planted_match": false,
+          "cut": true,
+          "unknown": [
+            {
+              "claim": "one-holder-per-term",
+              "verdict": "unknown within"
+            },
+            {
+              "claim": "terms-never-go-back",
+              "verdict": "unknown within"
+            },
+            {
+              "claim": "grants.received-is-a-prefix-of-sent",
+              "verdict": "unknown within"
+            },
+            {
+              "claim": "deadlock-free",
+              "verdict": "unknown within"
+            }
+          ]
+        }
+      ],
+      "planted": "n/a (clean)",
+      "score": "no failure, but unknown within (cut short at thorough)"
+    }
+  ]
+}
