@@ -1,0 +1,73 @@
+-- allium: 4
+-- Each night the bank posts interest to every savings account. A scheduler hands each account's job to a worker and
+-- reports to operations when the interest is posted. A worker works out the account's interest, sends the posting to
+-- the ledger, and tells the scheduler once the ledger confirms it. There are two workers: the primary takes each job
+-- first, and the standby takes over a job the primary has not finished.
+import time refer [Timeout, AnyTimeTimeout]
+import store refer [RecordStore, TransactionalStore]
+import network refer [Site, Rack, Machine, Link, PowerCuts, Crashable, at-most, whole-run, unknown, no-cuts,
+                      fails-with, carried-by]
+
+@[check fast := 2, thorough := 2]
+dimension Money of Natural
+
+@[check fast := 1, thorough := 2]
+entity Account
+given interest(a : Account) : Money
+  |> filter(m -> m > 0, _)
+
+type Job       = job(a : Account, attempt : Natural)
+type Posting   = posting(a : Account, attempt : Natural, m : Money)
+type Confirmed = confirmed(a : Account, attempt : Natural)
+type Result    = result(a : Account, attempt : Natural)
+type Report    = posted(a : Account) | gave-up(a : Account)
+
+contract NightlyInterest(
+  postings : Sequence(Event(Posting)),
+  reports  : Sequence(Event(Report)))
+
+  -- No account gets its interest twice.
+  guarantee posted-at-most-once :
+    Account |> all(a -> postings |> filter(p -> p.a == a, _) |> count <= 1, _)
+
+  -- Every posting is the account's interest.
+  guarantee posts-the-interest :
+    postings |> all(p -> p.m == interest(p.a), _)
+
+  -- Operations hear that an account's interest is posted only once the ledger has posted it.
+  guarantee reported-posted-only-if-posted :
+    reports |> all(e -> match e
+                     posted(a) -> (postings |> filter(p -> p.a == a, _) |> count) >= 1
+                     _         -> true
+                   end, _)
+
+  -- Operations hear about each account once.
+  guarantee one-report-per-account :
+    Account |> all(a -> reports |> filter(e -> match e
+                                              posted(b)  -> b == a
+                                              gave-up(b) -> b == a
+                                            end, _) |> count <= 1, _)
+end
+
+-- A worker. It posts the interest for each job it is given and tells the scheduler once the ledger confirms.
+component Worker(
+  jobs        : Incoming(Job),
+  to-ledger   : Outgoing(Posting),
+  from-ledger : Incoming(Confirmed),
+  results     : Outgoing(Result))
+  satisfies Crashable
+
+  on jobs.receive
+    job(a, n) -> to-ledger.send(posting(a, n, interest(a)))
+  end
+
+  on from-ledger.receive
+    confirmed(a, n) -> results.send(result(a, n))
+  end
+
+  on crash
+    () -> ()
+  end
+end
+
+type Progress = idle | running | done | abandoned

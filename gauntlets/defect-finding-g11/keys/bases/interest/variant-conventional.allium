@@ -1,0 +1,250 @@
+-- allium: 4
+-- Each night the bank posts interest to every savings account. A scheduler hands each account's job to a worker and
+-- reports to operations when the interest is posted. A worker works out the account's interest, sends the posting to
+-- the ledger, and tells the scheduler once the ledger confirms it. There are two workers: the primary takes each job
+-- first, and the standby takes over a job the primary has not finished.
+import time refer [Timeout, AnyTimeTimeout]
+import store refer [RecordStore, TransactionalStore]
+import network refer [Site, Rack, Machine, Link, PowerCuts, Crashable, at-most, whole-run, unknown, no-cuts,
+                      fails-with, carried-by]
+
+@[check fast := 2, thorough := 2]
+dimension Money of Natural
+
+@[check fast := 1, thorough := 2]
+entity Account
+given interest(a : Account) : Money
+  |> filter(m -> m > 0, _)
+
+type Job       = job(a : Account, attempt : Natural)
+type Posting   = posting(a : Account, attempt : Natural, m : Money)
+type Confirmed = confirmed(a : Account, attempt : Natural)
+type Result    = result(a : Account, attempt : Natural)
+type Report    = posted(a : Account) | gave-up(a : Account)
+
+contract NightlyInterest(
+  postings : Sequence(Event(Posting)),
+  reports  : Sequence(Event(Report)))
+
+  -- No account gets its interest twice.
+  guarantee posted-at-most-once :
+    Account |> all(a -> postings |> filter(p -> p.a == a, _) |> count <= 1, _)
+
+  -- Every posting is the account's interest.
+  guarantee posts-the-interest :
+    postings |> all(p -> p.m == interest(p.a), _)
+
+  -- Operations hear that an account's interest is posted only once the ledger has posted it.
+  guarantee reported-posted-only-if-posted :
+    reports |> all(e -> match e
+                     posted(a) -> (postings |> filter(p -> p.a == a, _) |> count) >= 1
+                     _         -> true
+                   end, _)
+
+  -- Operations hear about each account once.
+  guarantee one-report-per-account :
+    Account |> all(a -> reports |> filter(e -> match e
+                                              posted(b)  -> b == a
+                                              gave-up(b) -> b == a
+                                            end, _) |> count <= 1, _)
+end
+
+-- A worker. It posts the interest for each job it is given and tells the scheduler once the ledger confirms.
+component Worker(
+  jobs        : Incoming(Job),
+  to-ledger   : Outgoing(Posting),
+  from-ledger : Incoming(Confirmed),
+  results     : Outgoing(Result))
+  satisfies Crashable
+
+  on jobs.receive
+    job(a, n) -> to-ledger.send(posting(a, n, interest(a)))
+  end
+
+  on from-ledger.receive
+    confirmed(a, n) -> results.send(result(a, n))
+  end
+
+  on crash
+    () -> ()
+  end
+end
+
+type Progress = idle | running | done | abandoned
+
+-- The scheduler. It keeps each account's run in its runbook. It gives a job to the primary with a lease; if the lease
+-- runs out before the job is finished, it gives the job to the standby, up to `most-attempts` attempts in all.
+component Scheduler(
+  to-primary     : Outgoing(Job),
+  to-standby     : Outgoing(Job),
+  from-primary   : Incoming(Result),
+  from-standby   : Incoming(Result),
+  lease          : Timeout(Account),
+  runbook        : RecordStore,
+  most-attempts  : Natural,
+  reports        : Outgoing(Report))
+  satisfies Crashable
+
+  state runbook.run(a : Account)     : Progress     := idle
+  state runbook.attempt(a : Account) : Natural := 0
+
+  action start
+    a -> when run(a) == idle
+         then to-primary.send(job(a, 1))
+              lease.set(a)
+              run(a) := running
+              attempt(a) := 1
+         end
+  end
+
+  on from-primary.receive
+    result(a, _) ->
+      match run(a)
+        running -> run(a) := done
+                   lease.cancel(a)
+                   reports.send(posted(a))
+        _       -> ()
+      end
+  end
+
+  on from-standby.receive
+    result(a, _) ->
+      match run(a)
+        running -> run(a) := done
+                   lease.cancel(a)
+                   reports.send(posted(a))
+        _       -> ()
+      end
+  end
+
+  -- The lease ran out: the job goes to the standby, unless it is finished or out of attempts.
+  on lease.fires
+    a ->
+      match run(a)
+        running ->
+          match attempt(a) < most-attempts
+            true  -> to-standby.send(job(a, attempt(a) + 1))
+                     lease.set(a)
+                     attempt(a) := attempt(a) + 1
+            false -> run(a) := abandoned
+                     reports.send(gave-up(a))
+          end
+        _ -> ()
+      end
+  end
+
+  on crash
+    () -> ()
+  end
+end
+
+-- The ledger. It books an account's interest the first time a posting for it arrives, and confirms every posting it
+-- receives, booked or not, to the worker that sent it.
+component Ledger(
+  from-primary : Incoming(Posting),
+  from-standby : Incoming(Posting),
+  to-primary   : Outgoing(Confirmed),
+  to-standby   : Outgoing(Confirmed),
+  book         : RecordStore,
+  postings     : Outgoing(Posting))
+  satisfies Crashable
+
+  state book.booked(a : Account) : Boolean := false
+
+  on from-primary.receive
+    posting(a, n, m) ->
+      match booked(a)
+        true  -> to-primary.send(confirmed(a, n))
+        false -> booked(a) := true
+                 postings.send(posting(a, n, m))
+                 to-primary.send(confirmed(a, n))
+      end
+  end
+
+  on from-standby.receive
+    posting(a, n, m) ->
+      match booked(a)
+        true  -> to-standby.send(confirmed(a, n))
+        false -> booked(a) := true
+                 postings.send(posting(a, n, m))
+                 to-standby.send(confirmed(a, n))
+      end
+  end
+
+  on crash
+    () -> ()
+  end
+end
+
+given scheduler-site : Site
+given primary-site   : Site
+given standby-site   : Site
+given ledger-site    : Site
+given rack-a         : Rack
+given rack-b         : Rack
+given rack-c         : Rack
+given rack-d         : Rack
+
+type World = world(
+  scheduler-machine : Machine,
+  primary-machine   : Machine,
+  standby-machine   : Machine,
+  ledger-machine    : Machine,
+  scheduler-to-primary: Link,
+  primary-to-scheduler: Link,
+  scheduler-to-standby: Link,
+  standby-to-scheduler: Link,
+  primary-to-ledger   : Link,
+  ledger-to-primary   : Link,
+  standby-to-ledger   : Link,
+  ledger-to-standby   : Link,
+  power             : PowerCuts)
+
+component InterestRun(world : World, most-attempts : Natural)
+  satisfies NightlyInterest(postings := postings.sent, reports := reports.sent)
+
+  primary-jobs      = queue(Job, capacity := bounded(4)) |> carried-by(world.scheduler-to-primary, _)
+  standby-jobs      = queue(Job, capacity := bounded(4)) |> carried-by(world.scheduler-to-standby, _)
+  primary-results   = queue(Result, capacity := bounded(4)) |> carried-by(world.primary-to-scheduler, _)
+  standby-results   = queue(Result, capacity := bounded(4)) |> carried-by(world.standby-to-scheduler, _)
+  primary-postings  = queue(Posting, capacity := bounded(4)) |> carried-by(world.primary-to-ledger, _)
+  standby-postings  = queue(Posting, capacity := bounded(4)) |> carried-by(world.standby-to-ledger, _)
+  primary-confirms  = queue(Confirmed, capacity := bounded(4)) |> carried-by(world.ledger-to-primary, _)
+  standby-confirms  = queue(Confirmed, capacity := bounded(4)) |> carried-by(world.ledger-to-standby, _)
+  postings          = queue(Posting, capacity := unbounded)
+  reports           = queue(Report, capacity := unbounded)
+
+  lease   = AnyTimeTimeout(Account) |> fails-with(world.scheduler-machine, _)
+  runbook = TransactionalStore |> fails-with(world.scheduler-machine, _)
+  book    = TransactionalStore |> fails-with(world.ledger-machine, _)
+
+  scheduler = Scheduler(to-primary := primary-jobs, to-standby := standby-jobs, from-primary := primary-results,
+                        from-standby := standby-results, lease := lease, runbook := runbook,
+                        most-attempts := most-attempts, reports := reports)
+                |> fails-with(world.scheduler-machine, _)
+  primary   = Worker(jobs := primary-jobs, to-ledger := primary-postings, from-ledger := primary-confirms,
+                     results := primary-results) |> fails-with(world.primary-machine, _)
+  standby   = Worker(jobs := standby-jobs, to-ledger := standby-postings, from-ledger := standby-confirms,
+                     results := standby-results) |> fails-with(world.standby-machine, _)
+  ledger    = Ledger(from-primary := primary-postings, from-standby := standby-postings,
+                     to-primary := primary-confirms, to-standby := standby-confirms, book := book,
+                     postings := postings) |> fails-with(world.ledger-machine, _)
+end
+
+def production-world = world(
+  scheduler-machine := Machine(scheduler-site, rack := rack-a, crashes := at-most(1, whole-run), restart := unknown),
+  primary-machine   := Machine(primary-site, rack := rack-b, crashes := at-most(1, whole-run), restart := unknown),
+  standby-machine   := Machine(standby-site, rack := rack-c, crashes := at-most(1, whole-run), restart := unknown),
+  ledger-machine    := Machine(ledger-site, rack := rack-d, crashes := at-most(1, whole-run), restart := unknown),
+  scheduler-to-primary:= Link(scheduler-site, primary-site, loss := at-most(0, whole-run)),
+  primary-to-scheduler:= Link(primary-site, scheduler-site, loss := at-most(0, whole-run)),
+  scheduler-to-standby:= Link(scheduler-site, standby-site, loss := at-most(0, whole-run)),
+  standby-to-scheduler:= Link(standby-site, scheduler-site, loss := at-most(0, whole-run)),
+  primary-to-ledger   := Link(primary-site, ledger-site, loss := at-most(0, whole-run)),
+  ledger-to-primary   := Link(ledger-site, primary-site, loss := at-most(0, whole-run)),
+  standby-to-ledger   := Link(standby-site, ledger-site, loss := at-most(0, whole-run)),
+  ledger-to-standby   := Link(ledger-site, standby-site, loss := at-most(0, whole-run)),
+  power             := no-cuts)
+
+@[check fast := 12, thorough := 22]
+def production = InterestRun(world := production-world, most-attempts := 2)

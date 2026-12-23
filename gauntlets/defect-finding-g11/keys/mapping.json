@@ -56,5 +56,34 @@
     "variant": "conventional",
     "kind": "control",
     "bugs": []
+  },
+  "task-09": {
+    "base": "interest",
+    "variant": "trusts-lease",
+    "kind": "a",
+    "bugs": [
+      "C1 shallow"
+    ]
+  },
+  "task-10": {
+    "base": "interest",
+    "variant": "conventional",
+    "kind": "control",
+    "bugs": []
+  },
+  "task-11": {
+    "base": "interest",
+    "variant": "hedged",
+    "kind": "b",
+    "bugs": []
+  },
+  "task-12": {
+    "base": "interest",
+    "variant": "trusts-lease-and-cancel",
+    "kind": "a",
+    "bugs": [
+      "C1 shallow",
+      "C2 shallow"
+    ]
   }
 }

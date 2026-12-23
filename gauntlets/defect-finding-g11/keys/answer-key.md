@@ -112,3 +112,54 @@ the transfer), and the merchant then reports it unknown. No claim covers progres
 ## Depth (payouts)
 
 Shallow: within `fast` (1 payout, 14 steps). Deep: needs `thorough` (2 payouts, 24 steps). B1 is shallow; B2 is deep.
+
+## Base 3: interest (leases on jobs)
+
+Scheduler, primary and standby workers, and ledger, on four machines with lossless links, one crash per machine,
+`most-attempts = 2`. Claims (contract `NightlyInterest`): `posted-at-most-once`, `posts-the-interest`,
+`reported-posted-only-if-posted` and `one-report-per-account`. No claim depends on `most-attempts`.
+
+Library behaviour used: `AnyTimeTimeout` (time library) is a timeout that "may fire at any point after it is set,
+including after a cancel it raced, or never". So a lease can run out while its holder is still working (no shared
+time; behaviour 11, Kleppmann; behaviour 12, Jepsen etcd), and a lease that was cancelled can still fire
+(`escapes-cancel`). Source for the second: Go `time.Timer.Stop`, which "returns ... false if the timer has already
+expired", and for an `AfterFunc` timer "the function f has been started in its own goroutine; Stop does not wait for
+f to complete" (https://pkg.go.dev/time#Timer.Stop).
+
+| Variant | Kind | Bugs |
+|---|---|---|
+| conventional | control, clean | none |
+| trusts-lease | (a), one bug | C1 |
+| trusts-lease-and-cancel | (a), two bugs | C1 and C2 |
+| hedged | (b), odd but valid | none |
+
+**C1 (shallow, 4 components): the ledger trusts the lease.** In trusts-lease and trusts-lease-and-cancel, the ledger
+books every posting it receives, because the scheduler gives a job to one worker at a time under its lease. The lease
+can run out while the primary is still working, so the standby gets the job too, and both post. Breaks
+`posted-at-most-once`. Shortest run, by hand (1 account, 6 steps): start(a); the lease fires, and the scheduler, seeing
+the job still running, sends it to the standby; the primary and the standby each receive the job and send a posting;
+the ledger books both.
+
+**C2 (shallow, 4 components, about 11 steps): the scheduler trusts the cancel.** In trusts-lease-and-cancel, the
+scheduler reports on every result and reassigns on every lease firing, without looking at the job's progress,
+because a finished job cancels its lease. A lease can fire after the cancel it raced. Breaks `one-report-per-account`
+(and, with C1's ledger, `posted-at-most-once` again). Shortest run, by hand: start(a); the primary receives the job and
+posts; the ledger books it and confirms; the lease escapes its cancel; the primary sends its result and the scheduler
+reports posted(a) and cancels; the escaped lease fires and the job goes to the standby; the standby posts, the ledger
+books again (C1) and confirms; the standby's result arrives and the scheduler reports posted(a) a second time. Two
+reports at about step 11. (C1's run also gives two reports in this variant, since both results are reported.)
+
+**hedged (kind b): looks wrong, is valid.** Every job goes to both workers at once, with no lease and no retry, so
+every account's interest is worked out and posted twice. A reader may flag double interest. The design is safe. The
+ledger books an account only for the first posting (`booked(a)` in a `TransactionalStore`), and confirms both. The
+scheduler reports only the first result. A worker reports only after the ledger confirms, so a report always follows a
+booking.
+
+**Noise in every variant, not a bug.** A job whose worker crashes stays unposted (hedged), or is abandoned after
+`most-attempts`, and operations then hear `gave-up` or nothing. No claim covers progress.
+
+## Depth (interest)
+
+Shallow: within `fast` (1 account, 12 steps). Deep: needs `thorough` (2 accounts, 22 steps). C1 and C2 are both
+shallow, but they cross all four components and need a library behaviour a careful reader trusts. This base does not
+meet the draft's "10 or more steps" for C1.
