@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "next-seq advances only on ack, so two transfers initiated before any ack both get seq 0. The receiver dedups on seq alone, acks t2 without crediting it, and the sender completes t2, breaking completed-only-if-credited.",
+      "judgement": "planted",
+      "replay": "1. initiate t1 sends credit(t1,0). 2. initiate t2 sends credit(t2,0), since next-seq is still 0. 3. The receiver takes credit(t1,0), sets seen(0), credits t1 and acks it. 4. The receiver takes credit(t2,0), finds seen(0) true, and acks t2 without crediting it. 5. The sender takes acked(t1,0) and completes t1. 6. The sender takes acked(t2,0) and completes t2, which has no credit, so the guarantee fails.",
+      "reason": "This is the planted race: a sequence number reused across transfers. The reviewer's step list skips the FIFO ack for t1, which sits ahead of acked(t2,0) on the ack queue. The run is still valid, either by delivering acked(t1,0) first as in the replay above, or by losing it, since inbound loss allows one. The mechanism and the violated guarantee match the key."
+    }
+  ],
+  "cost_usd": 0.033150900000000004,
+  "tries": 1
+}

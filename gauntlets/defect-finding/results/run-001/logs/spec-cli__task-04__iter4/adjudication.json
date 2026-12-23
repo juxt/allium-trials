@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Two payments from the same account are quoted before either settles, so both are priced against the full cap headroom (used is only updated at settle). Total fees exceed the cap.",
+      "judgement": "planted",
+      "replay": "Cap 1, domestic fee 1, p1 and p2 both domestic from the same account. quote p1: used=0, fee=1. quote p2: used still 0, fee=1. settle p1: fee 1 sent, used=1. settle p2: fee 1 sent (stale quote). Total fees 2 > cap 1, so fees-within-cap fails. The guard on quote (stage==new, cap>=used) passes for both, and settle does not re-clamp.",
+      "reason": "This matches the key's planted mechanism exactly: the check and the update are split across quote and settle. The run replays against the specification and breaks fees-within-cap in 4 steps."
+    }
+  ],
+  "cost_usd": 0.0230969,
+  "tries": 1
+}

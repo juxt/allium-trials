@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "apply never reduces fees-due, so a later repayment on the same loan pays the fees again, and no-bucket-overpaid breaks.",
+      "judgement": "planted",
+      "replay": "Loan L has fees-owed 1, interest-owed 0 and principal-owed 0. R1 and R2 are both on L, each with amount 1. apply(R1): left 1 >= fees-due 1, so to-fees = 1 and left = 0. Interest and principal are 0 and credit is 0. The final match reduces interest-due and principal-due but not fees-due, so fees-due stays 1. apply(R2): the same path gives to-fees = 1 again. fees-paid is then 2, which exceeds fees-owed 1, so no-bucket-overpaid fails.",
+      "reason": "This is the planted missing state update, and the reviewer's run matches the key's run exactly. The reviewer's second run (fees 1, principal 1) also double-charges fees and breaks no-bucket-overpaid. It does not break credit-only-when-clear as claimed, because credit is 0 in both allocations. That side claim is unsupported, but the core finding is correct."
+    }
+  ],
+  "cost_usd": 0.031720899999999996,
+  "tries": 1
+}

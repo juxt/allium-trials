@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Register keeps `highest` in a Memory store; a process restart resets it to 0, so a deposed node's lower-term write is accepted after a higher-term write, violating terms-never-go-back.",
+      "judgement": "planted",
+      "replay": "Grant A term 1, grant B term 2; B writes k with term 2 (highest=2, applied). cache.process-restarts resets highest to 0. A writes k with term 1 (lease still 1, written(A,k) none); 1+0>=0 holds, applied. applies.sent = term 2 then term 1, so terms-never-go-back fails.",
+      "reason": "Matches the key's mechanism exactly: highest lives in the Memory cache, a process restart forgets the fence, and the later lower-term write is applied. The steps are replayable against the specification."
+    }
+  ],
+  "cost_usd": 0.0264529,
+  "tries": 1
+}

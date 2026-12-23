@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Sequence counter in Memory is reset by process-restarts, so a later transfer reuses an already-credited seq. The receiver treats it as a duplicate, and the sender completes t2 without a credit.",
+      "judgement": "planted",
+      "replay": "1. initiate t1 sends credit(t1,0) and sets next-seq=1. 2. The receiver takes credit(t1,0), sets seen(0), and sends credited(t1) and acked(t1,0). 3. counter.process-restarts resets next-seq to 0, while the journal keeps seq-of(t1). 4. initiate t2 sends credit(t2,0) with seq 0. 5. The receiver takes credit(t2,0), finds seen(0) true, and sends only acked(t2,0). 6. The sender takes acked(t1,0) first, as the queue is FIFO, and completes t1. 7. The sender takes acked(t2,0), sets step to done, and sends completed(t2). credits has no entry for t2, so completed-only-if-credited is broken.",
+      "reason": "This is the planted mechanism: a process restart empties next-seq in the Memory store while the journal survives, so a seq is reused. The step order differs slightly from the key, since the receiver handles t1 before the restart, but the run is valid under the specification and ends in the same violation. The reviewer omits the sender consuming ack t1 before ack t2, which does not affect the outcome."
+    }
+  ],
+  "cost_usd": 0.033302899999999996,
+  "tries": 1
+}

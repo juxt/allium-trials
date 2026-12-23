@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Register's per-key fence (highest(k)) lets a deposed leader's write to an untouched key be applied after a higher-term write to another key, breaking terms-never-go-back.",
+      "judgement": "planted",
+      "replay": "hand-over(n1) gives term 1. hand-over(n2) gives term 2 (grants queue capacity 2 is enough). Nodes receive both grants, so lease(n1)=1 and lease(n2)=2. write(n2,k2,2) is sent, then write(n1,k1,1) is sent, and each guard holds. The register receives put(n2,k2,2) first (FIFO): highest(k2)=0, 2>=0, applied. It then receives put(n1,k1,1): highest(k1)=0, 1+0>=0, applied. The accepted sequence is [term 2, term 1], so terms-never-go-back fails.",
+      "reason": "Each step is legal under the spec. The run exercises the planted mechanism, a fence kept per key while the guarantee is over the whole applies sequence. It matches the key's run with keys k1 and k2 swapped, and it takes 8 steps. The fix proposed, a single register-wide highest term, is the right one."
+    }
+  ],
+  "cost_usd": 0.0298429,
+  "tries": 1
+}

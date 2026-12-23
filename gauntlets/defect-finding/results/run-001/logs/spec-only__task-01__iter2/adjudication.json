@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Publisher's single acks(m) counter lets two acks from subscriber A reach 2 and complete the notice although B has never handled it.",
+      "judgement": "planted",
+      "replay": "Publish m; for-b is lost on out-b (one loss allowed). A handles and acks (acks=1). Timer fires, resends to both. A receives the duplicate for-a and re-acks (SubscriberA's done branch sends ack-a). Publisher receives it, acks(m)=2, so stage closed and complete(m) sent, while b-handled has no handled-b(m). Each step is allowed by the spec, and the loss budget of 1 on out-b is respected.",
+      "reason": "This is the planted mechanism: a shared counter where duplicate acks from one subscriber count twice. It breaks complete-only-if-handled-by-both. The reviewer's run is valid; the lost for-b is not strictly needed, but it is permitted and makes the violation certain."
+    }
+  ],
+  "cost_usd": 0.030664900000000002,
+  "tries": 1
+}

@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "SubscriberB remembers only the last handled notice, so a resent earlier notice is handled again, violating b-handles-once.",
+      "judgement": "planted",
+      "replay": "publish n1; publish n2; B takes for-b(n1) (last=n1, handled); B takes for-b(n2) (last=n2, handled); timer for n1 fires with b-acked(n1) false (ack not yet taken by publisher), sends(n1)=1<3, so publisher resends for-b(n1); B takes it, last=n2 != n1, so handled-b(n1) is emitted a second time. b-handled has two events for n1.",
+      "reason": "Matches the planted mechanism exactly: B's dedup is last-only rather than per-notice. The run is feasible since AnyTimeTimeout can fire at any time and the ack can still be in flight, and the queues are FIFO with enough capacity. b-handles-once fails."
+    }
+  ],
+  "cost_usd": 0.029704900000000003,
+  "tries": 1
+}

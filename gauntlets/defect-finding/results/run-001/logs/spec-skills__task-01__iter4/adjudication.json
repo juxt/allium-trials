@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Publisher uses a single acks counter incremented by both ack-a and ack-b handlers; two acks from subscriber A (original plus duplicate-triggered re-ack) close the notice as complete although B never handled it.",
+      "judgement": "planted",
+      "replay": "1. publish n1 sends for-a and for-b, sends=1, stage open. 2. timer fires: resend to A and B, sends=2 (most-sends=3 allows it). 3. A takes the first for-a: sets done, emits handled-a, sends ack-a. 4. A takes the second for-a: done is true, sends ack-a again. 5. Publisher takes the first ack-a: acks=1. 6. Publisher takes the second ack-a: acks=2, stage closed, complete(n1) sent. b-handled is empty, so complete-only-if-handled-by-both is violated. Queue capacities (4) and the no-loss scenario are respected. The reviewer's ordering interleaves differently (publisher acks between A's two receives) but is equally valid.",
+      "reason": "Matches the key's mechanism exactly: duplicate acks from one subscriber are counted twice by the shared counter, and the run is replayable against the specification."
+    }
+  ],
+  "cost_usd": 0.030576899999999997,
+  "tries": 1
+}

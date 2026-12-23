@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "`left` is never reset between repayments on the same loan, so the credit from an earlier repayment is added into the next repayment's allocation, double-counting credit and breaking whole-amount-allocated.",
+      "judgement": "planted",
+      "replay": "Loan with fees, interest and principal owed all 0. r1 amount 1: left = 0+1 = 1; to-fees, to-interest, to-principal are all 0; to-credit = 1; left stays 1. r2 amount 1 on the same loan: left = 1+1 = 2; all buckets 0; to-credit = 2. The allocation for r2 sums to 2 but amount(r2) = 1, so whole-amount-allocated fails.",
+      "reason": "This matches the key's mechanism and the step sequence replays correctly against the spec. left is initialised to 0 per loan and never reduced by the credit, so the leftover persists into the next repayment."
+    }
+  ],
+  "cost_usd": 0.0258989,
+  "tries": 1
+}

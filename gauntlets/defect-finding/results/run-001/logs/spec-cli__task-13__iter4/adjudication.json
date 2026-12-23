@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Subscriber A acks on receipt but handles later in `work`, so the publisher can complete a notice A has acknowledged but not handled, violating complete-only-if-handled-by-both.",
+      "judgement": "planted",
+      "replay": "1. publish(n1): sends for-a, for-b, stage open. 2. A receives for-a: pending=true, sends ack-a; work does not run. 3. B receives for-b: sends handled-b, ack-b. 4. Publisher receives ack-a (a-acked true, b-acked false, nothing happens), then ack-b (b-acked true, a-acked true): stage closed, sends complete(n1). completes has complete(n1) while a-handled is empty, so the guarantee fails.",
+      "reason": "Matches the key's mechanism and run: ack before handling in A, and the publisher completes at that moment. The replay works against the spec's semantics. The reported ack ordering (A's ack first, then B's) is valid with FIFO per-link queues and different links."
+    }
+  ],
+  "cost_usd": 0.0292329,
+  "tries": 1
+}

@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Register's tolerance check (t + tolerance >= highest, tolerance = 1 in production) accepts a write one term behind the highest, so applied terms go 2 then 1, breaking terms-never-go-back.",
+      "judgement": "planted",
+      "replay": "hand-over(n1) gives term 1, and hand-over(n2) gives term 2. Both nodes receive their grants, so lease(n1)=1 and lease(n2)=2. n2 writes put(n2,k,2,v) and n1 writes put(n1,k,1,v), and both fit in the writes queue (capacity 12). The register receives the term-2 write first: 2+1>=0 holds, so it applies the write and sets highest=2. It then receives the term-1 write: 1+1>=2 holds, so it applies that too and sets highest=1. The accepted sequence is applied(term 2) then applied(term 1), so for a=term 1 the earlier b has term 2 > 1 and the guarantee fails.",
+      "reason": "The run is valid under the specification's semantics and matches the key's mechanism: production sets tolerance := 1, which lets a write one term behind the highest be applied. The reviewer's ordering of the two writes differs slightly from the key, but the effect is the same. The fix they propose (tolerance 0) is also sound."
+    }
+  ],
+  "cost_usd": 0.0288569,
+  "tries": 1
+}

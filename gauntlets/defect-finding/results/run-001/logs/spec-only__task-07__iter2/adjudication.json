@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "issue-last sends the closing before incrementing issued, so the closing's count is one short and count-matches fails.",
+      "judgement": "planted",
+      "replay": "Loan with principal 1, payment 1: issue does not fire (outstanding > payment false). issue-last fires: closings.send(scheduled(l, 0)), then issued := 1, then instalments.send(due(l,1,1)). Instalments for l count 1, closing count 0, so count-matches fails.",
+      "reason": "Matches the key exactly: effects run in order, so the closing is sent with issued before the increment. The replay is valid under the spec and breaks count-matches."
+    }
+  ],
+  "cost_usd": 0.020864900000000002,
+  "tries": 1
+}

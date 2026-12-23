@@ -1,0 +1,19 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "highest is kept in the volatile Memory store `cache`; a restart resets it to 0, so a stale term-1 write is applied after term-2 write.",
+      "judgement": "planted",
+      "replay": "Hand over n1 (term 1), hand over n2 (term 2); both grants received; n2 writes term 2, n1 writes term 1; register applies term 2 (highest=2); cache.process-restarts resets highest to 0; register receives term-1 write, 1+0>=0 holds, applies it. accepted has term 2 then term 1, so terms-never-go-back fails. Queue order is FIFO and writes are sent in the order given. Loss and crash budgets are not needed.",
+      "reason": "This matches the key: highest in a Memory store loses the fence on process restart. The sequence is valid under the spec and breaks terms-never-go-back."
+    },
+    {
+      "summary": "With tolerance >= 1, a write one term behind highest is accepted, breaking terms-never-go-back.",
+      "judgement": "other real",
+      "replay": "Cluster(tolerance := 1): same steps 1-7 as above without the restart. After applying term 2, highest=2. The term-1 write passes 1+1>=2 and is applied after the term-2 write. This is a valid interleaving, and the guarantee is violated.",
+      "reason": "The spec parameterises Cluster by tolerance, and the guard admits stale terms for tolerance >= 1. It does not apply to the `production` definition (tolerance 0), but the run is real for the parameterised component. It is a different mechanism from the planted one."
+    }
+  ],
+  "cost_usd": 0.0288949,
+  "tries": 1
+}

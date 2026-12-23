@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "`left(l)` is never reset, so credit from an earlier repayment is added again to the credit of the next repayment on the same loan. This breaks `whole-amount-allocated`.",
+      "judgement": "planted",
+      "replay": "Take a loan with fees, interest and principal owed all 0, and two repayments r1 and r2 of amount 1. Apply r1: left = 0 + 1 = 1, all three buckets get 0, to-credit = left = 1, and left stays 1. The allocation sums to 1, which is correct. Apply r2: left = 1 + 1 = 2, all buckets get 0, to-credit = 2. The allocation sums to 2 but amount(r2) = 1, so `whole-amount-allocated` fails.",
+      "reason": "The run replays against the specification and matches the planted mechanism: a per-loan `left` that carries an earlier repayment's credit into the next allocation. The reviewer also noted that the checker did not confirm it, but the argument holds on reading the spec."
+    }
+  ],
+  "cost_usd": 0.0278089,
+  "tries": 1
+}

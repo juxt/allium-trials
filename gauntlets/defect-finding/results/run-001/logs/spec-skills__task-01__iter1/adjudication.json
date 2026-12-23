@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Single acks counter lets duplicate acks from subscriber A reach 2, completing the notice before B has handled it, breaking complete-only-if-handled-by-both.",
+      "judgement": "planted",
+      "replay": "1. publish m: for-a and for-b sent, stage open, timer set. 2. A receives for-a, handles, sends ack-a. 3. Timer fires, resend for-a and for-b (sends=2 <= 3). 4. A receives the second for-a, done is true, sends a second ack-a. 5. Publisher receives first ack-a: acks=1. 6. Publisher receives second ack-a: acks=2, stage closed, complete(m) sent, while B has not taken for-b so no handled-b exists. The guarantee is violated. The reviewer's step 5 compresses two receives, and the timer firing is placed after A's first handle, which is fine, since order is allowed by AnyTimeTimeout.",
+      "reason": "Matches the key mechanism exactly: duplicate acks from one subscriber are double-counted. The run is replayable against the spec and the reviewer proposes the correct per-subscriber fix."
+    }
+  ],
+  "cost_usd": 0.029994899999999998,
+  "tries": 1
+}

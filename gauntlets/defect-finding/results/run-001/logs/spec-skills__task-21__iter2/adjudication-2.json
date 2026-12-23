@@ -1,0 +1,12 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "quote decides domestic vs foreign by comparing the payment currency with the global `home` rather than with the paying account's currency `ccy(from(p))`. This breaks domestic-pays-at-most-domestic-fee, and the mirror case breaks foreign-pays-at-most-foreign-fee.",
+      "replay": "Take currencies c1 and c2 with home = c1. Account a1 has ccy = c2, a large cap, domestic-fee 1 and foreign-fee 5. Payment p1 is from a1 in c2. quote(p1): c2 != home, so the foreign branch sets fee = 5, since cap - used is at least 5. settle(p1) sends charged(p1, a1, 5). currency(p1) == ccy(a1) but 5 > domestic-fee 1, so domestic-pays-at-most-domestic-fee fails. Mirror case: account with ccy = c2, domestic-fee 5, foreign-fee 1, payment in c1 (home). quote takes the domestic branch and charges 5. The payment currency differs from the account currency and 5 > foreign-fee 1, so foreign-pays-at-most-foreign-fee fails.",
+      "reason": "This is the planted mechanism, the wrong reference currency in the foreign test. The replay checks out against the spec's quote and settle actions. The mirror run uses the same mechanism and also breaks a stated guarantee."
+    }
+  ],
+  "cost_usd": 0.029818900000000002,
+  "tries": 1
+}

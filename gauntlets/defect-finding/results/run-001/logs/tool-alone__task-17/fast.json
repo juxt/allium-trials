@@ -1,0 +1,703 @@
+{
+  "component": "Cluster",
+  "scope": "run `fast`: every instance up to 2 Node, 1 Key, 1 Site, 1 Rack; numbers up to 2; runs up to 12 steps",
+  "budgets_and_caps": [
+    "the search: a memory budget of 2 GiB for each exploration and a time budget of 300 s for the whole search",
+    "proof search: depth 12, 1000 goals, 4 cases along a path, 40 costly moves (56 searches)"
+  ],
+  "scope_options": [
+    "--size 1",
+    "--size Key=1",
+    "--size Node=2",
+    "--numbers 2",
+    "--steps 12"
+  ],
+  "scope_is_default": false,
+  "scope_origin": [
+    "run `fast` is read from the spec's `@[check ...]` attributes (provisional reading, 2026-12-14): `Node`: 2, `Key`: 1, `Value`: numbers up to 2, `production`: runs up to 12 steps",
+    "the types they leave out take 1 each, which the spec's conditions admit; numbers up to 2"
+  ],
+  "asked_for_with": "--scope fast",
+  "types_built_by_filtering": [],
+  "clean": false,
+  "taken_without_the_kernel": [],
+  "unread": [
+    "6 placeholder(s) the tool cannot read, each listed under \"not elaborated\": what they say is in no verdict"
+  ],
+  "cells_by_trust": {
+    "proof": 0,
+    "counterexample": 1,
+    "neither": 3,
+    "not_claimed": 0
+  },
+  "symmetry": "instances that differ only by renaming the elements of an open type are explored once (the least of each class); the spec cannot name an element, so renaming preserves every verdict",
+  "reductions": [
+    "within an instance: states that differ only by a renaming fixing every given and setting are explored once; 1 of 2 explorations had such renamings (groups of order up to 2; for example n1 → n2); 2268 successor states were replaced by a renaming",
+    "partial-order reduction: off (the default; `--por` turns it on): every enabled step is fired from every state"
+  ],
+  "bindings": {},
+  "settings": {},
+  "fixed": [],
+  "inferred": [],
+  "providers": {
+    "": [
+      "applies = queue (the core queue: perfect, first in first out) (`applies`)",
+      "coordinator-machine = Machine (library network, version 7) (`coordinator-machine`)",
+      "fence = TransactionalStore (library store, version 5) (store `fence`)",
+      "grants = queue (the core queue: perfect, first in first out) (`grants`)",
+      "refusals = queue (the core queue: perfect, first in first out) (`refusals`)",
+      "register-machine = Machine (library network, version 7) (`register-machine`)",
+      "terms = TransactionalStore (library store, version 5) (store `terms`)",
+      "to-nodes = Link (library network, version 7) (`to-nodes`, not run (nothing takes part in its steps))",
+      "to-register = Link (library network, version 7) (`to-register`, not run (nothing takes part in its steps))",
+      "writes = queue (the core queue: perfect, first in first out) (`writes`)"
+    ]
+  },
+  "entries": [
+    {
+      "kind": "guarantee",
+      "owner": "contract `Leadership`, which `Cluster` satisfies (public)",
+      "contract": "Leadership",
+      "private": false,
+      "name": "one-holder-per-term",
+      "text": "grants |> all(g -> grants |> filter(x -> x.term == g.term) |> count == 1)",
+      "verdict": null,
+      "lines": [
+        "view: `grants` is `grants.sent`, the events of `coordinator` (as `Cluster` satisfies `Leadership`)",
+        "view: `accepted` is `applies.sent`, the events of `register` (as `Cluster` satisfies `Leadership`)"
+      ],
+      "cells": [
+        {
+          "cell": {},
+          "verdict": "no violation within",
+          "trust": "search-within-scope",
+          "entered": "explored",
+          "bound": "run `fast`: every instance up to 2 Node, 1 Key, 1 Site, 1 Rack; numbers up to 2; runs up to 12 steps",
+          "depends_on": [
+            "the providers' actions as their specs give them: queue (the core queue: perfect, first in first out) as `applies`; Machine (library network, version 7) as `coordinator-machine`; TransactionalStore (library store, version 5) as `fence`; queue (the core queue: perfect, first in first out) as `grants`; queue (the core queue: perfect, first in first out) as `refusals`; Machine (library network, version 7) as `register-machine`; TransactionalStore (library store, version 5) as `terms`; Link (library network, version 7) as `to-nodes`; Link (library network, version 7) as `to-register`; queue (the core queue: perfect, first in first out) as `writes`",
+            "the search of every instance in the scope"
+          ],
+          "rests_on": [
+            "model: queue (the core queue: perfect, first in first out) as `applies`",
+            "model: Machine (library network, version 7) as `coordinator-machine`",
+            "model: TransactionalStore (library store, version 5) as `fence`",
+            "model: queue (the core queue: perfect, first in first out) as `grants`",
+            "declared simplification: `grants` runs between `coordinator` (on `coordinator-machine`) and `nodes` (on no host), carried by `to-nodes`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `to-nodes` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19)",
+            "model: queue (the core queue: perfect, first in first out) as `refusals`",
+            "model: Machine (library network, version 7) as `register-machine`",
+            "model: TransactionalStore (library store, version 5) as `terms`",
+            "model: queue (the core queue: perfect, first in first out) as `writes`",
+            "declared simplification: `nodes` is not placed on a machine, so it is assumed never to fail (U1, 2026-12-22)",
+            "left out: `to-nodes` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "left out: `to-register` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "the scope: run `fast`: every instance up to 2 Node, 1 Key, 1 Site, 1 Rack; numbers up to 2; runs up to 12 steps"
+          ],
+          "fails_under": [],
+          "proof": "not proved: 1 obligation(s) open with the elaborator's search alone: action `coordinator.hand-over / grants takes it(n)` preserves `one-holder-per-term` (no proof given, and the search found none: no rule applied; left to prove after the step `coordinator.hand-over / grants takes it`, for `one-holder-per-term`: `s.coordinator.holder = some(n)`, given `s.coordinator.$ready`, `s.terms.$ready`, `not (s.coordinator.holder = some(n))`, `length(s.grants.held) < 2`, `all((m -> (match m ...) = true), s.grants.contents)`)",
+          "search": "no violation in 2 explorations (run `fast`: every instance up to 2 Node, 1 Key, 1 Site, 1 Rack; numbers up to 2; runs up to 12 steps)",
+          "warnings": [],
+          "counterexample": null,
+          "exercised": {
+            "length": 1,
+            "shortest_at_least": null,
+            "settings": "",
+            "instance": "Node n1; Key k1; Site s1; Rack r1; coordinator-site = s1; node-site = s1; register-site = s1; rack-a = r1; rack-b = r1",
+            "steps": [
+              "coordinator.hand-over / grants takes it(n1) coordinator.term 0→1, coordinator.holder none→some(n1), grants.held []→[granted(n1, 1)], grants.unreceived []→[granted(n1, 1)], grants.contents []→[granted(n1, 1)]"
+            ],
+            "summary": "coordinator.hand-over / grants takes it(n1)",
+            "note": "",
+            "assumed": []
+          },
+          "count_reached": null,
+          "found_by_random_run": null,
+          "found_beyond_the_bound": null,
+          "to_raise_confidence": {
+            "proof": {
+              "route": "open-obligations",
+              "with": "the elaborator's search alone",
+              "obligations_open": [
+                "action `coordinator.hand-over / grants takes it(n)` preserves `one-holder-per-term`"
+              ]
+            },
+            "search": {
+              "kind": "wider",
+              "options": [
+                "--size 2",
+                "--steps 14"
+              ]
+            },
+            "known": [],
+            "line": "a proof (obligations open: action `coordinator.hand-over / grants takes it(n)` preserves `one-holder-per-term`), or a wider scope (for example `--size 2 --steps 14`)"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "guarantee",
+      "owner": "contract `Leadership`, which `Cluster` satisfies (public)",
+      "contract": "Leadership",
+      "private": false,
+      "name": "terms-never-go-back",
+      "text": "accepted |> all(a -> accepted |> take-before(a) |> all(b -> b.term <= a.term))",
+      "verdict": null,
+      "lines": [
+        "view: `grants` is `grants.sent`, the events of `coordinator` (as `Cluster` satisfies `Leadership`)",
+        "view: `accepted` is `applies.sent`, the events of `register` (as `Cluster` satisfies `Leadership`)"
+      ],
+      "cells": [
+        {
+          "cell": {},
+          "verdict": "fails",
+          "trust": "counterexample",
+          "entered": "explored",
+          "bound": "8 steps",
+          "depends_on": [],
+          "rests_on": [
+            "model: queue (the core queue: perfect, first in first out) as `applies`",
+            "declared simplification: `applies` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: TransactionalStore (library store, version 5) as `fence`",
+            "model: queue (the core queue: perfect, first in first out) as `grants`",
+            "declared simplification: `grants` runs between `coordinator` (on `coordinator-machine`) and `nodes` (on no host), carried by `to-nodes`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `to-nodes` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19)",
+            "model: TransactionalStore (library store, version 5) as `terms`",
+            "model: queue (the core queue: perfect, first in first out) as `writes`",
+            "declared simplification: `writes` runs between `nodes` (on no host) and `register` (on `register-machine`), carried by `to-register`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `to-register` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19)",
+            "declared simplification: `nodes` is not placed on a machine, so it is assumed never to fail (U1, 2026-12-22)",
+            "failure model (the default, stated): components on `coordinator-machine` (`coordinator` and `terms`) stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17)",
+            "failure model (the default, stated): components on `register-machine` (`fence` and `register`) stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17)"
+          ],
+          "fails_under": [
+            "`grants.receive / nodes`: queue `receive` (bound to `grants`)",
+            "`writes.receive / register [put(n, k, t, v), t'2 + tolerance >= highest] / applies takes it`: queue `receive` (bound to `writes`)"
+          ],
+          "proof": "not proved: 1 obligation(s) open with the elaborator's search alone: environment step `writes.receive / register [put(n, k, t, v), t'2 + tolerance >= highest] / applies takes it(m')` preserves `terms-never-go-back` (no proof given, and the search found none: no rule applied; left to prove after the step `writes.receive / register [put(n, k, t, v), t'2 + tolerance >= highest] / applies takes it`, for `terms-never-go-back`: `(a fold over s.applies.contents) = true`, given `s.fence.$ready`, `s.register.$ready`, `(a fold over s.writes.held) = some(put(n'2, k'2, t'2, v'2))`, `s.register.highest <= (t'2 + 1)`, `all-prefix((before -> (m -> (not true or (match m ...)) = true)), s.applies.contents)`)",
+          "search": "a violation in 8 steps within run `fast`",
+          "warnings": [],
+          "counterexample": {
+            "length": 8,
+            "shortest_at_least": null,
+            "settings": "",
+            "instance": "Node n1, n2; Key k1; Site s1; Rack r1; coordinator-site = s1; node-site = s1; register-site = s1; rack-a = r1; rack-b = r1",
+            "steps": [
+              "coordinator.hand-over / grants takes it(n1) coordinator.term 0→1, coordinator.holder none→some(n1), grants.held []→[granted(n1, 1)], grants.unreceived []→[granted(n1, 1)], grants.contents []→[granted(n1, 1)]",
+              "coordinator.hand-over / grants takes it(n2) coordinator.term 1→2, coordinator.holder some(n1)→some(n2), grants.held [granted(n1, 1)]→[granted(n1, 1), granted(n2, 2)], grants.unreceived [granted(n1, 1)]→[granted(n1, 1), granted(n2, 2)], grants.contents [granted(n1, 1)]→[granted(n1, 1), granted(n2, 2)]",
+              "grants.receive / nodes(granted(n1, 1)) nodes.lease(n1) none→some(1), grants.held [granted(n1, 1), granted(n2, 2)]→[granted(n2, 2)], grants.unreceived [granted(n1, 1), granted(n2, 2)]→[granted(n2, 2)]",
+              "grants.receive / nodes(granted(n2, 2)) nodes.lease(n2) none→some(2), grants.held [granted(n2, 2)]→[], grants.unreceived [granted(n2, 2)]→[]",
+              "nodes.write / writes takes it(n2, k1, 2, 0) nodes.written(n2, k1) none→some(2), writes.held []→[put(n2, k1, 2, 0)]",
+              "nodes.write / writes takes it(n1, k1, 1, 0) nodes.written(n1, k1) none→some(1), writes.held [put(n2, k1, 2, 0)]→[put(n2, k1, 2, 0), put(n1, k1, 1, 0)]",
+              "writes.receive / register [put(n, k, t, v), t'2 + tolerance >= highest] / applies takes it(put(n2, k1, 2, 0)) register.highest 0→2, register.value(k1) none→some(0), applies.held []→[applied(n2, k1, 2, 0)], applies.unreceived []→[applied(n2, k1, 2, 0)], writes.held [put(n2, k1, 2, 0), put(n1, k1, 1, 0)]→[put(n1, k1, 1, 0)], applies.contents []→[applied(n2, k1, 2, 0)]",
+              "writes.receive / register [put(n, k, t, v), t'2 + tolerance >= highest] / applies takes it(put(n1, k1, 1, 0)) register.highest 2→1, applies.held [applied(n2, k1, 2, 0)]→[applied(n2, k1, 2, 0), applied(n1, k1, 1, 0)], applies.unreceived [applied(n2, k1, 2, 0)]→[applied(n2, k1, 2, 0), applied(n1, k1, 1, 0)], writes.held [put(n1, k1, 1, 0)]→[], applies.contents [applied(n2, k1, 2, 0)]→[applied(n2, k1, 2, 0), applied(n1, k1, 1, 0)]"
+            ],
+            "summary": "coordinator.hand-over / grants takes it(n1), coordinator.hand-over / grants takes it(n2), grants.receive / nodes(granted(n1, 1)), grants.receive / nodes(granted(n2, 2)), nodes.write / writes takes it(n2, k1, 2, 0), nodes.write / writes takes it(n1, k1, 1, 0), writes.receive / register [put(n, k, t, v), t'2 + tolerance >= highest] / applies takes it(put(n2, k1, 2, 0)), writes.receive / register [put(n, k, t, v), t'2 + tolerance >= highest] / applies takes it(put(n1, k1, 1, 0))",
+            "note": "",
+            "assumed": []
+          },
+          "exercised": {
+            "length": 4,
+            "shortest_at_least": null,
+            "settings": "",
+            "instance": "Node n1; Key k1; Site s1; Rack r1; coordinator-site = s1; node-site = s1; register-site = s1; rack-a = r1; rack-b = r1",
+            "steps": [
+              "coordinator.hand-over / grants takes it(n1) coordinator.term 0→1, coordinator.holder none→some(n1), grants.held []→[granted(n1, 1)], grants.unreceived []→[granted(n1, 1)], grants.contents []→[granted(n1, 1)]",
+              "grants.receive / nodes(granted(n1, 1)) nodes.lease(n1) none→some(1), grants.held [granted(n1, 1)]→[], grants.unreceived [granted(n1, 1)]→[]",
+              "nodes.write / writes takes it(n1, k1, 1, 0) nodes.written(n1, k1) none→some(1), writes.held []→[put(n1, k1, 1, 0)]",
+              "writes.receive / register [put(n, k, t, v), t'2 + tolerance >= highest] / applies takes it(put(n1, k1, 1, 0)) register.highest 0→1, register.value(k1) none→some(0), applies.held []→[applied(n1, k1, 1, 0)], applies.unreceived []→[applied(n1, k1, 1, 0)], writes.held [put(n1, k1, 1, 0)]→[], applies.contents []→[applied(n1, k1, 1, 0)]"
+            ],
+            "summary": "coordinator.hand-over / grants takes it(n1), grants.receive / nodes(granted(n1, 1)), nodes.write / writes takes it(n1, k1, 1, 0), writes.receive / register [put(n, k, t, v), t'2 + tolerance >= highest] / applies takes it(put(n1, k1, 1, 0))",
+            "note": "",
+            "assumed": []
+          },
+          "count_reached": null,
+          "found_by_random_run": null,
+          "found_beyond_the_bound": null,
+          "to_raise_confidence": null
+        }
+      ]
+    },
+    {
+      "kind": "provider guarantee",
+      "owner": "queue, bound to `applies`",
+      "contract": null,
+      "private": false,
+      "name": "applies.received-is-a-prefix-of-sent",
+      "text": "the items `applies` received are a prefix of the items sent into it, with the same content (the core queue's law, 2026-12-17)",
+      "verdict": null,
+      "lines": [],
+      "cells": [
+        {
+          "cell": {},
+          "verdict": "proved, assuming",
+          "trust": "proof-assuming",
+          "entered": "proved",
+          "bound": "every size, every run length, assuming the declared simplification `applies` is an unbounded queue (PRIN-12: unbounded is a declared simplification) (declared, not proved); the declared simplification `nodes` is not placed on a machine, so it is assumed never to fail (U1, 2026-12-22) (declared, not proved); the failure model: components on `coordinator-machine` (`coordinator` and `terms`) stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17) (stated, not proved); the failure model: components on `register-machine` (`fence` and `register`) stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17) (stated, not proved)",
+          "depends_on": [
+            "provider guarantees `applies.received-is-a-prefix-of-sent`",
+            "the providers' actions as their specs give them: queue (the core queue: perfect, first in first out) as `applies`; Machine (library network, version 7) as `coordinator-machine`; TransactionalStore (library store, version 5) as `fence`; queue (the core queue: perfect, first in first out) as `grants`; queue (the core queue: perfect, first in first out) as `refusals`; Machine (library network, version 7) as `register-machine`; TransactionalStore (library store, version 5) as `terms`; Link (library network, version 7) as `to-nodes`; Link (library network, version 7) as `to-register`; queue (the core queue: perfect, first in first out) as `writes`",
+            "axioms: any two values can be told apart, of Grant, Key, Node, Write",
+            "axioms: the world as declared, every value open (Key, Node)",
+            "the proofs in the elaborator's search alone"
+          ],
+          "rests_on": [
+            "model: queue (the core queue: perfect, first in first out) as `applies`",
+            "declared simplification: `applies` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: Machine (library network, version 7) as `coordinator-machine`",
+            "model: TransactionalStore (library store, version 5) as `fence`",
+            "model: queue (the core queue: perfect, first in first out) as `grants`",
+            "model: queue (the core queue: perfect, first in first out) as `refusals`",
+            "model: Machine (library network, version 7) as `register-machine`",
+            "model: TransactionalStore (library store, version 5) as `terms`",
+            "model: queue (the core queue: perfect, first in first out) as `writes`",
+            "declared simplification: `nodes` is not placed on a machine, so it is assumed never to fail (U1, 2026-12-22)",
+            "failure model (the default, stated): components on `coordinator-machine` (`coordinator` and `terms`) stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17)",
+            "failure model (the default, stated): components on `register-machine` (`fence` and `register`) stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17)",
+            "left out: `to-nodes` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "left out: `to-register` (Link (library network, version 7)) takes no steps of its own (cone of influence)"
+          ],
+          "fails_under": [],
+          "proof": "proved, assuming what the verdict lists, for every size (the elaborator's search alone; covers ); checked by the proof kernel; proof attempt 1 ms",
+          "search": "no violation in 2 explorations (run `fast`: every instance up to 2 Node, 1 Key, 1 Site, 1 Rack; numbers up to 2; runs up to 12 steps)",
+          "warnings": [],
+          "counterexample": null,
+          "exercised": null,
+          "count_reached": null,
+          "found_by_random_run": null,
+          "found_beyond_the_bound": null,
+          "to_raise_confidence": null
+        }
+      ]
+    },
+    {
+      "kind": "provider guarantee",
+      "owner": "queue, bound to `grants`",
+      "contract": null,
+      "private": false,
+      "name": "grants.received-is-a-prefix-of-sent",
+      "text": "the items `grants` received are a prefix of the items sent into it, with the same content (the core queue's law, 2026-12-17)",
+      "verdict": null,
+      "lines": [],
+      "cells": [
+        {
+          "cell": {},
+          "verdict": "no violation within",
+          "trust": "search-within-scope",
+          "entered": "explored",
+          "bound": "run `fast`: every instance up to 2 Node, 1 Key, 1 Site, 1 Rack; numbers up to 2; runs up to 12 steps",
+          "depends_on": [
+            "the providers' actions as their specs give them: queue (the core queue: perfect, first in first out) as `applies`; Machine (library network, version 7) as `coordinator-machine`; TransactionalStore (library store, version 5) as `fence`; queue (the core queue: perfect, first in first out) as `grants`; queue (the core queue: perfect, first in first out) as `refusals`; Machine (library network, version 7) as `register-machine`; TransactionalStore (library store, version 5) as `terms`; Link (library network, version 7) as `to-nodes`; Link (library network, version 7) as `to-register`; queue (the core queue: perfect, first in first out) as `writes`",
+            "the search of every instance in the scope"
+          ],
+          "rests_on": [
+            "model: queue (the core queue: perfect, first in first out) as `applies`",
+            "model: Machine (library network, version 7) as `coordinator-machine`",
+            "model: TransactionalStore (library store, version 5) as `fence`",
+            "model: queue (the core queue: perfect, first in first out) as `grants`",
+            "declared simplification: `grants` runs between `coordinator` (on `coordinator-machine`) and `nodes` (on no host), carried by `to-nodes`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `to-nodes` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19)",
+            "model: queue (the core queue: perfect, first in first out) as `refusals`",
+            "model: Machine (library network, version 7) as `register-machine`",
+            "model: TransactionalStore (library store, version 5) as `terms`",
+            "model: queue (the core queue: perfect, first in first out) as `writes`",
+            "declared simplification: `nodes` is not placed on a machine, so it is assumed never to fail (U1, 2026-12-22)",
+            "left out: `to-nodes` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "left out: `to-register` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "the scope: run `fast`: every instance up to 2 Node, 1 Key, 1 Site, 1 Rack; numbers up to 2; runs up to 12 steps"
+          ],
+          "fails_under": [],
+          "proof": "not proved: 1 obligation(s) open with the elaborator's search alone: environment step `grants.receive / nodes(m')` preserves `grants.received-is-a-prefix-of-sent` (no proof given, and the search found none: the budget ran out (depth of argument (12), costly moves (40)); left to prove after the step `grants.receive / nodes`, for `grants.received-is-a-prefix-of-sent`: `s.grants.out-of-order`, given `(a fold over s.grants.held) = some(granted(n'1, t'1))`, `not s.grants.out-of-order`, `s.grants.out-of-order or not ((a fold over s.grants.unreceived) = some(granted(n'1, t'1)))`)",
+          "search": "no violation in 2 explorations (run `fast`: every instance up to 2 Node, 1 Key, 1 Site, 1 Rack; numbers up to 2; runs up to 12 steps)",
+          "warnings": [],
+          "counterexample": null,
+          "exercised": null,
+          "count_reached": null,
+          "found_by_random_run": null,
+          "found_beyond_the_bound": null,
+          "to_raise_confidence": {
+            "proof": {
+              "route": "open-obligations",
+              "with": "the elaborator's search alone",
+              "obligations_open": [
+                "environment step `grants.receive / nodes(m')` preserves `grants.received-is-a-prefix-of-sent`"
+              ]
+            },
+            "search": {
+              "kind": "wider",
+              "options": [
+                "--size 2",
+                "--steps 14"
+              ]
+            },
+            "known": [
+              "never exercised within the scope here (no run where it holds other than through an empty premise), so its search says little; it needs a scope in which it is exercised"
+            ],
+            "line": "a proof (obligations open: environment step `grants.receive / nodes(m')` preserves `grants.received-is-a-prefix-of-sent`), or a wider scope (for example `--size 2 --steps 14`)"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "deadlock",
+      "owner": "the tool (PRIN-12: CSP's deadlock, read as quiescence of the design)",
+      "contract": null,
+      "private": false,
+      "name": "deadlock-free",
+      "text": "no reachable state in which a send waits for a take nobody has made and no step of the design can happen (a provider's fault on its own is not progress)",
+      "verdict": null,
+      "lines": [],
+      "cells": [
+        {
+          "cell": {},
+          "verdict": "no violation within",
+          "trust": "search-within-scope",
+          "entered": "explored",
+          "bound": "run `fast`: every instance up to 2 Node, 1 Key, 1 Site, 1 Rack; numbers up to 2; runs up to 12 steps",
+          "depends_on": [],
+          "rests_on": [
+            "model: queue (the core queue: perfect, first in first out) as `applies`",
+            "declared simplification: `applies` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: Machine (library network, version 7) as `coordinator-machine`",
+            "model: TransactionalStore (library store, version 5) as `fence`",
+            "model: queue (the core queue: perfect, first in first out) as `grants`",
+            "declared simplification: `grants` runs between `coordinator` (on `coordinator-machine`) and `nodes` (on no host), carried by `to-nodes`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `to-nodes` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19)",
+            "model: queue (the core queue: perfect, first in first out) as `refusals`",
+            "declared simplification: `refusals` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: Machine (library network, version 7) as `register-machine`",
+            "model: TransactionalStore (library store, version 5) as `terms`",
+            "model: queue (the core queue: perfect, first in first out) as `writes`",
+            "declared simplification: `writes` runs between `nodes` (on no host) and `register` (on `register-machine`), carried by `to-register`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `to-register` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19)",
+            "declared simplification: `nodes` is not placed on a machine, so it is assumed never to fail (U1, 2026-12-22)",
+            "left out: `to-nodes` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "left out: `to-register` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "the scope: run `fast`: every instance up to 2 Node, 1 Key, 1 Site, 1 Rack; numbers up to 2; runs up to 12 steps"
+          ],
+          "fails_under": [],
+          "proof": "none: the tool checks for deadlock by search only",
+          "search": "no deadlock in 2 explorations (run `fast`: every instance up to 2 Node, 1 Key, 1 Site, 1 Rack; numbers up to 2; runs up to 12 steps)",
+          "warnings": [],
+          "counterexample": null,
+          "exercised": null,
+          "count_reached": null,
+          "found_by_random_run": null,
+          "found_beyond_the_bound": null,
+          "to_raise_confidence": null
+        }
+      ]
+    },
+    {
+      "kind": "not yet expressible",
+      "owner": "",
+      "contract": null,
+      "private": false,
+      "name": "67:3",
+      "text": "guarantee `alternates` of `Host` (Machine, bound to `coordinator-machine`): <placeholder: crashes and recovers alternate, starting with crashes>",
+      "verdict": "not elaborated",
+      "lines": [],
+      "cells": []
+    },
+    {
+      "kind": "not yet expressible",
+      "owner": "",
+      "contract": null,
+      "private": false,
+      "name": "158:3",
+      "text": "guarantee `keeps-every-write` of `Transactional` (TransactionalStore, bound to `fence`): <placeholder: a restart of its user changes nothing a read returns>",
+      "verdict": "not elaborated",
+      "lines": [],
+      "cells": []
+    },
+    {
+      "kind": "not yet expressible",
+      "owner": "",
+      "contract": null,
+      "private": false,
+      "name": "161:3",
+      "text": "guarantee `commits-whole` of `Transactional` (TransactionalStore, bound to `fence`): <placeholder: all of one action's writes to this store land together or not at all; writes the same action makes to any other provider are not included>",
+      "verdict": "not elaborated",
+      "lines": [],
+      "cells": []
+    },
+    {
+      "kind": "not yet expressible",
+      "owner": "",
+      "contract": null,
+      "private": false,
+      "name": "67:3",
+      "text": "guarantee `alternates` of `Host` (Machine, bound to `register-machine`): <placeholder: crashes and recovers alternate, starting with crashes>",
+      "verdict": "not elaborated",
+      "lines": [],
+      "cells": []
+    },
+    {
+      "kind": "not yet expressible",
+      "owner": "",
+      "contract": null,
+      "private": false,
+      "name": "158:3",
+      "text": "guarantee `keeps-every-write` of `Transactional` (TransactionalStore, bound to `terms`): <placeholder: a restart of its user changes nothing a read returns>",
+      "verdict": "not elaborated",
+      "lines": [],
+      "cells": []
+    },
+    {
+      "kind": "not yet expressible",
+      "owner": "",
+      "contract": null,
+      "private": false,
+      "name": "161:3",
+      "text": "guarantee `commits-whole` of `Transactional` (TransactionalStore, bound to `terms`): <placeholder: all of one action's writes to this store land together or not at all; writes the same action makes to any other provider are not included>",
+      "verdict": "not elaborated",
+      "lines": [],
+      "cells": []
+    }
+  ],
+  "steps": [
+    {
+      "step": "coordinator.hand-over / grants takes it(n)",
+      "origin": "action",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 2274
+        }
+      ]
+    },
+    {
+      "step": "nodes.write / writes takes it(n, k, t, v)",
+      "origin": "action",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 4185
+        }
+      ]
+    },
+    {
+      "step": "coordinator-machine.crashes(how)",
+      "origin": "Machine `crashes` (bound to `coordinator-machine`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 2996
+        }
+      ]
+    },
+    {
+      "step": "coordinator-machine.recovers",
+      "origin": "Machine `recovers` (bound to `coordinator-machine`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 2019
+        }
+      ]
+    },
+    {
+      "step": "grants.receive / nodes(m')",
+      "origin": "queue `receive` (bound to `grants`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 3584
+        }
+      ]
+    },
+    {
+      "step": "grants.lose(m)",
+      "origin": "queue `lose` (bound to `grants`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 2529
+        }
+      ]
+    },
+    {
+      "step": "register-machine.crashes(how)",
+      "origin": "Machine `crashes` (bound to `register-machine`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 2996
+        }
+      ]
+    },
+    {
+      "step": "register-machine.recovers",
+      "origin": "Machine `recovers` (bound to `register-machine`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 2019
+        }
+      ]
+    },
+    {
+      "step": "writes.receive / register [put(n, k, t, v), t'2 + tolerance >= highest] / applies takes it(m')",
+      "origin": "queue `receive` (bound to `writes`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 1914
+        }
+      ]
+    },
+    {
+      "step": "writes.receive / register [put(n, k, t, v), not (t'2 + tolerance >= highest)] / refusals takes it(m')",
+      "origin": "queue `receive` (bound to `writes`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 0
+        }
+      ]
+    },
+    {
+      "step": "writes.lose(m)",
+      "origin": "queue `lose` (bound to `writes`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 5124
+        }
+      ]
+    },
+    {
+      "step": "fence.process-restarts",
+      "origin": "TransactionalStore `process-restarts` (bound to `fence`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 2996
+        }
+      ]
+    },
+    {
+      "step": "terms.process-restarts",
+      "origin": "TransactionalStore `process-restarts` (bound to `terms`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 2996
+        }
+      ]
+    }
+  ],
+  "findings": [
+    "55:3  `nodes.lease` is not declared through a store: the tool keeps it across every restart",
+    "56:3  `nodes.written` is not declared through a store: the tool keeps it across every restart",
+    "109:1  `coordinator` (Coordinator) can crash and has no restart path: after `coordinator-machine.crashes` it stays down for the rest of the run, even after `coordinator-machine.recovers`, which brings the machine back but not `coordinator`, as nothing wired gives it an input that starts it; restarting it is outside every verdict here (decided 2026-12-18)",
+    "109:1  `fence` (TransactionalStore) can crash and has no restart path: after `register-machine.crashes` it stays down for the rest of the run, even after `register-machine.recovers`, which brings the machine back but not `fence`, as nothing wired gives it an input that starts it; restarting it is outside every verdict here (decided 2026-12-18)",
+    "109:1  `register` (Register) can crash and has no restart path: after `register-machine.crashes` it stays down for the rest of the run, even after `register-machine.recovers`, which brings the machine back but not `register`, as nothing wired gives it an input that starts it; restarting it is outside every verdict here (decided 2026-12-18)",
+    "109:1  `terms` (TransactionalStore) can crash and has no restart path: after `coordinator-machine.crashes` it stays down for the rest of the run, even after `coordinator-machine.recovers`, which brings the machine back but not `terms`, as nothing wired gives it an input that starts it; restarting it is outside every verdict here (decided 2026-12-18)"
+  ],
+  "assumed": [
+    "53:1  `to-nodes` (Link (library network, version 7)) takes no steps of its own: what it does is read on the queues it carries, `grants` (may lose at most 1 of them over the whole run, shared), and nothing else of it is run",
+    "53:1  `to-register` (Link (library network, version 7)) takes no steps of its own: what it does is read on the queues it carries, `writes` (may lose at most 1 of them over the whole run, shared), and nothing else of it is run",
+    "109:1  declared by the providers whose models run, one each however many instances run: `Site` (Machine (library network, version 7)), `Direction` (Machine (library network, version 7)), `Crash` (Machine (library network, version 7)), `Rack` (Machine (library network, version 7)), `Window` (Machine (library network, version 7)), `Dial` (Machine (library network, version 7)), `Restart` (Machine (library network, version 7)), `most` (Machine (library network, version 7)), `PowerCuts` (Machine (library network, version 7)), `carried-by` (Machine (library network, version 7)), `fails-with` (Machine (library network, version 7)), `recovers-with` (Machine (library network, version 7))",
+    "109:1  `applies` (the core queue): a queue of `Applied`, unbounded; perfect: it never loses, duplicates, reorders, corrupts or invents (2026-12-17)",
+    "109:1  `refusals` (the core queue): a queue of `Refused`, unbounded; perfect: it never loses, duplicates, reorders, corrupts or invents (2026-12-17)",
+    "109:1  the world's `coordinator-machine`, its dials as written: Machine: Machine(coordinator-site, rack := rack-a, crashes := at-most(1, whole-run), restart := unknown)",
+    "109:1  the world's `register-machine`, its dials as written: Machine: Machine(register-site, rack := rack-b, crashes := at-most(1, whole-run), restart := unknown)",
+    "109:1  the world's `to-nodes`, its dials as written: Link: Link(coordinator-site, node-site, loss := at-most(1, whole-run))",
+    "109:1  the world's `to-register`, its dials as written: Link: Link(node-site, register-site, loss := at-most(1, whole-run))",
+    "178:3  `fence.process-restarts` (TransactionalStore (library store, version 5)) happens on its own, whenever it may (METHOD-6): it changes nothing the tool can read",
+    "178:3  `terms.process-restarts` (TransactionalStore (library store, version 5)) happens on its own, whenever it may (METHOD-6): it changes nothing the tool can read",
+    "109:1  failure domain `coordinator-machine` (Machine (library network, version 7)), placed with `fails-with`: components on `coordinator-machine` stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17). In the step `coordinator-machine.crashes` happens, each takes its own `crash`: `terms` (TransactionalStore) changes nothing and `coordinator` (Coordinator) changes nothing; from its crash until something starts it, each of `coordinator` and `terms` is on but not ready: it takes no steps, its inputs wait in their queues, and it misses other components' events, while the rest of the system carries on (downtime, decided 2026-12-18). `coordinator` is never started again (nothing wired gives it an input that starts it): after its `crash` it stays down for the rest of the run; `terms` is never started again (nothing wired gives it an input that starts it): after its `crash` it stays down for the rest of the run",
+    "109:1  failure domain `register-machine` (Machine (library network, version 7)), placed with `fails-with`: components on `register-machine` stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17). In the step `register-machine.crashes` happens, each takes its own `crash`: `fence` (TransactionalStore) changes nothing and `register` (Register) changes nothing; from its crash until something starts it, each of `fence` and `register` is on but not ready: it takes no steps, its inputs wait in their queues, and a sender to a full bounded queue waits for room (a core queue takes nothing more when full), and it misses other components' events, while the rest of the system carries on (downtime, decided 2026-12-18). `fence` is never started again (nothing wired gives it an input that starts it): after its `crash` it stays down for the rest of the run; `register` is never started again (nothing wired gives it an input that starts it): after its `crash` it stays down for the rest of the run",
+    "109:1  not placed, so assumed never to fail: `nodes`",
+    "109:1  `applies` (the core queue) is read, in the guarantees that name it as a log, as the sequence of `append` events it takes part in, in order (PRIN-9, PRIN-10); what it does with them afterwards is its own model's",
+    "109:1  `grants` (the core queue) is read, in the guarantees that name it as a log, as the sequence of `append` events it takes part in, in order (PRIN-9, PRIN-10); what it does with them afterwards is its own model's",
+    "140:1  `production` is the deployment: the composition `Cluster` applied to providers (decided 2026-12-14: no `deploy`); `ideal` is passed to it by name",
+    "the explorer reads opening values and givens as part of each instance (every value within the scope)"
+  ],
+  "worlds": [
+    "the assumptions can all hold together: the givens, with nothing assumed of them, shown by the start of a run in the world Node n1; Key k1; Site s1; Rack r1; coordinator-site = s1; node-site = s1; register-site = s1; rack-a = r1; rack-b = r1"
+  ],
+  "worth_monitoring": [
+    {
+      "assumption": "the failure model's \"together\" on `coordinator-machine` (each member may also stop on its own)",
+      "claims": [
+        "one-holder-per-term",
+        "applies.received-is-a-prefix-of-sent",
+        "grants.received-is-a-prefix-of-sent",
+        "deadlock-free"
+      ]
+    },
+    {
+      "assumption": "the failure model's \"together\" on `register-machine` (each member may also stop on its own)",
+      "claims": [
+        "one-holder-per-term",
+        "applies.received-is-a-prefix-of-sent",
+        "grants.received-is-a-prefix-of-sent",
+        "deadlock-free"
+      ]
+    },
+    {
+      "assumption": "the declared simplification `grants` runs between `coordinator` (on `coordinator-machine`) and `nodes` (on no host), carried by `to-nodes`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `to-nodes` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19) (declared, not proved)",
+      "claims": [
+        "one-holder-per-term",
+        "grants.received-is-a-prefix-of-sent",
+        "deadlock-free"
+      ]
+    },
+    {
+      "assumption": "the declared simplification `nodes` is not placed on a machine, so it is assumed never to fail (U1, 2026-12-22) (declared, not proved)",
+      "claims": [
+        "one-holder-per-term",
+        "applies.received-is-a-prefix-of-sent",
+        "grants.received-is-a-prefix-of-sent",
+        "deadlock-free"
+      ]
+    },
+    {
+      "assumption": "the declared simplification `applies` is an unbounded queue (PRIN-12: unbounded is a declared simplification) (declared, not proved)",
+      "claims": [
+        "applies.received-is-a-prefix-of-sent",
+        "deadlock-free"
+      ]
+    },
+    {
+      "assumption": "the failure model: components on `coordinator-machine` (`coordinator` and `terms`) stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17) (stated, not proved)",
+      "claims": [
+        "applies.received-is-a-prefix-of-sent"
+      ]
+    },
+    {
+      "assumption": "the failure model: components on `register-machine` (`fence` and `register`) stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17) (stated, not proved)",
+      "claims": [
+        "applies.received-is-a-prefix-of-sent"
+      ]
+    },
+    {
+      "assumption": "the declared simplification `refusals` is an unbounded queue (PRIN-12: unbounded is a declared simplification) (declared, not proved)",
+      "claims": [
+        "deadlock-free"
+      ]
+    },
+    {
+      "assumption": "the declared simplification `writes` runs between `nodes` (on no host) and `register` (on `register-machine`), carried by `to-register`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `to-register` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19) (declared, not proved)",
+      "claims": [
+        "deadlock-free"
+      ]
+    }
+  ],
+  "tool": [
+    "every exploration ran to its bound, within the memory budget and the time budget; but:",
+    "the proof search ran out of budget on 1 claim(s): `grants.received-is-a-prefix-of-sent`; their verdicts rest on the search alone",
+    "the scope triggers 1 claim(s) in no run, so they hold only because nothing they speak of happened (vacuous): `applies.received-is-a-prefix-of-sent`"
+  ],
+  "performance": [
+    "as written: 2 instances (2 interpretations; 0 candidates discarded); 0.0 s",
+    "  : 2 explorations, 9248 states, 35632 steps taken, 0.02 s"
+  ],
+  "run_details": [
+    "as written: run on up to 18 threads (one per core; `--jobs` sets it); 1 took part; the ledger is the same whatever the number",
+    "  givens nothing run reads: `coordinator-site`, `node-site`, `register-site`, `rack-a`, `rack-b`; no two instances differ only in them",
+    "  memo of steps and claims by footprint: 98.77% of 343485 step lookups and 99.89% of 47591 claim lookups answered from memory; 100 steps run directly (a choice's first firing, or a step the memo was turned off for: 0 times, where under one in three lookups was answered)"
+  ],
+  "timing_ms": {
+    "composing and elaborating": 22,
+    "proving (the proof search, and the kernel checking every proof)": 43,
+    "searching": 26,
+    "re-checking each claim without each assumption it rests on (R1)": 126
+  },
+  "extensions": []
+}

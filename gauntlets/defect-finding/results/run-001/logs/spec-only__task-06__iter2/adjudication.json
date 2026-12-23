@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "In Pricing.quote, both false branches set fee(p) := cap(from(p)) instead of cap - used, so the second payment past the cap is charged the whole cap again. This breaks fees-within-cap, and also domestic-pays-at-most-domestic-fee.",
+      "judgement": "planted",
+      "replay": "Account A has cap 5, domestic-fee 4 and ccy home. Payments p1 and p2 are both from A, in home currency, with positive cost. quote(p1): guard 5>=0 holds, headroom 5>=4, so fee 4 and used 4. quote(p2): guard 5>=4 holds, headroom 1<4, so fee := cap = 5 and used 9. Settling both sends charged(p1,A,4) and charged(p2,A,5). fees-paid is 9, which exceeds cap 5, so fees-within-cap fails. The fee 5 also exceeds domestic-fee 4, so domestic-pays-at-most-domestic-fee fails too.",
+      "reason": "The run replays against the spec and matches the key's mechanism, a stale term in the cut-to-cap fee that only shows once used is above 0 (two payments). It names fees-within-cap, the guarantee the key lists. The extra claim about domestic-pays-at-most-domestic-fee comes from the same mechanism and checks out."
+    }
+  ],
+  "cost_usd": 0.027732899999999998,
+  "tries": 1
+}

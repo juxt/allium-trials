@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Servicer.apply takes interest out of the repayment before fees, so interest is paid while fees are still owed, breaking in-order.",
+      "judgement": "planted",
+      "replay": "Loan with fees-owed 1, interest-owed 1, principal-owed 0, and a repayment of amount 1. apply runs: left 1 >= interest-due 1, so to-interest = 1 and left = 0. Then left 0 < fees-due 1, so to-fees = 0. to-principal = 0 and to-credit = 0. The guard (due >= paid for each bucket) holds, so the servicer sends allocated(r, l, 0, 1, 0, 0). For this event x.interest > 0, but fees-paid(before) + x.fees = 0, which is not fees-owed 1, so in-order is violated.",
+      "reason": "The trace matches the key's run exactly, and replaying it against the spec gives the stated violation. The cause the reviewer names (interest computed and deducted before fees) is the planted mechanism."
+    }
+  ],
+  "cost_usd": 0.027430899999999998,
+  "tries": 1
+}

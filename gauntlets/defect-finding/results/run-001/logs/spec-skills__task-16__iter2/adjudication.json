@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "issue guard allows outstanding >= payment, so when outstanding equals payment a regular instalment is issued, leaving outstanding 0 and stage open; issue-last then sends a zero-value instalment, breaking no-empty-instalment.",
+      "judgement": "planted",
+      "replay": "Loan with principal 1, payment 1. Step 1: issue(l) — stage open and 1 >= 1, so it sends due(l,1,1) and sets outstanding to 0. Step 2: issue-last(l) — stage still open and 0 <= 1, so it sends due(l,2,0). The instalment with m = 0 violates no-empty-instalment.",
+      "reason": "The replay is valid under the specification and matches the key's mechanism and run exactly. The reviewer also names the correct guarantee and a correct fix."
+    }
+  ],
+  "cost_usd": 0.0213869,
+  "tries": 1
+}

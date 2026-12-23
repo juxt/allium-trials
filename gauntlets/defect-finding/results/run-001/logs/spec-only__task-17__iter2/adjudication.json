@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Register with tolerance 1 applies a write one term behind highest, and lowers highest, so terms-never-go-back fails (applied term 2 then term 1).",
+      "judgement": "planted",
+      "replay": "hand-over(n1) gives term 1 and sends granted(n1,1); hand-over(n2) gives term 2 and sends granted(n2,2). Nodes receive both grants (the grants queue holds 2), so lease(n1)=1 and lease(n2)=2. write(n2,k,2,v): 2+1>=0, applied, highest=2. write(n1,k,1,v'): lease matches, 1+1>=2 true, applied, highest=1. accepted holds term 2 then term 1, so terms-never-go-back fails. Fits the production config (tolerance 1).",
+      "reason": "Same mechanism and the same run as the key. The reviewer names the tolerance check t + tolerance >= highest as the cause and the production tolerance := 1. The run is valid under the specification's semantics; it needs no crashes or losses."
+    }
+  ],
+  "cost_usd": 0.0263889,
+  "tries": 1
+}

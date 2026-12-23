@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Register crash resets `highest` (held in volatile Memory cache) to 0, so a deposed node's older-term write is applied after a higher-term write, breaking terms-never-go-back.",
+      "judgement": "planted",
+      "replay": "Grants term 1 to n1 and term 2 to n2; both receive their grants. n2 writes put(n2,k,2,v) and the register applies it (highest=2). n1 writes put(n1,k,1,v) and it is queued. The register machine crashes and restarts, and cache (Memory) resets highest to 0. The register receives n1's put: 1+0>=0 holds, so applied(n1,k,1) is emitted after applied(n2,k,2). Terms go 2 then 1, so terms-never-go-back fails. All steps are possible under the specification, since the register machine may crash at most once and the writes queue holds both puts.",
+      "reason": "This matches the key's mechanism exactly: `highest` kept in a Memory store that is forgotten on process restart. The run is replayable and the guarantee named is terms-never-go-back."
+    }
+  ],
+  "cost_usd": 0.0264829,
+  "tries": 1
+}

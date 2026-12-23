@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "In Pricing.quote, the false branches (domestic and foreign) set fee(p) := cap(from(p)) instead of cap - used, so a payment that crosses the cap is charged the whole cap again.",
+      "judgement": "planted",
+      "replay": "Account A has cap 5, domestic-fee 3, and ccy = home. p1 and p2 are both from A, in home currency, with cost > 0. quote(p1): the guard 5>=0 holds and headroom 5>=3, so fee(p1)=3 and used=3. quote(p2): the guard 5>=3 holds, headroom 2>=3 is false, so fee(p2)=cap=5 and used=8. After settling both, the fees are 3 and 5, so fees-paid = 8 > cap 5 and fees-within-cap fails. The charge of 5 also exceeds domestic-fee 3, so domestic-pays-at-most-domestic-fee fails too.",
+      "reason": "This is the planted stale-term bug: the fee is cap rather than cap - used, and it needs two payments to show. The run replays correctly against the spec and breaks fees-within-cap. The extra claims about the per-fee guarantees and the used==cap edge case are also consistent with the spec."
+    }
+  ],
+  "cost_usd": 0.0277649,
+  "tries": 1
+}

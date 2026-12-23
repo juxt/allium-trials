@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "The sender's next-seq is held in volatile Memory and resets to 0 on a restart, while the journal survives. A later transfer reuses seq 0, the receiver treats it as a duplicate and acks without crediting, and the sender completes an uncredited transfer, breaking completed-only-if-credited.",
+      "judgement": "planted",
+      "replay": "1. initiate t1: sends credit(t1,0), next-seq=1. 2. Receiver takes it, sets seen(0), credits t1, acks. 3. Sender takes the ack and completes t1. 4. Sender machine crashes and restarts, so Memory counter resets next-seq to 0 while the journal persists. 5. initiate t2: step(t2)==idle, sends credit(t2,0). 6. Receiver finds seen(0) true, only acks. 7. Sender takes acked(t2,0), step is waiting, emits completed(t2) with no credit for t2. This violates the guarantee.",
+      "reason": "This is the planted mechanism: a restart empties next-seq while durable state survives, so a sequence number already credited is reused. The reviewer's ordering differs slightly from the key (t1 is fully completed before the restart) but is valid under the spec, since the crash is allowed at most once with restart unknown. The reviewer's fix of making next-seq durable matches the planted change."
+    }
+  ],
+  "cost_usd": 0.0328129,
+  "tries": 1
+}

@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "In quote, the fallback branch sets fee(p) := cap(from(p)) instead of cap - used, so a payment past the cap is charged the whole cap again. This breaks fees-within-cap, and the per-fee bounds domestic-pays-at-most-domestic-fee and foreign-pays-at-most-foreign-fee.",
+      "judgement": "planted",
+      "replay": "Trace 1: cap 5, domestic fee 4, two domestic payments from A. quote(p1): remaining 5 >= 4, so fee 4 and used 4. quote(p2): the guard 5 >= 4 passes, remaining 1 < 4, so fee(p2) := cap = 5 and used 9. Settling both sends fees 4 and 5, and fees-paid = 9 > cap 5, so fees-within-cap fails. Trace 2: cap 10, fee 4, used 8. quote(p3) gives fee 10 > 4, which violates the per-fee bound. Trace 3: when used = cap, the guard still passes and the fee is cap, so total fees reach 2*cap. All three replay correctly against the spec.",
+      "reason": "This matches the key's mechanism: the stale term cap(from(p)) replaces cap - used in both fallback branches, and the second payment past the cap is charged the full cap. The trace for fees-within-cap is valid. The extra per-fee bound violations come from the same defect and are also valid."
+    }
+  ],
+  "cost_usd": 0.0312169,
+  "tries": 1
+}

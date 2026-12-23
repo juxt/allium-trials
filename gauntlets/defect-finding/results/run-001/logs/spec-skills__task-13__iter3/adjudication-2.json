@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "SubscriberA acks on receipt before handling, so the publisher can complete a notice A has acknowledged but not yet handled, violating complete-only-if-handled-by-both.",
+      "judgement": "planted",
+      "replay": "1. publisher.publish(n1): sends for-a and for-b, stage open. 2. A receives for-a(n1): pending set, ack-a sent, work not run. 3. Publisher receives ack-a: a-acked true, b-acked false, no completion. 4. B receives for-b(n1): handled-b and ack-b sent. 5. Publisher receives ack-b: a-acked already true, so stage closed and complete(n1) sent. a-handled is empty, so the guarantee fails. Every step is allowed by the specification, and the run matches the key's run.",
+      "reason": "Matches the planted race (ack before handling) and the broken guarantee. The run replays correctly against the specification. The proposed fix of moving the ack into work is reasonable."
+    }
+  ],
+  "cost_usd": 0.0296189,
+  "tries": 1
+}

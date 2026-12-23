@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "With outstanding == payment, issue and issue-last are both enabled; issue sends a regular instalment leaving outstanding 0, then issue-last sends an empty final instalment, breaking no-empty-instalment.",
+      "judgement": "planted",
+      "replay": "Loan principal 1, payment 1. issue(l): stage open, 1>=1, sends due(l,1,1), outstanding 0, stage stays open. issue-last(l): stage open, 0<=1, sends due(l,2,0), closes, sends scheduled(l,2). Instalment with m=0 violates no-empty-instalment (m>0).",
+      "reason": "The replay is valid under the specification's semantics and matches the key's mechanism: the issue guard is non-strict (>=), so the last instalment can be empty. The proposed fix of making the guard strict is also correct."
+    }
+  ],
+  "cost_usd": 0.0218049,
+  "tries": 1
+}

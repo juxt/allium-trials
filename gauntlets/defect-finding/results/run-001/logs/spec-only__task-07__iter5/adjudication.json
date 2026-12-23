@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "issue-last sends the closing before incrementing issued, so the closing count is one short and count-matches fails.",
+      "judgement": "planted",
+      "replay": "Loan with principal 5 and payment 10. stage is open and outstanding 5 <= 10, so issue-last fires. It sends scheduled(l, 0), then sets issued to 1 and sends due(l, 1, 5). The history has one instalment for l but the closing count is 0, so count-matches fails. The multi-instalment case (principal 25, payment 10) also replays: issue fires twice, then issue-last sends scheduled(l, 2) followed by a third instalment.",
+      "reason": "Effects within a step run in order, so issued(l) is read before the increment. This is exactly the planted order-of-effects off-by-one in issue-last, and the reviewer names count-matches."
+    }
+  ],
+  "cost_usd": 0.0234669,
+  "tries": 1
+}

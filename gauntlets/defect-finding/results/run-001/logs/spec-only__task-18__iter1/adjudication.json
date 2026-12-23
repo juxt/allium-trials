@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "apply allocates to interest before fees, so interest is paid while fees are still owed, which breaks in-order.",
+      "judgement": "planted",
+      "replay": "Loan with fees 1, interest 1, principal 0; repayment of 1. In apply, left=1 and interest-due=1, so to-interest=1 and left=0. Then left(0) >= fees-due(1) is false, so to-fees=left=0. to-principal=0 and to-credit=0. The sent allocation is (fees 0, interest 1, principal 0, credit 0). in-order requires fees-paid before x + x.fees == fees-owed when interest > 0, but 0+0 != 1, so it fails.",
+      "reason": "The run matches the key's run exactly and exercises the planted mechanism, interest being taken before fees. Replaying it against the spec confirms the in-order violation."
+    }
+  ],
+  "cost_usd": 0.026972899999999998,
+  "tries": 1
+}

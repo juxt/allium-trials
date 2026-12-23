@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "`issued` is a single global counter, so a second loan's closing count and instalment number run on from the first loan's; `count-matches` fails.",
+      "judgement": "planted",
+      "replay": "Two loans L1 and L2, principal 1 and payment 1 each. issue-last(L1): issued becomes 1, sends due(L1,1,1) and scheduled(L1,1). issue-last(L2): issued becomes 2, sends due(L2,2,1) and scheduled(L2,2). L2 has 1 instalment but closing count 2, so count-matches fails.",
+      "reason": "This is the same run as the key's. The reviewer names count-matches and the shared counter as the cause, and the replay against the spec confirms the violation."
+    }
+  ],
+  "cost_usd": 0.022026900000000002,
+  "tries": 1
+}

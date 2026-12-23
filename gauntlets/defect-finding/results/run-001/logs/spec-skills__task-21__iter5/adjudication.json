@@ -1,0 +1,19 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "quote tests currency(p) != home instead of currency(p) != ccy(from(p)); a domestic payment is charged the foreign fee, breaking domestic-pays-at-most-domestic-fee (Run 1)",
+      "judgement": "planted",
+      "replay": "home=c1; account a1 with ccy=c2, domestic-fee=1, foreign-fee=3, cap=3; payment p1 from a1 in c2 with cost>=1. quote(p1): stage new, cap>=used (3>=0); c2 != c1 is true so foreign branch; cap-used=3 >= 3 so fee=3. settle(p1) sends charged(p1,a1,3). The payment currency equals ccy(a1), so the guarantee requires 3 <= 1, which fails.",
+      "reason": "The run replays exactly. It exercises the planted mechanism, the wrong reference currency in quote, and breaks the guarantee named in the key."
+    },
+    {
+      "summary": "The same wrong reference currency makes a foreign payment that is in the home currency be charged the domestic fee, breaking foreign-pays-at-most-foreign-fee (Run 2)",
+      "judgement": "planted",
+      "replay": "home=c1; account with ccy=c2, domestic-fee=3, foreign-fee=1, cap>=3; payment in c1. quote: c1 != c1 is false so domestic branch; cap-used>=3 so fee=3. settle sends charged(p,a,3). The payment is foreign for the account (c1 != c2), so the guarantee requires 3 <= 1, which fails.",
+      "reason": "The run replays exactly. It is the same mechanism (home used in place of ccy(from(p))) breaking the mirror guarantee, so it counts as the same planted bug."
+    }
+  ],
+  "cost_usd": 0.0309609,
+  "tries": 1
+}

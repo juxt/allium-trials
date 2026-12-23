@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Volatile next-seq (Memory store) is reset to 0 by a process restart while the journal survives, so a later transfer reuses a seq the receiver has already seen. The receiver acks it without crediting, and the sender completes the transfer uncredited, breaking completed-only-if-credited.",
+      "judgement": "planted",
+      "replay": "1. initiate t1: sends credit(t1,0), next-seq becomes 1. 2. Receiver takes credit(t1,0): seen(0) is false, so it sets seen(0), credits t1 and acks. 3. Sender takes acked(t1,0): completes t1, which was credited. 4. counter.process-restarts: Memory resets next-seq to 0 while the journal keeps step(t1)=done. 5. initiate t2: step(t2) is idle, so it sends credit(t2,0). 6. Receiver takes credit(t2,0): seen(0) is true (the ledger is transactional), so it only acks. 7. Sender takes acked(t2,0): step(t2) is waiting, so it emits completed(t2). t2 has no credit, so the guarantee is violated. No message loss is needed, and the run is 7 steps with 2 transfers.",
+      "reason": "The run is valid under the spec semantics. It exercises the planted mechanism: the volatile counter is reset by a restart and the seq is reused. It is the same as the key's run, with only the interleaving order differing (t1 is fully completed before the restart). The same mechanism breaks the same guarantee."
+    }
+  ],
+  "cost_usd": 0.0329729,
+  "tries": 1
+}

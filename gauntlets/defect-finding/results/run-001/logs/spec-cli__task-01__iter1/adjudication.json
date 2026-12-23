@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Publisher uses a single acks(m) counter incremented by both ack-a and ack-b. Two acks from subscriber A, one per duplicate for-a copy, close the notice and send complete before B has handled it. This breaks complete-only-if-handled-by-both.",
+      "judgement": "planted",
+      "replay": "1. publish(n1): to-a and to-b each get one copy, stage is open, sends is 1, timer is set. 2. timer fires: stage is open and sends 1 < 3, so both queues get another copy (to-a holds 2, within capacity 4), and sends becomes 2. 3. A takes the first for-a: done is false, so it sends handled-a and ack-a. 4. The publisher takes ack-a: acks is 1. 5. A takes the second for-a: done is true, so it sends ack-a again. 6. The publisher takes the second ack-a: acks is 2, so stage becomes closed and complete(n1) is sent. b-handled is empty, so the guarantee fails. The run is valid under the specification and matches the key's 6-step run.",
+      "reason": "The run replays exactly against the specification and exercises the planted mechanism, where duplicate acks from one subscriber count twice. The proposed fix of per-subscriber ack flags is the right one."
+    }
+  ],
+  "cost_usd": 0.0327269,
+  "tries": 1
+}

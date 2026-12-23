@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "The single global `issued` counter is shared across loans, so instalment numbers and the closing count run across loans, and `count-matches` fails.",
+      "judgement": "planted",
+      "replay": "Two loans, each with principal 1 and payment 1. Step 1: issue-last(L1) sees outstanding 1 <= payment 1, so issued becomes 1, sends due(L1,1,1) and scheduled(L1,1). Step 2: issue-last(L2) sees outstanding 1 <= payment 1, so issued becomes 2, sends due(L2,2,1) and scheduled(L2,2). L2 has one instalment but its closing count is 2, so count-matches fails.",
+      "reason": "This is the planted mechanism: a shared counter instead of a per-loan one. The run replays against the spec and matches the key's run exactly. The proposed fix, a per-loan `issued(l)`, is correct."
+    }
+  ],
+  "cost_usd": 0.0221789,
+  "tries": 1
+}

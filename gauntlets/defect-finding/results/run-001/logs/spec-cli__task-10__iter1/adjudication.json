@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "SubscriberB deduplicates only against the last notice it handled, so a resend of an earlier notice after a later one is handled twice, violating b-handles-once.",
+      "judgement": "planted",
+      "replay": "Publish n1 and n2. B takes for-b(n1): last=n1, emits handled-b(n1), sends ack-b(n1), which back-b loses (one loss is allowed). B takes for-b(n2): last=n2, emits handled-b(n2). The timer for n1 fires with b-acked(n1) false and sends 1 < 3, so the publisher resends for-b(n1). B takes it: last==some(n2) is not some(n1), so B emits handled-b(n1) again. b-handled now holds two handled-b(n1) events, so b-handles-once fails.",
+      "reason": "Every step is allowed by the specification. This is the planted mechanism: B keeps only the last notice instead of per-notice state. The loss on the ack is not needed, since the timer can fire before the ack is taken. The reviewer's account matches the key's run."
+    }
+  ],
+  "cost_usd": 0.0318049,
+  "tries": 1
+}

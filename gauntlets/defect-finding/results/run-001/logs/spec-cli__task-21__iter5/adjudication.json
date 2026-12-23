@@ -1,0 +1,19 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "quote chooses the fee type by comparing the payment currency to the global `home` instead of the paying account's currency `ccy(from(p))`. Run 1 breaks domestic-pays-at-most-domestic-fee.",
+      "judgement": "planted",
+      "replay": "Givens: home=c2, ccy(a1)=c1, cap=3, domestic-fee=1, foreign-fee=2, p1 from a1 in c1 with cost 1. quote(p1): stage is new and 3>=0. currency(p1)=c1 != home=c2, so the foreign branch runs. cap-used=3>=2, so fee=2. settle(p1) sends charged(p1,a1,2). The payment is in the account's own currency (c1 == ccy(a1)), so the fee must be <= domestic-fee=1, but it is 2. The guarantee fails.",
+      "reason": "This is the planted mechanism, a wrong reference currency in the foreign test, and it breaks the keyed guarantee. The replay holds against the specification."
+    },
+    {
+      "summary": "The same wrong comparison against `home` also breaks foreign-pays-at-most-foreign-fee when home equals the payment currency but the account is in another currency.",
+      "judgement": "planted",
+      "replay": "Givens: home=c1, ccy(a1)=c2, domestic-fee=2, foreign-fee=1, cap large enough, p1 in c1. quote(p1): currency(p1)=c1 == home, so the domestic branch runs and fee=2. settle(p1) sends charged(p1,a1,2). The payment currency c1 != ccy(a1)=c2, so the fee must be <= foreign-fee=1, but it is 2. The guarantee fails.",
+      "reason": "This is the same defect, the wrong reference currency, breaking the mirror-image guarantee. The replay is valid."
+    }
+  ],
+  "cost_usd": 0.0312329,
+  "tries": 1
+}

@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Quotes do not reserve cap; two payments from one account quoted before either settles are both priced against the unchanged `used`, so total fees exceed the cap (breaks fees-within-cap).",
+      "judgement": "planted",
+      "replay": "Cap 3, foreign fee 2, used 0, p1 and p2 both foreign from A with positive cost. quote p1: cap-used=3>=2, fee 2. quote p2: used still 0, fee 2. settle p1: fee 2 sent, used=2. settle p2: fee 2 sent, used=4. Fees total 4 > cap 3, so fees-within-cap fails.",
+      "reason": "The run is valid under the spec's semantics. Quote's guard (cap >= used) holds at both quotes, settle only needs stage==quoted, and used is updated only at settle. This is exactly the planted mechanism (check at quote, update at settle), with foreign fees instead of domestic, and it breaks the same guarantee."
+    }
+  ],
+  "cost_usd": 0.0238869,
+  "tries": 1
+}

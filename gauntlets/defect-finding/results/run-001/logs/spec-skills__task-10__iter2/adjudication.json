@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "SubscriberB keeps only the last handled notice, so a resent earlier notice is handled twice. This breaks b-handles-once with 2 notices.",
+      "judgement": "planted",
+      "replay": "1. publish(n1): to-b=[n1], timer set. 2. publish(n2): to-b=[n1,n2]. 3. timer.fires(n1): stage is open, sends=1<3, and neither ack has arrived, so for-b(n1) is resent and to-b=[n1,n2,n1]. This fits the capacity of 4, and AnyTimeTimeout allows firing at any time. 4. B receives n1: last=none, so it handles n1 and sets last=n1. 5. B receives n2: it handles n2 and sets last=n2. 6. B receives n1 again: last=some(n2) is not some(n1), so B emits handled-b(n1) a second time. This gives two handled-b(n1) events and violates b-handles-once.",
+      "reason": "The run replays under the specification's semantics. It exercises the planted mechanism, a one-slot dedup memory that forgets an earlier notice after a later one overwrites it, and it breaks the guarantee the key lists."
+    }
+  ],
+  "cost_usd": 0.0322089,
+  "tries": 1
+}

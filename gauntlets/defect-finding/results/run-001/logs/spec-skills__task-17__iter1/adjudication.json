@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "With tolerance := 1 in production, the Register applies a write one term behind the highest, so applied terms go 2 then 1 and terms-never-go-back fails.",
+      "judgement": "planted",
+      "replay": "hand-over(n1) gives term 1; hand-over(n2) gives term 2; nodes receive both grants; n2 writes put(n2,k,2,v); n1 writes put(n1,k,1,v); register receives term 2 (highest=2, applied); register receives term 1: 1+1>=2 is true, so it applies it and sets highest to 1. applies.sent is [term 2, term 1], violating terms-never-go-back.",
+      "reason": "This matches the key's mechanism (tolerance := 1 admits a write one term behind the highest). The step sequence replays validly against the specification: grants are bounded(2) and the writes queue is first in first out, and the write guard is satisfied because lease(n)=some(t) and written is none."
+    }
+  ],
+  "cost_usd": 0.0268769,
+  "tries": 1
+}

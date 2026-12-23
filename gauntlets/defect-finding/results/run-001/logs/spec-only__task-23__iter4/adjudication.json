@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Register keeps `highest` in a volatile Memory cache; a process restart resets it to 0, so a deposed node's lower-term write is applied after a higher-term write, breaking terms-never-go-back.",
+      "judgement": "planted",
+      "replay": "Hand over to n1 (term 1) and n2 (term 2); both grants are delivered. n2 writes term 2 and it is applied, so highest = 2. The cache's process-restarts then fires and highest reads 0. n1 writes term 1 (its lease is still some(1) and written(n1,k) != some(1)). The check 1 + 0 >= 0 passes and it is applied. applies.sent holds terms 2 then 1, so terms-never-go-back fails. This matches the key's run.",
+      "reason": "The reviewer names the planted mechanism (highest in the Memory store, forgotten on process restart) and gives a replayable sequence that ends in the same violation as the key. The sequence differs from the key only in that it uses 2 nodes rather than the same node, which is allowed by the spec."
+    }
+  ],
+  "cost_usd": 0.0277529,
+  "tries": 1
+}

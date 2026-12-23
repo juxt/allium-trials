@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "quote picks the tariff with `currency(p) != home` instead of `currency(p) != ccy(from(p))`, so a payment in the account's own currency gets the foreign fee when the account's currency is not `home`.",
+      "judgement": "planted",
+      "replay": "Take home=c1 and account a1 with ccy=c2, cap=3, domestic-fee=1, foreign-fee=3. Take payment p1 from a1 in c2 with cost 1. quote(p1): stage is new and cap 3 >= used 0. c2 != c1, so the foreign branch runs, cap-used=3 >= 3, and fee(p1)=3. settle(p1) sends charged(p1,a1,3). Here currency(p1)==ccy(a1), but 3 <= domestic-fee=1 is false, so domestic-pays-at-most-domestic-fee fails.",
+      "reason": "The run replays exactly and matches the key's mechanism of a wrong reference currency in the foreign test, with the same broken guarantee. The reviewer's 'mirror case' is described wrongly: with ccy(a1)=home and a payment in c2, the foreign branch is correctly chosen. The real mirror is an account in c2 with a payment in home c1, which gets the domestic fee. That would break the foreign guarantee when domestic-fee > foreign-fee. The foreign-guarantee claim is therefore valid in principle, though that run was misdescribed, and it comes from the same root cause."
+    }
+  ],
+  "cost_usd": 0.0311069,
+  "tries": 1
+}

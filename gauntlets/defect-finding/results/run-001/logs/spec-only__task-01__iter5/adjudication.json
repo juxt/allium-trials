@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "A single shared acks(m) counter lets two acks from subscriber A alone complete the notice before B has handled it.",
+      "judgement": "planted",
+      "replay": "1. publish m: for-a and for-b are sent, acks=0, sends=1. 2. The out-b link loses for-b(m), which is allowed (at-most 1 loss), or it is simply still in flight. 3. A handles m and acks, and the publisher sets acks=1. 4. The timer fires with stage open and sends 1<3, so the publisher resends to both and sets sends=2. 5. A receives the duplicate for-a, has done=true, and sends ack-a again. 6. The publisher receives the second ack-a, so acks=2: stage becomes closed and complete(m) is sent. b-handled has no handled-b(m), so complete-only-if-handled-by-both fails.",
+      "reason": "The run is valid under the specification's semantics. It matches the planted mechanism: duplicate acks from one subscriber count twice toward the shared counter. The reviewer's fix direction, per-subscriber ack tracking, is also correct."
+    }
+  ],
+  "cost_usd": 0.0323189,
+  "tries": 1
+}

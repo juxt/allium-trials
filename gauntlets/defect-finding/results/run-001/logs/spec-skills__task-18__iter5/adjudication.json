@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "apply pays interest before fees, breaking in-order",
+      "judgement": "planted",
+      "replay": "Loan with fees-owed 1, interest-owed 1, principal-owed 0; Repayment amount 1. Servicer.apply: left=1 >= interest-due=1, so to-interest=1, left=0. Then left=0 >= fees-due=1 is false, so to-fees=0. Sent allocation has fees 0, interest 1. For this allocation, interest>0 but fees-paid before + x.fees = 0 != fees-owed = 1, so in-order is violated.",
+      "reason": "The interest block precedes the fees block in apply. This matches the key's change (interest taken before fees) and its run (fees 1, interest 1, principal 0, repayment 1). The replay against the spec confirms the violation."
+    }
+  ],
+  "cost_usd": 0.0260149,
+  "tries": 1
+}

@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Servicer.apply never reduces fees-due after allocating, so a later repayment on the same loan pays the fees again. This overpays the fees bucket and breaks no-bucket-overpaid; the reviewer also claims it breaks in-order.",
+      "judgement": "planted",
+      "replay": "Take one loan with fees-owed 1 and nothing else owed, and two repayments r1 and r2 of amount 1 each. apply(r1): left 1 >= fees-due 1, so to-fees 1. The update block lowers only interest-due and principal-due, so fees-due stays 1. apply(r2): to-fees 1 again. fees-paid = 2 > fees-owed = 1, so no-bucket-overpaid fails. This is exactly the planted mechanism.",
+      "reason": "The missing fees-due update matches the key. The reviewer's run reproduces the violation. The reviewer's in-order example (fees 1, interest 1, both repayments of 1) does not actually violate in-order, because no interest is allocated. in-order does fail through the same mechanism with r1=1 and r2=2: r2 gets fees 1 again plus interest 1, and fees-paid 2 != fees-owed 1. This is a secondary side effect of the same bug and does not change the verdict."
+    }
+  ],
+  "cost_usd": 0.0321989,
+  "tries": 1
+}

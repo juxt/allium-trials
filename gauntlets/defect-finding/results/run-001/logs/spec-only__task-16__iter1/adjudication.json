@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "issue's guard uses >=, so it overlaps with issue-last at outstanding == payment. issue can take the last full payment, leaving outstanding 0 and the stage open, and issue-last then sends an empty instalment, breaking no-empty-instalment.",
+      "judgement": "planted",
+      "replay": "principal(L)=2, payment(L)=1. issue(L): 2>=1, sends due(L,1,1), outstanding 1. issue(L): 1>=1, sends due(L,2,1), outstanding 0, stage still open. issue-last(L): stage open and 0<=1, sends due(L,3,0), then closes and sends scheduled(L,3). The instalment with m=0 violates no-empty-instalment (i.m > 0).",
+      "reason": "The run replays exactly against the specification and matches the planted mechanism, the non-strict guard on issue. Its proposed fix, making issue strict, is the original guard."
+    }
+  ],
+  "cost_usd": 0.0249549,
+  "tries": 1
+}

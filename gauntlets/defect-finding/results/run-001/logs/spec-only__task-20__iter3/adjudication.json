@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Per-loan `left` is never reset, so credit from an earlier repayment is added again to the next repayment's allocation, breaking whole-amount-allocated.",
+      "judgement": "planted",
+      "replay": "Loan L has fees 0, interest 0 and principal 1. r1 (amount 2): left=2, to-fees=0, to-interest=0, to-principal=1, left=1, to-credit=1. The sum is 2, which is correct. left(L) stays at 1. r2 (amount 1): left=1+1=2, the three dues are 0, to-credit=2. The allocation sums to 2 but amount(r2)=1, so the guarantee fails.",
+      "reason": "Replaying against the spec confirms the trace. `apply` sets left := left + amount and `to-credit := left`, with nothing resetting `left`. This is the planted mechanism, where an earlier repayment's credit is counted again in the next repayment's allocation. Only the starting state differs from the key's run, and it needs the same two repayments on one loan."
+    }
+  ],
+  "cost_usd": 0.029006900000000002,
+  "tries": 1
+}

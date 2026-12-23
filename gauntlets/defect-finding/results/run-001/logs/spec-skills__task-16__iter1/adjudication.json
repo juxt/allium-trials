@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "issue fires when outstanding equals payment, leaving outstanding 0 with stage open; issue-last then sends a zero-valued instalment, breaking no-empty-instalment.",
+      "judgement": "planted",
+      "replay": "Loan with principal 1, payment 1. Step 1: issue(l) requires stage open and 1 >= 1, so it sends due(l,1,1) and sets outstanding to 0, stage still open. Step 2: issue-last(l) requires open and 0 <= 1, so it sends due(l,2,0). The instalment has m = 0, so no-empty-instalment fails.",
+      "reason": "The run replays exactly against the spec. The non-strict guard on issue is the planted mechanism, and the guarantee named matches the key."
+    }
+  ],
+  "cost_usd": 0.0215769,
+  "tries": 1
+}

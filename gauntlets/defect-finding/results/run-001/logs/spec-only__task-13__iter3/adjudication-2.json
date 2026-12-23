@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "SubscriberA acknowledges on receipt but handles later in the separate `work` action, so the publisher can complete a notice A has acked but not yet handled.",
+      "judgement": "planted",
+      "replay": "1. publish m sends for-a(m) and for-b(m). 2. A receives for-a(m): pending(m) := true, sends ack-a(m); work does not run. 3. B receives for-b(m): sends handled-b(m) and ack-b(m). 4. Publisher receives ack-a(m): a-acked set, b-acked false. 5. Publisher receives ack-b(m): both acked, so stage closed and complete(m) sent. completes.sent holds complete(m) while a-handled.sent has no handled-a(m), so complete-only-if-handled-by-both is violated at that moment.",
+      "reason": "This matches the key exactly: ack before handling in A, with the publisher completing on acks alone. The run replays against the spec with no loss or crash needed, and `work` is an action that is not forced to run."
+    }
+  ],
+  "cost_usd": 0.030292899999999998,
+  "tries": 1
+}

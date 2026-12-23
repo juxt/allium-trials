@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "quote decides domestic vs foreign by comparing currency(p) with the global `home` instead of the account's currency ccy(from(p)); a domestic payment can be charged the foreign fee, and a foreign payment the domestic fee.",
+      "judgement": "planted",
+      "replay": "Trace A: home=H, account a with ccy X, cap 3, domestic-fee 1, foreign-fee 2. Payment p in X from a, cost>0. quote: currency(p)=X != home, so foreign branch; cap-used=3 >= 2, so fee(p)=2. settle sends charged(p,a,2). The payment is in the account's own currency, so f.m=2 > domestic-fee=1, and domestic-pays-at-most-domestic-fee fails. This matches the key's mechanism.",
+      "reason": "The reviewer identifies the exact planted change (the `currency(p) != home` test) and Trace A replays against the spec to break the keyed guarantee domestic-pays-at-most-domestic-fee. Trace B also holds: payment in H, account in X, domestic-fee 2, foreign-fee 1 gives fee 2 > foreign-fee 1, breaking foreign-pays-at-most-foreign-fee through the same mechanism."
+    }
+  ],
+  "cost_usd": 0.0257269,
+  "tries": 1
+}

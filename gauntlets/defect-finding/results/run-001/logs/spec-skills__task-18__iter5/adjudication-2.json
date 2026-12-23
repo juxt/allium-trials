@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "apply computes the interest allocation before the fees allocation, so interest is paid while fees are still owed, which breaks in-order.",
+      "judgement": "planted",
+      "replay": "Loan with fees-owed 1, interest-owed 1, principal-owed 0, and a Repayment of amount 1. Apply: left=1 >= interest-due=1, so to-interest=1 and left=0. Then left=0 >= fees-due=1 is false, so to-fees=0. Principal gets 0 and credit is 0. The guard fees-due>=0, interest-due>=1, principal-due>=0 holds, so the state is updated. The step sends allocated(r, l, 0, 1, 0, 0). For this allocation interest>0, but fees-paid before it (0) + x.fees (0) = 0, which is not fees-owed (1). in-order is violated after one step.",
+      "reason": "The run replays exactly against the spec and matches the key's mechanism (interest taken before fees) and the key's guarantee (in-order). The other guarantees hold in this run, as the reviewer says."
+    }
+  ],
+  "cost_usd": 0.028632900000000003,
+  "tries": 1
+}

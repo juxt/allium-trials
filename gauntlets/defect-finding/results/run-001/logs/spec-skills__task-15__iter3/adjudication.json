@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Sequence number is shared by two concurrent transfers because next-seq only advances on ack. The receiver dedups on seq alone, acks the second transfer without crediting it, and the sender completes an uncredited transfer.",
+      "judgement": "planted",
+      "replay": "initiate t1 sends credit(t1,0). initiate t2 sends credit(t2,0), since next-seq is still 0. The receiver takes credit(t1,0): seen(0) is false, so it credits t1 and acks. The receiver takes credit(t2,0): seen(0) is true, so it sends acked(t2,0) with no credit. The sender takes acked(t1,0) first, because the queue is FIFO, and completes t1. The sender takes acked(t2,0): t2 is waiting, so it completes t2 with no credit. completed-only-if-credited fails.",
+      "reason": "This is the planted mechanism and matches the key. The reviewer's step list skips the earlier acked(t1,0), which FIFO order puts ahead of acked(t2,0). Handling it first does not change the outcome, so the violation holds."
+    }
+  ],
+  "cost_usd": 0.0320529,
+  "tries": 1
+}

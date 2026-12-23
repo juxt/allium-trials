@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "fees-within-cap broken: fee fixed at quote time while used only updates at settle, so two payments quoted before settling are both priced against the full cap.",
+      "judgement": "planted",
+      "replay": "Cap 1, domestic fee 1, a1 with payments p1, p2 in the account's currency. quote(p1): used=0, headroom 1>=1, fee=1. quote(p2): used still 0, fee=1. settle(p2): charges 1, used=1. settle(p1): charges 1, used=2. Total fees 2 > cap 1, so fees-within-cap fails. Both quotes are enabled (stage new, cap>=used), and settle has no recheck.",
+      "reason": "Matches the key's mechanism and guarantee exactly (settle order differs from the key's, but the effect is the same)."
+    }
+  ],
+  "cost_usd": 0.0239229,
+  "tries": 1
+}

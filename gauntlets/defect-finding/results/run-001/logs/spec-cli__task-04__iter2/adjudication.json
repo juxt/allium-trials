@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Two payments quoted before either settles are both priced against the same unspent headroom, so total fees exceed the cap (fees-within-cap fails).",
+      "judgement": "planted",
+      "replay": "Cap 1, domestic fee 1, two domestic payments p1, p2 from account a. quote p1: used=0, fee=1, stage quoted. quote p2: used still 0, fee=1. settle p1: charged 1, used=1. settle p2: charged 1 (fee(p2) fixed at 1), total fees 2 > cap 1. fees-within-cap fails.",
+      "reason": "This matches the key's run exactly. Because used is updated only at settle, the check in quote and the update are split across steps, which is the planted mechanism. The guarantee named is fees-within-cap."
+    }
+  ],
+  "cost_usd": 0.023042899999999998,
+  "tries": 1
+}

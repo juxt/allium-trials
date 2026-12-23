@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "fees-within-cap broken: fee is fixed at quote time against a stale `used`, which only grows at settle, so two payments quoted before either settles both get the full fee.",
+      "judgement": "planted",
+      "replay": "Cap 1, domestic fee 1, two domestic payments p1 and p2 from account a. quote p1: used 0, headroom 1 >= 1, fee(p1)=1. quote p2: used still 0, fee(p2)=1. settle p1: fee 1 sent, used=1. settle p2: fee 1 sent (fee(p2) was fixed at quote). Total fees 2 > cap 1, so fees-within-cap fails.",
+      "reason": "Replays against the spec exactly. It is the planted mechanism (check and update split across quote and settle) and matches the key's 4-step run and the guarantee fees-within-cap."
+    }
+  ],
+  "cost_usd": 0.0237029,
+  "tries": 1
+}

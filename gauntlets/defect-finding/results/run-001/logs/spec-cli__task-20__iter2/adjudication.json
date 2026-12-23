@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Leftover credit in left(loan) is carried into the next repayment's allocation, so the next repayment's credit is overstated and whole-amount-allocated fails.",
+      "judgement": "planted",
+      "replay": "Loan with nothing owed. r1 amount 1: left = 0+1 = 1, to-fees/interest/principal = 0, to-credit = 1, left stays 1; sent allocated(r1, L, 0,0,0,1), which sums to 1. r2 amount 1: left = 1+1 = 2, all buckets 0, to-credit = 2; sent allocated(r2, L, 0,0,0,2). Sum 2 != amount(r2) = 1, so whole-amount-allocated fails.",
+      "reason": "Matches the key: left is kept per loan and never reset, so an earlier repayment's credit is counted again in the next repayment's allocation. The trace replays correctly against the apply action, and the guarantee named is the planted one."
+    }
+  ],
+  "cost_usd": 0.0272729,
+  "tries": 1
+}

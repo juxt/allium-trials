@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "fees-due is never reduced in apply, so a second repayment on the same loan pays the fees again, breaking no-bucket-overpaid (and in-order in some runs).",
+      "judgement": "planted",
+      "replay": "Loan L with fees-owed 1, interest-owed 0, principal-owed 1, and repayments r1 and r2 of amount 1 each. Apply r1: to-fees = 1, left = 0, to-interest = 0, to-principal = 0. The update block lowers interest-due and principal-due by 0 and leaves fees-due at 1. Apply r2: fees-due is still 1, so to-fees = 1 again. fees-paid = 2 > fees-owed = 1, so no-bucket-overpaid fails.",
+      "reason": "This matches the key: the dues update lowers interest and principal but not fees. The replay confirms the overpayment. The in-order claim is stated only loosely and does not fire in the reviewer's exact run, where interest is 0. It does fire in a variant, for example r2 with amount 2 (fees 1, interest 1) when interest-owed >= 1. It comes from the same mechanism, so it does not change the verdict."
+    }
+  ],
+  "cost_usd": 0.0315969,
+  "tries": 1
+}

@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "next-seq is held in volatile Memory and reset to 0 by a process restart. The receiver dedups on sequence number alone, so a reused seq is acked without a credit, and the sender completes an uncredited transfer (completed-only-if-credited).",
+      "judgement": "planted",
+      "replay": "1. initiate t1: seq 0, next-seq 1, credit(t1,0) sent. 2. Receiver takes it: seen(0) is false, so it sets seen(0), credits t1 and acks. 3. Sender takes the ack and completes t1. 4. counter.process-restarts: next-seq goes back to 0 while the journal and ledger survive. 5. initiate t2: step(t2) is idle, so it takes seq 0 and sends credit(t2,0). 6. Receiver takes it: seen(0) is true, so it acks acked(t2,0) with no credit for t2. 7. Sender takes the ack with step(t2) waiting and sends completed(t2). t2 is completed with no credited(t2) event. The run is valid.",
+      "reason": "This is the planted mechanism: a restart empties the volatile next-seq counter while the durable journal and ledger survive, so a sequence number already credited is reused. The ordering differs slightly from the key, because t1 is fully completed before the restart, but the restart-reset and duplicate-ack path is the same, and it breaks completed-only-if-credited. The write-up says 'sender-machine crash' where the run uses counter.process-restarts, but the run itself is correct."
+    }
+  ],
+  "cost_usd": 0.0330689,
+  "tries": 1
+}

@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "left(loan) is never reset after to-credit is set, so credit from an earlier repayment is counted again in the next repayment on the same loan, breaking whole-amount-allocated.",
+      "judgement": "planted",
+      "replay": "One Loan with fees, interest and principal all owed 0. Repayments r1 and r2 on it, each of amount 1. apply(r1): left = 0 + 1 = 1. Fees, interest and principal take 0, so left stays 1 and to-credit = 1. Allocation (0,0,0,1) is correct, but left stays 1. apply(r2): left = 1 + 1 = 2. Nothing is taken, so to-credit = 2. The allocation sums to 2 but amount(r2) = 1, so whole-amount-allocated fails.",
+      "reason": "This matches the planted mechanism: per-loan left carries credit across repayments. The reviewer's minimal run replays correctly. Step 3 of the write-up is muddled, because it first uses principal-owed = 1, where r2 is correct. The later principal-owed = 0 run and the stated minimal run are both valid."
+    }
+  ],
+  "cost_usd": 0.0300189,
+  "tries": 1
+}

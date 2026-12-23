@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "tolerance := 1 in production lets the register apply a write one term behind the highest, so applied terms go 2 then 1 and terms-never-go-back fails.",
+      "judgement": "planted",
+      "replay": "hand-over(n1) gives term 1 and grants(n1,1). hand-over(n2) gives term 2 and grants(n2,2). Both grants are delivered, so lease(n1)=1 and lease(n2)=2. write(n2,k,2,v): 2+1>=0, applied, highest=2. write(n1,k,1,v'): 1+1>=2 is true, applied. accepted holds term 2 then term 1, so the guarantee fails. The sequence matches the key's run, and no crash or loss is needed.",
+      "reason": "It names the planted guarantee and the planted mechanism (the tolerance configuration, with the t + tolerance >= highest check). The steps replay against the specification. The related note that highest drops from 2 to 1 is an accurate consequence of the unconditional assignment and does not undermine the finding."
+    }
+  ],
+  "cost_usd": 0.0265909,
+  "tries": 1
+}

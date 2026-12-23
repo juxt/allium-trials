@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Single acks(m) counter lets two acks from the same subscriber (A acking a duplicate copy) close the notice and emit complete before B has handled it, breaking complete-only-if-handled-by-both.",
+      "judgement": "planted",
+      "replay": "1. publish n1: for-a and for-b sent, stage open, sends=1. 2. timer fires: resend to both (to-a has 2 copies, sends=2). 3. A receives first for-a: handled-a, ack-a sent. 4. Publisher receives ack-a: acks=1. 5. A receives second for-a: done is true, sends ack-a again. 6. Publisher receives second ack-a: acks=2, stage closed, complete(n1) sent. B has received nothing, so b-handled is empty and the guarantee fails. Queue capacities of 4 are not exceeded and no loss is needed, so the run is valid.",
+      "reason": "The run matches the key's mechanism and 6-step trace exactly; replay confirms the violation under the specification's semantics."
+    }
+  ],
+  "cost_usd": 0.0297169,
+  "tries": 1
+}

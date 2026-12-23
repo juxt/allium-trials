@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "The fence `highest` is kept in the volatile `Memory` store `cache`. A `process-restarts` step resets it to 0 without a register crash, so a deposed node's earlier-term write is applied after a later-term write and `terms-never-go-back` breaks.",
+      "judgement": "planted",
+      "replay": "Grant term 1 to A, then A writes k1 with term 1 and it is applied (highest 1). Grant term 2 to B, then B writes k1 with term 2 and it is applied (highest 2). `cache.process-restarts` fires and highest reads 0. A, still holding lease 1, writes k2 with term 1. Since 1+0 >= 0 it is applied, so `applies.sent` holds term 2 followed by term 1 and the guarantee fails. With a single key the same break works if A has not yet written: grant 1 to A, grant 2 to B, B writes k with term 2, restart, then A writes k with term 1.",
+      "reason": "This is the planted mechanism: a process restart wipes the fence held in `cache`. Every step is enabled under the specification, and the reviewer's fix (moving `highest` into the durable `fence` store) targets that mechanism."
+    }
+  ],
+  "cost_usd": 0.0313209,
+  "tries": 1
+}

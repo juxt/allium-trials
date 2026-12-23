@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "quote decides domestic vs foreign by comparing currency(p) with the global `home` instead of the paying account's currency ccy(from(p)); a payment in the account's own currency is charged the foreign fee, breaking domestic-pays-at-most-domestic-fee (and symmetrically foreign-pays-at-most-foreign-fee).",
+      "judgement": "planted",
+      "replay": "Take home = H, account A with ccy(A) = X != H, cap 10, domestic-fee 1, foreign-fee 5. Payment p from A in currency X with cost > 0. quote: currency(p) != home is true, so the foreign branch runs; cap - used = 10 >= 5, so fee(p) = 5. settle sends charged(p, A, 5). The guarantee requires f.m <= domestic-fee(A) = 1 because currency(p) == ccy(A), but 5 > 1, so it fails. Trace 2 also replays: ccy(A) = X, payment in H, so quote takes the domestic branch with domestic-fee 5 > foreign-fee 1, breaking foreign-pays-at-most-foreign-fee.",
+      "reason": "Matches the key's mechanism exactly (the foreign test uses home rather than the account's currency) and breaks the keyed guarantee domestic-pays-at-most-domestic-fee. The second trace is the same mechanism breaking the symmetric guarantee."
+    }
+  ],
+  "cost_usd": 0.0262129,
+  "tries": 1
+}

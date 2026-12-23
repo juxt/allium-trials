@@ -1,0 +1,958 @@
+{
+  "component": "Banks",
+  "scope": "run `fast`: every instance up to 1 Transfer, 1 Site, 1 Rack; numbers up to 2; runs up to 12 steps",
+  "budgets_and_caps": [
+    "the search: a memory budget of 2 GiB for each exploration and a time budget of 300 s for the whole search",
+    "proof search: depth 12, 1000 goals, 4 cases along a path, 40 costly moves (126 searches)"
+  ],
+  "scope_options": [
+    "--size 1",
+    "--size Transfer=1",
+    "--numbers 2",
+    "--steps 12"
+  ],
+  "scope_is_default": false,
+  "scope_origin": [
+    "run `fast` is read from the spec's `@[check ...]` attributes (provisional reading, 2026-12-14): `Money`: numbers up to 2, `Transfer`: 1, `production`: runs up to 12 steps",
+    "the types they leave out take 1 each, which the spec's conditions admit; numbers up to 2"
+  ],
+  "asked_for_with": "--scope fast",
+  "types_built_by_filtering": [
+    "`amount(t : Transfer) : Money |> filter(m -> m > 0)`: the explorer builds only values that pass, as facts about the value the proofs may use (`amount.filter`): amount(t) > 0; 1 candidates discarded in the instance search of each design"
+  ],
+  "clean": false,
+  "taken_without_the_kernel": [],
+  "unread": [
+    "7 placeholder(s) the tool cannot read, each listed under \"not elaborated\": what they say is in no verdict"
+  ],
+  "cells_by_trust": {
+    "proof": 0,
+    "counterexample": 1,
+    "neither": 3,
+    "not_claimed": 0
+  },
+  "symmetry": "instances that differ only by renaming the elements of an open type are explored once (the least of each class); the spec cannot name an element, so renaming preserves every verdict",
+  "reductions": [
+    "within an instance: no instance in the scope has a renaming that fixes every given and setting, so no states were merged (2 explorations)",
+    "partial-order reduction: off (the default; `--por` turns it on): every enabled step is fired from every state"
+  ],
+  "bindings": {},
+  "settings": {},
+  "fixed": [],
+  "inferred": [],
+  "providers": {
+    "": [
+      "acks = queue (the core queue: perfect, first in first out) (`acks`)",
+      "completions = queue (the core queue: perfect, first in first out) (`completions`)",
+      "credits = queue (the core queue: perfect, first in first out) (`credits`)",
+      "debits = queue (the core queue: perfect, first in first out) (`debits`)",
+      "escalations = queue (the core queue: perfect, first in first out) (`escalations`)",
+      "inbound = Link (library network, version 7) (`inbound`, not run (nothing takes part in its steps))",
+      "instructions = queue (the core queue: perfect, first in first out) (`instructions`)",
+      "journal = TransactionalStore (library store, version 5) (store `journal`)",
+      "ledger = TransactionalStore (library store, version 5) (store `ledger`)",
+      "outbound = Link (library network, version 7) (`outbound`, not run (nothing takes part in its steps))",
+      "receiver-machine = Machine (library network, version 7) (`receiver-machine`)",
+      "sender-machine = Machine (library network, version 7) (`sender-machine`)",
+      "timer = AnyTimeTimeout (library time, version 11) (`timer`)"
+    ]
+  },
+  "entries": [
+    {
+      "kind": "guarantee",
+      "owner": "contract `Remittance`, which `Banks` satisfies (public)",
+      "contract": "Remittance",
+      "private": false,
+      "name": "debited-at-most-once",
+      "text": "Transfer |> all(t -> debits |> filter(d -> d.t == t) |> count <= 1)",
+      "verdict": null,
+      "lines": [
+        "view: `debits` is `debits.sent`, the events of `sender` (as `Banks` satisfies `Remittance`)",
+        "view: `credits` is `credits.sent`, the events of `receiver` (as `Banks` satisfies `Remittance`)",
+        "view: `completions` is `completions.sent`, the events of `sender` (as `Banks` satisfies `Remittance`)"
+      ],
+      "cells": [
+        {
+          "cell": {},
+          "verdict": "no violation within",
+          "trust": "search-within-scope",
+          "entered": "explored",
+          "bound": "run `fast`: every instance up to 1 Transfer, 1 Site, 1 Rack; numbers up to 2; runs up to 12 steps",
+          "depends_on": [
+            "the providers' actions as their specs give them: queue (the core queue: perfect, first in first out) as `acks`; queue (the core queue: perfect, first in first out) as `completions`; queue (the core queue: perfect, first in first out) as `credits`; queue (the core queue: perfect, first in first out) as `debits`; queue (the core queue: perfect, first in first out) as `escalations`; Link (library network, version 7) as `inbound`; queue (the core queue: perfect, first in first out) as `instructions`; TransactionalStore (library store, version 5) as `journal`; TransactionalStore (library store, version 5) as `ledger`; Link (library network, version 7) as `outbound`; Machine (library network, version 7) as `receiver-machine`; Machine (library network, version 7) as `sender-machine`; AnyTimeTimeout (library time, version 11) as `timer`",
+            "the search of every instance in the scope"
+          ],
+          "rests_on": [
+            "model: queue (the core queue: perfect, first in first out) as `acks`",
+            "declared simplification: `acks` runs between `receiver` (on `receiver-machine`) and `sender` (on `sender-machine`), carried by `inbound`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `inbound` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19)",
+            "model: queue (the core queue: perfect, first in first out) as `completions`",
+            "declared simplification: `completions` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `credits`",
+            "declared simplification: `credits` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `debits`",
+            "declared simplification: `debits` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `escalations`",
+            "declared simplification: `escalations` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `instructions`",
+            "declared simplification: `instructions` runs between `receiver` (on `receiver-machine`) and `sender` (on `sender-machine`), carried by `outbound`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `outbound` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19)",
+            "model: TransactionalStore (library store, version 5) as `journal`",
+            "model: TransactionalStore (library store, version 5) as `ledger`",
+            "model: Machine (library network, version 7) as `receiver-machine`",
+            "model: Machine (library network, version 7) as `sender-machine`",
+            "model: AnyTimeTimeout (library time, version 11) as `timer`",
+            "given `amount` |> filter(m -> m > 0)",
+            "left out: `inbound` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "left out: `outbound` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "the scope: run `fast`: every instance up to 1 Transfer, 1 Site, 1 Rack; numbers up to 2; runs up to 12 steps"
+          ],
+          "fails_under": [],
+          "proof": "not proved: 1 obligation(s) open with the elaborator's search alone: action `sender.initiate / debits takes it / instructions takes it(t)` preserves `debited-at-most-once` (no proof given, and the search found none: no rule applied; left to prove after the step `sender.initiate / debits takes it / instructions takes it`, for `debited-at-most-once`: `(match (a fold over (a fold over s.debits.contents)) ...)`, given `s.journal.$ready`, `s.sender.$ready`, `s.timer.$ready`, `s.sender.step(t) = idle`, `length(s.instructions.held) < 8`, `every t : Transfer. length(filter((m -> (match m ...)), s.debits.contents)) <= 1`)",
+          "search": "no violation in 2 explorations (run `fast`: every instance up to 1 Transfer, 1 Site, 1 Rack; numbers up to 2; runs up to 12 steps)",
+          "warnings": [],
+          "counterexample": null,
+          "exercised": {
+            "length": 1,
+            "shortest_at_least": null,
+            "settings": "",
+            "instance": "t1 (amount 1); Site s1; Rack r1; sender-site = s1; receiver-site = s1; rack-a = r1; rack-b = r1",
+            "steps": [
+              "sender.initiate / debits takes it / instructions takes it(t1) sender.step(t1) idle→waiting, sender.sends(t1) 0→1, sender.seq-of(t1) none→some(0), sender.next-seq 0→1, timer.armed(t1) set, debits.held []→[debited(t1, 1)], debits.unreceived []→[debited(t1, 1)], instructions.held []→[credit(t1, 0)], debits.contents []→[debited(t1, 1)]"
+            ],
+            "summary": "sender.initiate / debits takes it / instructions takes it(t1)",
+            "note": "",
+            "assumed": []
+          },
+          "count_reached": null,
+          "found_by_random_run": null,
+          "found_beyond_the_bound": null,
+          "to_raise_confidence": {
+            "proof": {
+              "route": "open-obligations",
+              "with": "the elaborator's search alone",
+              "obligations_open": [
+                "action `sender.initiate / debits takes it / instructions takes it(t)` preserves `debited-at-most-once`"
+              ]
+            },
+            "search": {
+              "kind": "wider",
+              "options": [
+                "--size Transfer=2",
+                "--steps 14"
+              ]
+            },
+            "known": [],
+            "line": "a proof (obligations open: action `sender.initiate / debits takes it / instructions takes it(t)` preserves `debited-at-most-once`), or a wider scope (for example `--size Transfer=2 --steps 14`)"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "guarantee",
+      "owner": "contract `Remittance`, which `Banks` satisfies (public)",
+      "contract": "Remittance",
+      "private": false,
+      "name": "credited-at-most-once",
+      "text": "Transfer |> all(t -> credits |> filter(c -> c.t == t) |> count <= 1)",
+      "verdict": null,
+      "lines": [
+        "view: `debits` is `debits.sent`, the events of `sender` (as `Banks` satisfies `Remittance`)",
+        "view: `credits` is `credits.sent`, the events of `receiver` (as `Banks` satisfies `Remittance`)",
+        "view: `completions` is `completions.sent`, the events of `sender` (as `Banks` satisfies `Remittance`)"
+      ],
+      "cells": [
+        {
+          "cell": {},
+          "verdict": "no violation within",
+          "trust": "search-within-scope",
+          "entered": "explored",
+          "bound": "run `fast`: every instance up to 1 Transfer, 1 Site, 1 Rack; numbers up to 2; runs up to 12 steps",
+          "depends_on": [
+            "the providers' actions as their specs give them: queue (the core queue: perfect, first in first out) as `acks`; queue (the core queue: perfect, first in first out) as `completions`; queue (the core queue: perfect, first in first out) as `credits`; queue (the core queue: perfect, first in first out) as `debits`; queue (the core queue: perfect, first in first out) as `escalations`; Link (library network, version 7) as `inbound`; queue (the core queue: perfect, first in first out) as `instructions`; TransactionalStore (library store, version 5) as `journal`; TransactionalStore (library store, version 5) as `ledger`; Link (library network, version 7) as `outbound`; Machine (library network, version 7) as `receiver-machine`; Machine (library network, version 7) as `sender-machine`; AnyTimeTimeout (library time, version 11) as `timer`",
+            "the search of every instance in the scope"
+          ],
+          "rests_on": [
+            "model: queue (the core queue: perfect, first in first out) as `acks`",
+            "declared simplification: `acks` runs between `receiver` (on `receiver-machine`) and `sender` (on `sender-machine`), carried by `inbound`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `inbound` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19)",
+            "model: queue (the core queue: perfect, first in first out) as `completions`",
+            "declared simplification: `completions` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `credits`",
+            "declared simplification: `credits` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `debits`",
+            "declared simplification: `debits` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `escalations`",
+            "declared simplification: `escalations` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `instructions`",
+            "declared simplification: `instructions` runs between `receiver` (on `receiver-machine`) and `sender` (on `sender-machine`), carried by `outbound`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `outbound` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19)",
+            "model: TransactionalStore (library store, version 5) as `journal`",
+            "model: TransactionalStore (library store, version 5) as `ledger`",
+            "model: Machine (library network, version 7) as `receiver-machine`",
+            "model: Machine (library network, version 7) as `sender-machine`",
+            "model: AnyTimeTimeout (library time, version 11) as `timer`",
+            "given `amount` |> filter(m -> m > 0)",
+            "left out: `inbound` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "left out: `outbound` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "the scope: run `fast`: every instance up to 1 Transfer, 1 Site, 1 Rack; numbers up to 2; runs up to 12 steps"
+          ],
+          "fails_under": [],
+          "proof": "not proved: 1 obligation(s) open with the elaborator's search alone: environment step `instructions.receive / receiver [credit(t, s), not (seen(s'4))] / credits takes it / acks takes it(m')` preserves `credited-at-most-once` (no proof given, and the search found none: no rule applied; left to prove after the step `instructions.receive / receiver [credit(t, s), not (seen(s'4))] / credits takes it / acks takes it`, for `credited-at-most-once`: `s.receiver.seen(s'4)`, given `s.ledger.$ready`, `s.receiver.$ready`, `(a fold over s.instructions.held) = some(credit(t, s'4))`, `not s.receiver.seen(s'4)`, `length(s.acks.held) < 8`, `s'4 <= $numbers`, `every t : Transfer. length(filter((m -> (match m ...)), s.credits.contents)) <= 1`)",
+          "search": "no violation in 2 explorations (run `fast`: every instance up to 1 Transfer, 1 Site, 1 Rack; numbers up to 2; runs up to 12 steps)",
+          "warnings": [],
+          "counterexample": null,
+          "exercised": {
+            "length": 2,
+            "shortest_at_least": null,
+            "settings": "",
+            "instance": "t1 (amount 1); Site s1; Rack r1; sender-site = s1; receiver-site = s1; rack-a = r1; rack-b = r1",
+            "steps": [
+              "sender.initiate / debits takes it / instructions takes it(t1) sender.step(t1) idle→waiting, sender.sends(t1) 0→1, sender.seq-of(t1) none→some(0), sender.next-seq 0→1, timer.armed(t1) set, debits.held []→[debited(t1, 1)], debits.unreceived []→[debited(t1, 1)], instructions.held []→[credit(t1, 0)], debits.contents []→[debited(t1, 1)]",
+              "instructions.receive / receiver [credit(t, s), not (seen(s'4))] / credits takes it / acks takes it(credit(t1, 0)) receiver.seen(0) set, acks.held []→[acked(t1, 0)], credits.held []→[credited(t1, 1)], credits.unreceived []→[credited(t1, 1)], instructions.held [credit(t1, 0)]→[], credits.contents []→[credited(t1, 1)]"
+            ],
+            "summary": "sender.initiate / debits takes it / instructions takes it(t1), instructions.receive / receiver [credit(t, s), not (seen(s'4))] / credits takes it / acks takes it(credit(t1, 0))",
+            "note": "",
+            "assumed": []
+          },
+          "count_reached": null,
+          "found_by_random_run": null,
+          "found_beyond_the_bound": null,
+          "to_raise_confidence": {
+            "proof": {
+              "route": "open-obligations",
+              "with": "the elaborator's search alone",
+              "obligations_open": [
+                "environment step `instructions.receive / receiver [credit(t, s), not (seen(s'4))] / credits takes it / acks takes it(m')` preserves `credited-at-most-once`"
+              ]
+            },
+            "search": {
+              "kind": "wider",
+              "options": [
+                "--size Transfer=2",
+                "--steps 14"
+              ]
+            },
+            "known": [],
+            "line": "a proof (obligations open: environment step `instructions.receive / receiver [credit(t, s), not (seen(s'4))] / credits takes it / acks takes it(m')` preserves `credited-at-most-once`), or a wider scope (for example `--size Transfer=2 --steps 14`)"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "guarantee",
+      "owner": "contract `Remittance`, which `Banks` satisfies (public)",
+      "contract": "Remittance",
+      "private": false,
+      "name": "completed-only-if-credited",
+      "text": "completions |> all(e -> credits |> filter(c -> c.t == e.t) |> count >= 1)",
+      "verdict": null,
+      "lines": [
+        "view: `debits` is `debits.sent`, the events of `sender` (as `Banks` satisfies `Remittance`)",
+        "view: `credits` is `credits.sent`, the events of `receiver` (as `Banks` satisfies `Remittance`)",
+        "view: `completions` is `completions.sent`, the events of `sender` (as `Banks` satisfies `Remittance`)"
+      ],
+      "cells": [
+        {
+          "cell": {},
+          "verdict": "fails",
+          "trust": "counterexample",
+          "entered": "explored",
+          "bound": "4 steps",
+          "depends_on": [],
+          "rests_on": [
+            "model: queue (the core queue: perfect, first in first out) as `completions`",
+            "declared simplification: `completions` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `debits`",
+            "declared simplification: `debits` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `escalations`",
+            "declared simplification: `escalations` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `instructions`",
+            "declared simplification: `instructions` runs between `receiver` (on `receiver-machine`) and `sender` (on `sender-machine`), carried by `outbound`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `outbound` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19)",
+            "model: TransactionalStore (library store, version 5) as `journal`",
+            "model: AnyTimeTimeout (library time, version 11) as `timer`",
+            "failure model (the default, stated): components on `sender-machine` (`journal`, `sender` and `timer`) stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17)",
+            "given `amount` |> filter(m -> m > 0)"
+          ],
+          "fails_under": [
+            "`timer.fires / sender [waiting, sends(t) < most-sends, some(s)] / instructions takes it`: AnyTimeTimeout `fires` (bound to `timer`)",
+            "`timer.fires / sender [waiting, not (sends(t) < most-sends)] / completions takes it / escalations takes it`: AnyTimeTimeout `fires` (bound to `timer`)"
+          ],
+          "proof": "not proved: 3 obligation(s) open with the elaborator's search alone: environment step `acks.receive / sender [acked(t, _), waiting] / completions takes it(m')` preserves `completed-only-if-credited` (no proof given, and the search found none: no rule applied; left to prove after the step `acks.receive / sender [acked(t, _), waiting] / completions takes it`, for `completed-only-if-credited`: `(match (match (a fold over (a fold over s.credits.contents)) ...) ...) = true`, given `s.journal.$ready`, `s.sender.$ready`, `s.timer.$ready`, `(a fold over s.acks.held) = some(acked(t'1, _1'1))`, `s.sender.step(t'1) = waiting`, `all((m -> (match m ...) = true), s.completions.contents)`); environment step `instructions.receive / receiver [credit(t, s), not (seen(s'4))] / credits takes it / acks takes it(m')` preserves `completed-only-if-credited` (no proof given, and the search found none: no rule applied; left to prove after the step `instructions.receive / receiver [credit(t, s), not (seen(s'4))] / credits takes it / acks takes it`, for `completed-only-if-credited`: `s.receiver.seen(s'4)`, given `s.ledger.$ready`, `s.receiver.$ready`, `(a fold over s.instructions.held) = some(credit(t'4, s'4))`, `not s.receiver.seen(s'4)`, `length(s.acks.held) < 8`, `s'4 <= $numbers`, `all((m -> (match m ...) = true), s.completions.contents)`); environment step `timer.fires / sender [waiting, not (sends(t) < most-sends)] / completions takes it / escalations takes it(t)` preserves `completed-only-if-credited` (no proof given, and the search found none: no rule applied; left to prove after the step `timer.fires / sender [waiting, not (sends(t) < most-sends)] / completions takes it / escalations takes it`, for `completed-only-if-credited`: `s.sender.sends(t) < 3`, given `s.journal.$ready`, `s.sender.$ready`, `s.timer.$ready`, `s.timer.armed(t) or s.timer.escaped(t)`, `s.sender.step(t) = waiting`, `not (s.sender.sends(t) < 3)`, `all((m -> (match m ...) = true), s.completions.contents)`, `s.timer.armed(t)`)",
+          "search": "a violation in 4 steps within run `fast`",
+          "warnings": [],
+          "counterexample": {
+            "length": 4,
+            "shortest_at_least": null,
+            "settings": "",
+            "instance": "t1 (amount 1); Site s1; Rack r1; sender-site = s1; receiver-site = s1; rack-a = r1; rack-b = r1",
+            "steps": [
+              "sender.initiate / debits takes it / instructions takes it(t1) sender.step(t1) idle→waiting, sender.sends(t1) 0→1, sender.seq-of(t1) none→some(0), sender.next-seq 0→1, timer.armed(t1) set, debits.held []→[debited(t1, 1)], debits.unreceived []→[debited(t1, 1)], instructions.held []→[credit(t1, 0)], debits.contents []→[debited(t1, 1)]",
+              "timer.fires / sender [waiting, sends(t) < most-sends, some(s)] / instructions takes it(t1) sender.sends(t1) 1→2, instructions.held [credit(t1, 0)]→[credit(t1, 0), credit(t1, 0)]",
+              "timer.fires / sender [waiting, sends(t) < most-sends, some(s)] / instructions takes it(t1) sender.sends(t1) 2→3, instructions.held [credit(t1, 0), credit(t1, 0)]→[credit(t1, 0), credit(t1, 0), credit(t1, 0)]",
+              "timer.fires / sender [waiting, not (sends(t) < most-sends)] / completions takes it / escalations takes it(t1) sender.step(t1) waiting→done, timer.armed(t1) unset, completions.held []→[completed(t1)], completions.unreceived []→[completed(t1)], escalations.held []→[unresolved(t1)], completions.contents []→[completed(t1)]"
+            ],
+            "summary": "sender.initiate / debits takes it / instructions takes it(t1), timer.fires / sender [waiting, sends(t) < most-sends, some(s)] / instructions takes it(t1), timer.fires / sender [waiting, sends(t) < most-sends, some(s)] / instructions takes it(t1), timer.fires / sender [waiting, not (sends(t) < most-sends)] / completions takes it / escalations takes it(t1)",
+            "note": "",
+            "assumed": []
+          },
+          "exercised": {
+            "length": 3,
+            "shortest_at_least": null,
+            "settings": "",
+            "instance": "t1 (amount 1); Site s1; Rack r1; sender-site = s1; receiver-site = s1; rack-a = r1; rack-b = r1",
+            "steps": [
+              "sender.initiate / debits takes it / instructions takes it(t1) sender.step(t1) idle→waiting, sender.sends(t1) 0→1, sender.seq-of(t1) none→some(0), sender.next-seq 0→1, timer.armed(t1) set, debits.held []→[debited(t1, 1)], debits.unreceived []→[debited(t1, 1)], instructions.held []→[credit(t1, 0)], debits.contents []→[debited(t1, 1)]",
+              "instructions.receive / receiver [credit(t, s), not (seen(s'4))] / credits takes it / acks takes it(credit(t1, 0)) receiver.seen(0) set, acks.held []→[acked(t1, 0)], credits.held []→[credited(t1, 1)], credits.unreceived []→[credited(t1, 1)], instructions.held [credit(t1, 0)]→[], credits.contents []→[credited(t1, 1)]",
+              "acks.receive / sender [acked(t, _), waiting] / completions takes it(acked(t1, 0)) sender.step(t1) waiting→done, timer.armed(t1) unset, acks.held [acked(t1, 0)]→[], completions.held []→[completed(t1)], completions.unreceived []→[completed(t1)], completions.contents []→[completed(t1)]"
+            ],
+            "summary": "sender.initiate / debits takes it / instructions takes it(t1), instructions.receive / receiver [credit(t, s), not (seen(s'4))] / credits takes it / acks takes it(credit(t1, 0)), acks.receive / sender [acked(t, _), waiting] / completions takes it(acked(t1, 0))",
+            "note": "",
+            "assumed": []
+          },
+          "count_reached": null,
+          "found_by_random_run": null,
+          "found_beyond_the_bound": null,
+          "to_raise_confidence": null
+        }
+      ]
+    },
+    {
+      "kind": "provider guarantee",
+      "owner": "queue, bound to `completions`",
+      "contract": null,
+      "private": false,
+      "name": "completions.received-is-a-prefix-of-sent",
+      "text": "the items `completions` received are a prefix of the items sent into it, with the same content (the core queue's law, 2026-12-17)",
+      "verdict": null,
+      "lines": [],
+      "cells": [
+        {
+          "cell": {},
+          "verdict": "proved, assuming",
+          "trust": "proof-assuming",
+          "entered": "proved",
+          "bound": "every size, every run length, assuming the declared simplification `completions` is an unbounded queue (PRIN-12: unbounded is a declared simplification) (declared, not proved); the failure model: components on `receiver-machine` (`ledger` and `receiver`) stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17) (stated, not proved); the failure model: components on `sender-machine` (`journal`, `sender` and `timer`) stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17) (stated, not proved)",
+          "depends_on": [
+            "provider guarantees `completions.received-is-a-prefix-of-sent`",
+            "the providers' actions as their specs give them: queue (the core queue: perfect, first in first out) as `acks`; queue (the core queue: perfect, first in first out) as `completions`; queue (the core queue: perfect, first in first out) as `credits`; queue (the core queue: perfect, first in first out) as `debits`; queue (the core queue: perfect, first in first out) as `escalations`; Link (library network, version 7) as `inbound`; queue (the core queue: perfect, first in first out) as `instructions`; TransactionalStore (library store, version 5) as `journal`; TransactionalStore (library store, version 5) as `ledger`; Link (library network, version 7) as `outbound`; Machine (library network, version 7) as `receiver-machine`; Machine (library network, version 7) as `sender-machine`; AnyTimeTimeout (library time, version 11) as `timer`",
+            "axioms: any two values can be told apart, of Ack, Instruction, Transfer",
+            "axioms: the world as declared, every value open ($numbers, Transfer, amount)",
+            "the proofs in the elaborator's search alone"
+          ],
+          "rests_on": [
+            "model: queue (the core queue: perfect, first in first out) as `acks`",
+            "model: queue (the core queue: perfect, first in first out) as `completions`",
+            "declared simplification: `completions` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `credits`",
+            "model: queue (the core queue: perfect, first in first out) as `debits`",
+            "model: queue (the core queue: perfect, first in first out) as `escalations`",
+            "model: queue (the core queue: perfect, first in first out) as `instructions`",
+            "model: TransactionalStore (library store, version 5) as `journal`",
+            "model: TransactionalStore (library store, version 5) as `ledger`",
+            "model: Machine (library network, version 7) as `receiver-machine`",
+            "model: Machine (library network, version 7) as `sender-machine`",
+            "model: AnyTimeTimeout (library time, version 11) as `timer`",
+            "failure model (the default, stated): components on `receiver-machine` (`ledger` and `receiver`) stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17)",
+            "failure model (the default, stated): components on `sender-machine` (`journal`, `sender` and `timer`) stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17)",
+            "given `amount` |> filter(m -> m > 0)",
+            "left out: `inbound` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "left out: `outbound` (Link (library network, version 7)) takes no steps of its own (cone of influence)"
+          ],
+          "fails_under": [],
+          "proof": "proved, assuming what the verdict lists, for every size (the elaborator's search alone; covers ); checked by the proof kernel; proof attempt 7 ms",
+          "search": "no violation in 2 explorations (run `fast`: every instance up to 1 Transfer, 1 Site, 1 Rack; numbers up to 2; runs up to 12 steps)",
+          "warnings": [],
+          "counterexample": null,
+          "exercised": null,
+          "count_reached": null,
+          "found_by_random_run": null,
+          "found_beyond_the_bound": null,
+          "to_raise_confidence": null
+        }
+      ]
+    },
+    {
+      "kind": "provider guarantee",
+      "owner": "queue, bound to `credits`",
+      "contract": null,
+      "private": false,
+      "name": "credits.received-is-a-prefix-of-sent",
+      "text": "the items `credits` received are a prefix of the items sent into it, with the same content (the core queue's law, 2026-12-17)",
+      "verdict": null,
+      "lines": [],
+      "cells": [
+        {
+          "cell": {},
+          "verdict": "proved, assuming",
+          "trust": "proof-assuming",
+          "entered": "proved",
+          "bound": "every size, every run length, assuming the declared simplification `credits` is an unbounded queue (PRIN-12: unbounded is a declared simplification) (declared, not proved); the failure model: components on `receiver-machine` (`ledger` and `receiver`) stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17) (stated, not proved); the failure model: components on `sender-machine` (`journal`, `sender` and `timer`) stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17) (stated, not proved)",
+          "depends_on": [
+            "provider guarantees `credits.received-is-a-prefix-of-sent`",
+            "the providers' actions as their specs give them: queue (the core queue: perfect, first in first out) as `acks`; queue (the core queue: perfect, first in first out) as `completions`; queue (the core queue: perfect, first in first out) as `credits`; queue (the core queue: perfect, first in first out) as `debits`; queue (the core queue: perfect, first in first out) as `escalations`; Link (library network, version 7) as `inbound`; queue (the core queue: perfect, first in first out) as `instructions`; TransactionalStore (library store, version 5) as `journal`; TransactionalStore (library store, version 5) as `ledger`; Link (library network, version 7) as `outbound`; Machine (library network, version 7) as `receiver-machine`; Machine (library network, version 7) as `sender-machine`; AnyTimeTimeout (library time, version 11) as `timer`",
+            "axioms: any two values can be told apart, of Ack, Instruction, Transfer",
+            "axioms: the world as declared, every value open ($numbers, Transfer, amount)",
+            "the proofs in the elaborator's search alone"
+          ],
+          "rests_on": [
+            "model: queue (the core queue: perfect, first in first out) as `acks`",
+            "model: queue (the core queue: perfect, first in first out) as `completions`",
+            "model: queue (the core queue: perfect, first in first out) as `credits`",
+            "declared simplification: `credits` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `debits`",
+            "model: queue (the core queue: perfect, first in first out) as `escalations`",
+            "model: queue (the core queue: perfect, first in first out) as `instructions`",
+            "model: TransactionalStore (library store, version 5) as `journal`",
+            "model: TransactionalStore (library store, version 5) as `ledger`",
+            "model: Machine (library network, version 7) as `receiver-machine`",
+            "model: Machine (library network, version 7) as `sender-machine`",
+            "model: AnyTimeTimeout (library time, version 11) as `timer`",
+            "failure model (the default, stated): components on `receiver-machine` (`ledger` and `receiver`) stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17)",
+            "failure model (the default, stated): components on `sender-machine` (`journal`, `sender` and `timer`) stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17)",
+            "given `amount` |> filter(m -> m > 0)",
+            "left out: `inbound` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "left out: `outbound` (Link (library network, version 7)) takes no steps of its own (cone of influence)"
+          ],
+          "fails_under": [],
+          "proof": "proved, assuming what the verdict lists, for every size (the elaborator's search alone; covers ); checked by the proof kernel; proof attempt 7 ms",
+          "search": "no violation in 2 explorations (run `fast`: every instance up to 1 Transfer, 1 Site, 1 Rack; numbers up to 2; runs up to 12 steps)",
+          "warnings": [],
+          "counterexample": null,
+          "exercised": null,
+          "count_reached": null,
+          "found_by_random_run": null,
+          "found_beyond_the_bound": null,
+          "to_raise_confidence": null
+        }
+      ]
+    },
+    {
+      "kind": "provider guarantee",
+      "owner": "queue, bound to `debits`",
+      "contract": null,
+      "private": false,
+      "name": "debits.received-is-a-prefix-of-sent",
+      "text": "the items `debits` received are a prefix of the items sent into it, with the same content (the core queue's law, 2026-12-17)",
+      "verdict": null,
+      "lines": [],
+      "cells": [
+        {
+          "cell": {},
+          "verdict": "proved, assuming",
+          "trust": "proof-assuming",
+          "entered": "proved",
+          "bound": "every size, every run length, assuming the declared simplification `debits` is an unbounded queue (PRIN-12: unbounded is a declared simplification) (declared, not proved); the failure model: components on `receiver-machine` (`ledger` and `receiver`) stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17) (stated, not proved); the failure model: components on `sender-machine` (`journal`, `sender` and `timer`) stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17) (stated, not proved)",
+          "depends_on": [
+            "provider guarantees `debits.received-is-a-prefix-of-sent`",
+            "the providers' actions as their specs give them: queue (the core queue: perfect, first in first out) as `acks`; queue (the core queue: perfect, first in first out) as `completions`; queue (the core queue: perfect, first in first out) as `credits`; queue (the core queue: perfect, first in first out) as `debits`; queue (the core queue: perfect, first in first out) as `escalations`; Link (library network, version 7) as `inbound`; queue (the core queue: perfect, first in first out) as `instructions`; TransactionalStore (library store, version 5) as `journal`; TransactionalStore (library store, version 5) as `ledger`; Link (library network, version 7) as `outbound`; Machine (library network, version 7) as `receiver-machine`; Machine (library network, version 7) as `sender-machine`; AnyTimeTimeout (library time, version 11) as `timer`",
+            "axioms: any two values can be told apart, of Ack, Instruction, Transfer",
+            "axioms: the world as declared, every value open ($numbers, Transfer, amount)",
+            "the proofs in the elaborator's search alone"
+          ],
+          "rests_on": [
+            "model: queue (the core queue: perfect, first in first out) as `acks`",
+            "model: queue (the core queue: perfect, first in first out) as `completions`",
+            "model: queue (the core queue: perfect, first in first out) as `credits`",
+            "model: queue (the core queue: perfect, first in first out) as `debits`",
+            "declared simplification: `debits` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `escalations`",
+            "model: queue (the core queue: perfect, first in first out) as `instructions`",
+            "model: TransactionalStore (library store, version 5) as `journal`",
+            "model: TransactionalStore (library store, version 5) as `ledger`",
+            "model: Machine (library network, version 7) as `receiver-machine`",
+            "model: Machine (library network, version 7) as `sender-machine`",
+            "model: AnyTimeTimeout (library time, version 11) as `timer`",
+            "failure model (the default, stated): components on `receiver-machine` (`ledger` and `receiver`) stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17)",
+            "failure model (the default, stated): components on `sender-machine` (`journal`, `sender` and `timer`) stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17)",
+            "given `amount` |> filter(m -> m > 0)",
+            "left out: `inbound` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "left out: `outbound` (Link (library network, version 7)) takes no steps of its own (cone of influence)"
+          ],
+          "fails_under": [],
+          "proof": "proved, assuming what the verdict lists, for every size (the elaborator's search alone; covers ); checked by the proof kernel; proof attempt 7 ms",
+          "search": "no violation in 2 explorations (run `fast`: every instance up to 1 Transfer, 1 Site, 1 Rack; numbers up to 2; runs up to 12 steps)",
+          "warnings": [],
+          "counterexample": null,
+          "exercised": null,
+          "count_reached": null,
+          "found_by_random_run": null,
+          "found_beyond_the_bound": null,
+          "to_raise_confidence": null
+        }
+      ]
+    },
+    {
+      "kind": "deadlock",
+      "owner": "the tool (PRIN-12: CSP's deadlock, read as quiescence of the design)",
+      "contract": null,
+      "private": false,
+      "name": "deadlock-free",
+      "text": "no reachable state in which a send waits for a take nobody has made and no step of the design can happen (a provider's fault on its own is not progress)",
+      "verdict": null,
+      "lines": [],
+      "cells": [
+        {
+          "cell": {},
+          "verdict": "no violation within",
+          "trust": "search-within-scope",
+          "entered": "explored",
+          "bound": "run `fast`: every instance up to 1 Transfer, 1 Site, 1 Rack; numbers up to 2; runs up to 12 steps",
+          "depends_on": [],
+          "rests_on": [
+            "model: queue (the core queue: perfect, first in first out) as `acks`",
+            "declared simplification: `acks` runs between `receiver` (on `receiver-machine`) and `sender` (on `sender-machine`), carried by `inbound`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `inbound` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19)",
+            "model: queue (the core queue: perfect, first in first out) as `completions`",
+            "declared simplification: `completions` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `credits`",
+            "declared simplification: `credits` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `debits`",
+            "declared simplification: `debits` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `escalations`",
+            "declared simplification: `escalations` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `instructions`",
+            "declared simplification: `instructions` runs between `receiver` (on `receiver-machine`) and `sender` (on `sender-machine`), carried by `outbound`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `outbound` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19)",
+            "model: TransactionalStore (library store, version 5) as `journal`",
+            "model: TransactionalStore (library store, version 5) as `ledger`",
+            "model: Machine (library network, version 7) as `receiver-machine`",
+            "model: Machine (library network, version 7) as `sender-machine`",
+            "model: AnyTimeTimeout (library time, version 11) as `timer`",
+            "given `amount` |> filter(m -> m > 0)",
+            "left out: `inbound` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "left out: `outbound` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "the scope: run `fast`: every instance up to 1 Transfer, 1 Site, 1 Rack; numbers up to 2; runs up to 12 steps"
+          ],
+          "fails_under": [],
+          "proof": "none: the tool checks for deadlock by search only",
+          "search": "no deadlock in 2 explorations (run `fast`: every instance up to 1 Transfer, 1 Site, 1 Rack; numbers up to 2; runs up to 12 steps)",
+          "warnings": [],
+          "counterexample": null,
+          "exercised": null,
+          "count_reached": null,
+          "found_by_random_run": null,
+          "found_beyond_the_bound": null,
+          "to_raise_confidence": null
+        }
+      ]
+    },
+    {
+      "kind": "not yet expressible",
+      "owner": "",
+      "contract": null,
+      "private": false,
+      "name": "158:3",
+      "text": "guarantee `keeps-every-write` of `Transactional` (TransactionalStore, bound to `journal`): <placeholder: a restart of its user changes nothing a read returns>",
+      "verdict": "not elaborated",
+      "lines": [],
+      "cells": []
+    },
+    {
+      "kind": "not yet expressible",
+      "owner": "",
+      "contract": null,
+      "private": false,
+      "name": "161:3",
+      "text": "guarantee `commits-whole` of `Transactional` (TransactionalStore, bound to `journal`): <placeholder: all of one action's writes to this store land together or not at all; writes the same action makes to any other provider are not included>",
+      "verdict": "not elaborated",
+      "lines": [],
+      "cells": []
+    },
+    {
+      "kind": "not yet expressible",
+      "owner": "",
+      "contract": null,
+      "private": false,
+      "name": "158:3",
+      "text": "guarantee `keeps-every-write` of `Transactional` (TransactionalStore, bound to `ledger`): <placeholder: a restart of its user changes nothing a read returns>",
+      "verdict": "not elaborated",
+      "lines": [],
+      "cells": []
+    },
+    {
+      "kind": "not yet expressible",
+      "owner": "",
+      "contract": null,
+      "private": false,
+      "name": "161:3",
+      "text": "guarantee `commits-whole` of `Transactional` (TransactionalStore, bound to `ledger`): <placeholder: all of one action's writes to this store land together or not at all; writes the same action makes to any other provider are not included>",
+      "verdict": "not elaborated",
+      "lines": [],
+      "cells": []
+    },
+    {
+      "kind": "not yet expressible",
+      "owner": "",
+      "contract": null,
+      "private": false,
+      "name": "67:3",
+      "text": "guarantee `alternates` of `Host` (Machine, bound to `receiver-machine`): <placeholder: crashes and recovers alternate, starting with crashes>",
+      "verdict": "not elaborated",
+      "lines": [],
+      "cells": []
+    },
+    {
+      "kind": "not yet expressible",
+      "owner": "",
+      "contract": null,
+      "private": false,
+      "name": "67:3",
+      "text": "guarantee `alternates` of `Host` (Machine, bound to `sender-machine`): <placeholder: crashes and recovers alternate, starting with crashes>",
+      "verdict": "not elaborated",
+      "lines": [],
+      "cells": []
+    },
+    {
+      "kind": "not yet expressible",
+      "owner": "",
+      "contract": null,
+      "private": false,
+      "name": "112:3",
+      "text": "guarantee `fires-only-when-set` of `Timeout` (AnyTimeTimeout, bound to `timer`): <placeholder: fires(k) happens only after a set(k), at most once per set(k)>",
+      "verdict": "not elaborated",
+      "lines": [],
+      "cells": []
+    }
+  ],
+  "steps": [
+    {
+      "step": "sender.initiate / debits takes it / instructions takes it(t)",
+      "origin": "action",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 6
+        }
+      ]
+    },
+    {
+      "step": "acks.receive / sender [acked(t, _), waiting] / completions takes it(m')",
+      "origin": "queue `receive` (bound to `acks`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 312
+        }
+      ]
+    },
+    {
+      "step": "acks.receive / sender ignores it [acked(t, _), _](m')",
+      "origin": "queue `receive` (bound to `acks`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 150
+        }
+      ]
+    },
+    {
+      "step": "acks.lose(m)",
+      "origin": "queue `lose` (bound to `acks`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 886
+        }
+      ]
+    },
+    {
+      "step": "instructions.receive / receiver [credit(t, s), seen(s'4)] / acks takes it(m')",
+      "origin": "queue `receive` (bound to `instructions`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 210
+        }
+      ]
+    },
+    {
+      "step": "instructions.receive / receiver [credit(t, s), not (seen(s'4))] / credits takes it / acks takes it(m')",
+      "origin": "queue `receive` (bound to `instructions`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 72
+        }
+      ]
+    },
+    {
+      "step": "instructions.lose(m)",
+      "origin": "queue `lose` (bound to `instructions`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 896
+        }
+      ]
+    },
+    {
+      "step": "receiver-machine.crashes(how)",
+      "origin": "Machine `crashes` (bound to `receiver-machine`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 592
+        }
+      ]
+    },
+    {
+      "step": "receiver-machine.recovers",
+      "origin": "Machine `recovers` (bound to `receiver-machine`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 576
+        }
+      ]
+    },
+    {
+      "step": "sender-machine.crashes(how)",
+      "origin": "Machine `crashes` (bound to `sender-machine`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 952
+        }
+      ]
+    },
+    {
+      "step": "sender-machine.recovers",
+      "origin": "Machine `recovers` (bound to `sender-machine`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 394
+        }
+      ]
+    },
+    {
+      "step": "timer.escapes-cancel(k)",
+      "origin": "AnyTimeTimeout `escapes-cancel` (bound to `timer`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 288
+        }
+      ]
+    },
+    {
+      "step": "timer.lose(k)",
+      "origin": "AnyTimeTimeout `lose` (bound to `timer`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 288
+        }
+      ]
+    },
+    {
+      "step": "timer.fires / sender [waiting, sends(t) < most-sends, some(s)] / instructions takes it(t)",
+      "origin": "AnyTimeTimeout `fires` (bound to `timer`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 216
+        }
+      ]
+    },
+    {
+      "step": "timer.fires / sender ignores it [waiting, sends(t) < most-sends, none](t)",
+      "origin": "AnyTimeTimeout `fires` (bound to `timer`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 0
+        }
+      ]
+    },
+    {
+      "step": "timer.fires / sender [waiting, not (sends(t) < most-sends)] / completions takes it / escalations takes it(t)",
+      "origin": "AnyTimeTimeout `fires` (bound to `timer`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 216
+        }
+      ]
+    },
+    {
+      "step": "timer.fires / sender ignores it [_](t)",
+      "origin": "AnyTimeTimeout `fires` (bound to `timer`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 110
+        }
+      ]
+    },
+    {
+      "step": "timer.fires / sender is down: misses it(t)",
+      "origin": "AnyTimeTimeout `fires` (bound to `timer`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 0
+        }
+      ]
+    },
+    {
+      "step": "journal.process-restarts",
+      "origin": "TransactionalStore `process-restarts` (bound to `journal`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 952
+        }
+      ]
+    },
+    {
+      "step": "ledger.process-restarts",
+      "origin": "TransactionalStore `process-restarts` (bound to `ledger`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 592
+        }
+      ]
+    }
+  ],
+  "findings": [
+    "140:1  `journal` (TransactionalStore) can crash and has no restart path: after `sender-machine.crashes` it stays down for the rest of the run, even after `sender-machine.recovers`, which brings the machine back but not `journal`, as nothing wired gives it an input that starts it; restarting it is outside every verdict here (decided 2026-12-18)",
+    "140:1  `ledger` (TransactionalStore) can crash and has no restart path: after `receiver-machine.crashes` it stays down for the rest of the run, even after `receiver-machine.recovers`, which brings the machine back but not `ledger`, as nothing wired gives it an input that starts it; restarting it is outside every verdict here (decided 2026-12-18)",
+    "140:1  `receiver` (Receiver) can crash and has no restart path: after `receiver-machine.crashes` it stays down for the rest of the run, even after `receiver-machine.recovers`, which brings the machine back but not `receiver`, as nothing wired gives it an input that starts it; restarting it is outside every verdict here (decided 2026-12-18)",
+    "140:1  `sender` (Sender) can crash and has no restart path: after `sender-machine.crashes` it stays down for the rest of the run, even after `sender-machine.recovers`, which brings the machine back but not `sender`, as nothing wired gives it an input that starts it; restarting it is outside every verdict here (decided 2026-12-18)",
+    "140:1  `timer` (AnyTimeTimeout) can crash and has no restart path: after `sender-machine.crashes` it stays down for the rest of the run, even after `sender-machine.recovers`, which brings the machine back but not `timer`, as nothing wired gives it an input that starts it; restarting it is outside every verdict here (decided 2026-12-18)",
+    "182:3  `timer.fires / sender [waiting, sends(t) < most-sends, some(s)] / instructions takes it` changes `timer.armed` 2 times (`timer.armed(t)`, `timer.armed(t)`); the changes apply in the order written, so where they name the same value the later one wins and the earlier is lost"
+  ],
+  "assumed": [
+    "53:1  `inbound` (Link (library network, version 7)) takes no steps of its own: what it does is read on the queues it carries, `acks` (may lose at most 1 of them over the whole run, shared), and nothing else of it is run",
+    "53:1  `outbound` (Link (library network, version 7)) takes no steps of its own: what it does is read on the queues it carries, `instructions` (may lose at most 1 of them over the whole run, shared), and nothing else of it is run",
+    "140:1  declared by the providers whose models run, one each however many instances run: `Site` (Machine (library network, version 7)), `Direction` (Machine (library network, version 7)), `Crash` (Machine (library network, version 7)), `Rack` (Machine (library network, version 7)), `Window` (Machine (library network, version 7)), `Dial` (Machine (library network, version 7)), `Restart` (Machine (library network, version 7)), `most` (Machine (library network, version 7)), `PowerCuts` (Machine (library network, version 7)), `carried-by` (Machine (library network, version 7)), `fails-with` (Machine (library network, version 7)), `recovers-with` (Machine (library network, version 7))",
+    "140:1  `completions` (the core queue): a queue of `Completion`, unbounded; perfect: it never loses, duplicates, reorders, corrupts or invents (2026-12-17)",
+    "140:1  `credits` (the core queue): a queue of `Credit`, unbounded; perfect: it never loses, duplicates, reorders, corrupts or invents (2026-12-17)",
+    "140:1  `debits` (the core queue): a queue of `Debit`, unbounded; perfect: it never loses, duplicates, reorders, corrupts or invents (2026-12-17)",
+    "140:1  `escalations` (the core queue): a queue of `Escalation`, unbounded; perfect: it never loses, duplicates, reorders, corrupts or invents (2026-12-17)",
+    "140:1  the world's `sender-machine`, its dials as written: Machine: Machine(sender-site, rack := rack-a, crashes := at-most(1, whole-run), restart := unknown)",
+    "140:1  the world's `receiver-machine`, its dials as written: Machine: Machine(receiver-site, rack := rack-b, crashes := at-most(1, whole-run), restart := unknown)",
+    "140:1  the world's `outbound`, its dials as written: Link: Link(sender-site, receiver-site, loss := at-most(1, whole-run))",
+    "140:1  the world's `inbound`, its dials as written: Link: Link(receiver-site, sender-site, loss := at-most(1, whole-run))",
+    "178:3  `journal.process-restarts` (TransactionalStore (library store, version 5)) happens on its own, whenever it may (METHOD-6): it changes nothing the tool can read",
+    "178:3  `ledger.process-restarts` (TransactionalStore (library store, version 5)) happens on its own, whenever it may (METHOD-6): it changes nothing the tool can read",
+    "140:1  failure domain `receiver-machine` (Machine (library network, version 7)), placed with `fails-with`: components on `receiver-machine` stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17). In the step `receiver-machine.crashes` happens, each takes its own `crash`: `ledger` (TransactionalStore) changes nothing and `receiver` (Receiver) changes nothing; from its crash until something starts it, each of `ledger` and `receiver` is on but not ready: it takes no steps, its inputs wait in their queues, and a sender to a full bounded queue waits for room (a core queue takes nothing more when full), and it misses other components' events, while the rest of the system carries on (downtime, decided 2026-12-18). `ledger` is never started again (nothing wired gives it an input that starts it): after its `crash` it stays down for the rest of the run; `receiver` is never started again (nothing wired gives it an input that starts it): after its `crash` it stays down for the rest of the run",
+    "140:1  failure domain `sender-machine` (Machine (library network, version 7)), placed with `fails-with`: components on `sender-machine` stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17). In the step `sender-machine.crashes` happens, each takes its own `crash`: `timer` (AnyTimeTimeout) changes `timer.armed` and `timer.escaped`, `journal` (TransactionalStore) changes nothing and `sender` (Sender) changes nothing; from its crash until something starts it, each of `journal`, `sender` and `timer` is on but not ready: it takes no steps, its inputs wait in their queues, and a sender to a full bounded queue waits for room (a core queue takes nothing more when full), and it misses other components' events, while the rest of the system carries on (downtime, decided 2026-12-18). `journal` is never started again (nothing wired gives it an input that starts it): after its `crash` it stays down for the rest of the run; `sender` is never started again (nothing wired gives it an input that starts it): after its `crash` it stays down for the rest of the run; `timer` is never started again (nothing wired gives it an input that starts it): after its `crash` it stays down for the rest of the run",
+    "140:1  `completions` (the core queue) is read, in the guarantees that name it as a log, as the sequence of `append` events it takes part in, in order (PRIN-9, PRIN-10); what it does with them afterwards is its own model's",
+    "140:1  `credits` (the core queue) is read, in the guarantees that name it as a log, as the sequence of `append` events it takes part in, in order (PRIN-9, PRIN-10); what it does with them afterwards is its own model's",
+    "140:1  `debits` (the core queue) is read, in the guarantees that name it as a log, as the sequence of `append` events it takes part in, in order (PRIN-9, PRIN-10); what it does with them afterwards is its own model's",
+    "175:1  `production` is the deployment: the composition `Banks` applied to providers (decided 2026-12-14: no `deploy`); `ideal` is passed to it by name",
+    "the explorer reads opening values and givens as part of each instance (every value within the scope)"
+  ],
+  "worlds": [
+    "the assumptions can all hold together: the filter on the type of `amount`, shown by the start of a run in the world t1 (amount 1); Site s1; Rack r1; sender-site = s1; receiver-site = s1; rack-a = r1; rack-b = r1"
+  ],
+  "worth_monitoring": [
+    {
+      "assumption": "the failure model's \"together\" on `receiver-machine` (each member may also stop on its own)",
+      "claims": [
+        "debited-at-most-once",
+        "credited-at-most-once",
+        "completions.received-is-a-prefix-of-sent",
+        "credits.received-is-a-prefix-of-sent",
+        "debits.received-is-a-prefix-of-sent",
+        "deadlock-free"
+      ]
+    },
+    {
+      "assumption": "the failure model's \"together\" on `sender-machine` (each member may also stop on its own)",
+      "claims": [
+        "debited-at-most-once",
+        "credited-at-most-once",
+        "completions.received-is-a-prefix-of-sent",
+        "credits.received-is-a-prefix-of-sent",
+        "debits.received-is-a-prefix-of-sent",
+        "deadlock-free"
+      ]
+    },
+    {
+      "assumption": "the declared simplification `acks` runs between `receiver` (on `receiver-machine`) and `sender` (on `sender-machine`), carried by `inbound`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `inbound` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19) (declared, not proved)",
+      "claims": [
+        "debited-at-most-once",
+        "credited-at-most-once",
+        "deadlock-free"
+      ]
+    },
+    {
+      "assumption": "the declared simplification `completions` is an unbounded queue (PRIN-12: unbounded is a declared simplification) (declared, not proved)",
+      "claims": [
+        "debited-at-most-once",
+        "credited-at-most-once",
+        "completions.received-is-a-prefix-of-sent",
+        "deadlock-free"
+      ]
+    },
+    {
+      "assumption": "the declared simplification `credits` is an unbounded queue (PRIN-12: unbounded is a declared simplification) (declared, not proved)",
+      "claims": [
+        "debited-at-most-once",
+        "credited-at-most-once",
+        "credits.received-is-a-prefix-of-sent",
+        "deadlock-free"
+      ]
+    },
+    {
+      "assumption": "the declared simplification `debits` is an unbounded queue (PRIN-12: unbounded is a declared simplification) (declared, not proved)",
+      "claims": [
+        "debited-at-most-once",
+        "credited-at-most-once",
+        "debits.received-is-a-prefix-of-sent",
+        "deadlock-free"
+      ]
+    },
+    {
+      "assumption": "the declared simplification `escalations` is an unbounded queue (PRIN-12: unbounded is a declared simplification) (declared, not proved)",
+      "claims": [
+        "debited-at-most-once",
+        "credited-at-most-once",
+        "deadlock-free"
+      ]
+    },
+    {
+      "assumption": "the declared simplification `instructions` runs between `receiver` (on `receiver-machine`) and `sender` (on `sender-machine`), carried by `outbound`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `outbound` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19) (declared, not proved)",
+      "claims": [
+        "debited-at-most-once",
+        "credited-at-most-once",
+        "deadlock-free"
+      ]
+    },
+    {
+      "assumption": "the failure model: components on `receiver-machine` (`ledger` and `receiver`) stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17) (stated, not proved)",
+      "claims": [
+        "completions.received-is-a-prefix-of-sent",
+        "credits.received-is-a-prefix-of-sent",
+        "debits.received-is-a-prefix-of-sent"
+      ]
+    },
+    {
+      "assumption": "the failure model: components on `sender-machine` (`journal`, `sender` and `timer`) stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17) (stated, not proved)",
+      "claims": [
+        "completions.received-is-a-prefix-of-sent",
+        "credits.received-is-a-prefix-of-sent",
+        "debits.received-is-a-prefix-of-sent"
+      ]
+    }
+  ],
+  "tool": [
+    "every exploration ran to its bound, within the memory budget and the time budget; but:",
+    "the scope triggers 3 claim(s) in no run, so they hold only because nothing they speak of happened (vacuous): `completions.received-is-a-prefix-of-sent`, `credits.received-is-a-prefix-of-sent` and `debits.received-is-a-prefix-of-sent`"
+  ],
+  "performance": [
+    "as written: 2 instances (2 interpretations; 1 candidates discarded: 1 by the filter on the type of `amount`); 0.0 s",
+    "  : 2 explorations, 1764 states, 7708 steps taken, 0.03 s"
+  ],
+  "run_details": [
+    "as written: run on up to 18 threads (one per core; `--jobs` sets it); 1 took part; the ledger is the same whatever the number",
+    "  givens nothing run reads: `sender-site`, `receiver-site`, `rack-a`, `rack-b`; no two instances differ only in them",
+    "  memo of steps and claims by footprint: 98.44% of 78292 step lookups and 99.71% of 14332 claim lookups answered from memory; 92 steps run directly (a choice's first firing, or a step the memo was turned off for: 0 times, where under one in three lookups was answered)"
+  ],
+  "timing_ms": {
+    "composing and elaborating": 81,
+    "proving (the proof search, and the kernel checking every proof)": 69,
+    "searching": 33,
+    "re-checking each claim without each assumption it rests on (R1)": 326
+  },
+  "extensions": []
+}

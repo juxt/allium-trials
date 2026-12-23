@@ -1,0 +1,25 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "fees-within-cap broken: when the remaining room is below the normal fee, quote sets fee := cap instead of cap - used, so a second payment is charged the full cap again.",
+      "judgement": "planted",
+      "replay": "Cap 1, domestic fee 1, p1 and p2 both domestic. quote(p1): room 1 >= 1, fee 1, used 1. quote(p2): guard 1 >= 1 holds, room 0 < 1, so fee := cap = 1 and used = 2. settle(p1) and settle(p2) send charged 1 each. Total fees 2 > cap 1, so fees-within-cap fails.",
+      "reason": "This is the key's run and the key's mechanism, with the same guarantee failing."
+    },
+    {
+      "summary": "domestic-pays-at-most-domestic-fee broken: a domestic payment past the point where room < domestic fee is charged the whole cap, which exceeds the domestic fee.",
+      "judgement": "planted",
+      "replay": "Cap 3, domestic fee 2, p1 and p2 both domestic. quote(p1): fee 2, used 2. quote(p2): guard 3 >= 2 holds, room 1 < 2, so fee := cap = 3. settle(p2) sends charged(p2, a1, 3). 3 > domestic fee 2, so the guarantee fails.",
+      "reason": "The same stale cap term causes it. The run replays and a stated guarantee really breaks. The fees also total 5 > cap 3."
+    },
+    {
+      "summary": "foreign-pays-at-most-foreign-fee broken: a foreign payment with room below the foreign fee is charged the whole cap, which exceeds the foreign fee.",
+      "judgement": "planted",
+      "replay": "Cap 2, domestic fee 2, foreign fee 1. p1 is domestic and p2 is foreign. quote(p1): fee 2, used 2. quote(p2): guard 2 >= 2 holds, foreign, room 0 < 1, so fee := cap = 2. settle(p2) sends charged(p2, a1, 2). 2 > foreign fee 1, so the guarantee fails.",
+      "reason": "The same fallback branch (fee := cap) causes it. The run replays and a stated guarantee really breaks. The fees also total 4 > cap 2."
+    }
+  ],
+  "cost_usd": 0.0330289,
+  "tries": 1
+}

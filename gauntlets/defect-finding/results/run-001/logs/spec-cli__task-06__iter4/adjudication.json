@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "In Pricing.quote, when the remaining cap is below the fee, the fee is set to cap(from(p)) instead of cap - used, so the second payment past the cap is charged too much. This breaks fees-within-cap and the per-fee domestic and foreign maximums.",
+      "judgement": "planted",
+      "replay": "Account a has cap 3 and domestic-fee 2, with payments p1 and p2 both in a's currency. quote(p1): stage is new and 3>=0; remaining 3>=2, so fee(p1)=2 and used=2. quote(p2): 3>=2 holds; remaining 1<2, so fee(p2)=cap=3 and used=5. settle(p1) and settle(p2) emit fees 2 and 3. The total of 5 exceeds cap 3, so fees-within-cap fails. The fee of 3 also exceeds domestic-fee 2, so domestic-pays-at-most-domestic-fee fails.",
+      "reason": "The run replays against the spec and exercises the planted mechanism: the stale cap term in the cut-to-cap branch, which needs two payments. It differs from the key's numbers (cap 1, fee 1) but is the same bug. The extra violations of the per-fee maximums come from the same mechanism."
+    }
+  ],
+  "cost_usd": 0.0273909,
+  "tries": 1
+}

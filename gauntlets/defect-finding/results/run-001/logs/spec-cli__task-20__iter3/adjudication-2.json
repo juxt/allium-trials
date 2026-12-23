@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "`left` is per-loan and never reset, so the credit remainder from one repayment is added again to the next repayment on the same loan, breaking whole-amount-allocated.",
+      "judgement": "planted",
+      "replay": "Loan with fees, interest and principal owed all 0. r1 amount 1: left = 0+1 = 1, nothing is allocated to fees, interest or principal, to-credit = 1, and left stays 1. r2 amount 1: left = 1+1 = 2, to-credit = 2, so allocated(r2, l, 0, 0, 0, 2) is sent. The sum is 2 but amount(r2) is 1, so whole-amount-allocated fails.",
+      "reason": "This matches the key's mechanism exactly (an earlier repayment's credit counted again in the next repayment's allocation, two repayments, nothing owed). The step sequence replays correctly against the spec."
+    }
+  ],
+  "cost_usd": 0.0258789,
+  "tries": 1
+}

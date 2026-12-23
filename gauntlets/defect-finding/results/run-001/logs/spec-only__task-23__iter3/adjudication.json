@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "highest is held in Memory (cache); process-restarts resets it to 0, so a deposed node's lower-term write is applied after a higher-term write, breaking terms-never-go-back.",
+      "judgement": "planted",
+      "replay": "Hand over to N1 (term 1), then N2 (term 2); both receive grants. N2 writes k with term 2: applied, highest=2. cache.process-restarts: highest reads 0. N1 writes k with term 1: 1+0>=0 true, applied. The applied sequence is term 2 then term 1, so terms-never-go-back fails.",
+      "reason": "Matches the key's mechanism: a process restart forgets the fence held in Memory. Each step is enabled under the spec: the grants are received, N1 keeps its lease, and the register applies the write. The reviewer's claim that process-restarts is not tied to the crash dial is consistent with the key's step 7, which uses cache.process-restarts."
+    }
+  ],
+  "cost_usd": 0.026720900000000002,
+  "tries": 1
+}

@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "quote decides foreign vs domestic by comparing currency(p) with `home` instead of the paying account's currency; the reviewer says this breaks both the foreign and domestic fee guarantees.",
+      "judgement": "planted",
+      "replay": "Run 2: home=USD, account B in EUR with domestic-fee 1, foreign-fee 5, cap 10. A payment q from B in EUR (the account's own currency). In quote, currency(q) != home is true, so the foreign branch is taken and fee(q) = 5 (cap - used = 10 >= 5). settle sends charged(q, B, 5). The payment is domestic, so domestic-pays-at-most-domestic-fee requires 5 <= 1, which fails. Run 1: home=USD, account A in EUR with domestic-fee 5, foreign-fee 1, cap 10. A payment in USD (foreign) makes currency(p) != home false, so the domestic branch is taken and fee 5 is charged. foreign-pays-at-most-foreign-fee requires 5 <= 1, which fails.",
+      "reason": "This is exactly the planted mechanism: the foreign test uses home rather than the account's currency. Run 2 breaks the keyed guarantee domestic-pays-at-most-domestic-fee, and Run 1 breaks its symmetric foreign counterpart through the same mechanism. Both replay correctly against the spec."
+    }
+  ],
+  "cost_usd": 0.0260949,
+  "tries": 1
+}

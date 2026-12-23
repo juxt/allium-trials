@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Sequence number reused across transfers because next-seq only advances on ack; receiver dedups on seq alone, so the second transfer is acked without a credit and then completed, breaking completed-only-if-credited.",
+      "judgement": "planted",
+      "replay": "1. initiate t1: sends credit(t1,0), seq-of(t1)=0, next-seq stays 0. 2. initiate t2: sends credit(t2,0), seq-of(t2)=0. 3. Receiver takes credit(t1,0): seen(0)=true, credits t1, acks t1. 4. Receiver takes credit(t2,0): seen(0) true, acks t2 with no credit. 5. Sender takes acked(t1,0): completes t1 (credited). 6. Sender takes acked(t2,0): step(t2) is waiting, completes t2, which has no credit. The guarantee fails. The reviewer's run omits the t1 ack in step 5, but the t2 completion still occurs and the violation is the same.",
+      "reason": "This matches the key's mechanism (next-seq advancing on ack, so two transfers initiated before any ack share a seq and the receiver treats the second as a duplicate) and the broken guarantee. The replay holds against the specification."
+    }
+  ],
+  "cost_usd": 0.0293169,
+  "tries": 1
+}

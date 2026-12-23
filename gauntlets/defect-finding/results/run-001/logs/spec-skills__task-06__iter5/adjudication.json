@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "In Pricing.quote, the false branches set fee(p) := cap(from(p)) instead of cap - used. A second payment past the cap is charged the whole cap again, which breaks fees-within-cap and also the per-payment fee maximums.",
+      "judgement": "planted",
+      "replay": "Take account a with cap 3, domestic-fee 2, and payments p1 and p2 both from a in currency ccy(a). quote(p1): 3>=0, remaining 3>=2, so fee 2 and used 2. quote(p2): 3>=2 holds, remaining 1>=2 is false, so fee(p2):=cap=3 and used=5. settle(p1) and settle(p2) send fees 2 and 3, total 5 > cap 3, so fees-within-cap fails. The fee 3 > domestic-fee 2 also breaks domestic-pays-at-most-domestic-fee.",
+      "reason": "The replay matches the key's mechanism: the stale term cap(from(p)) replaces cap - used, and it needs two payments to show. The run is valid under the spec and breaks the named guarantee fees-within-cap. The extra guarantees listed (the fee maximums) really do fail from the same cause."
+    }
+  ],
+  "cost_usd": 0.0277809,
+  "tries": 1
+}

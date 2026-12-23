@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "With tolerance 1 the register accepts a write one term behind highest, so applied terms go 2 then 1 and terms-never-go-back fails.",
+      "judgement": "planted",
+      "replay": "hand-over(n1) gives term 1; hand-over(n2) gives term 2; both grants are delivered; n2 writes put(n2,k,2,v), register highest 0, 2+1>=0, applies and sets highest=2; n1 writes put(n1,k,1,v'), 1+1>=2 is true, so it is applied. applies.sent is term 2 then term 1, which violates terms-never-go-back.",
+      "reason": "This is the planted mechanism (tolerance := 1 admits a write one term behind the highest) and matches the key's sequence. The replay is valid under the specification. The side remark that highest can drift downward is also correct, since highest := t is unconditional."
+    }
+  ],
+  "cost_usd": 0.0257529,
+  "tries": 1
+}

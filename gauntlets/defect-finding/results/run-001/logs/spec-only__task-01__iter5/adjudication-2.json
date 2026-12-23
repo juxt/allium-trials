@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Publisher uses a single acks(m) counter, so two acks from subscriber A alone (the original and a re-ack of a resent duplicate) complete the notice before B has handled it. This breaks complete-only-if-handled-by-both.",
+      "judgement": "planted",
+      "replay": "1. publish m: for-a and for-b are sent, stage is open, sends is 1, timer is set. 2. out-b loses for-b(m); a loss of at most 1 per link is allowed, and a still-pending delivery works as well. 3. A handles m and sends ack-a; the publisher receives it and acks(m) becomes 1. 4. The timer fires, since AnyTimeTimeout can fire at any time. sends(m) is 1, below 3, so the publisher resends to both and sends becomes 2. 5. A receives the duplicate for-a, finds done(m) true, and sends ack-a again. 6. The publisher receives the second ack-a; acks(m) becomes 2, so it closes the notice and sends complete(m). B has handled nothing, so handled-b(m) is absent. The guarantee fails.",
+      "reason": "The run is valid under the specification's semantics and ends in the planted failure: duplicate acks from one subscriber are counted twice. Step 2 is worded loosely, but both the loss and the still-pending delivery variants work. The fix direction of per-subscriber ack flags is correct."
+    }
+  ],
+  "cost_usd": 0.0336049,
+  "tries": 1
+}

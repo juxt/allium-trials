@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Shared acks(m) counter lets two acks from subscriber A complete the notice before B has handled it, breaking complete-only-if-handled-by-both.",
+      "judgement": "planted",
+      "replay": "1. publish m: sends for-a, for-b, stage open, sends=1, timer set. 2. A receives for-a, handles, sends ack-a. 3. Publisher takes ack-a: acks=1. 4. Timer fires: sends 1 < 3, resend to A and B, sends=2. 5. A receives second for-a: done is true, sends ack-a again. 6. Publisher takes second ack-a: acks=2, stage closed, complete(m) sent. B's for-b is still queued (or lost), so b-handled is empty and the guarantee fails. All steps are possible under the specification. The reviewer's variant, where A acks once before the timer, is equally valid, and the checker's FIFO order doesn't prevent it.",
+      "reason": "This is the planted mechanism: duplicate acks from one subscriber are counted twice because the shared counter does not distinguish subscribers. It breaks the key's guarantee, and the run replays correctly."
+    }
+  ],
+  "cost_usd": 0.0301129,
+  "tries": 1
+}

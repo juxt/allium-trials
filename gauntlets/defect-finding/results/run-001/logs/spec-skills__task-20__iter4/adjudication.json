@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "`left` is never reset after the credit is reported, so the next repayment on the same loan counts the earlier credit again and `whole-amount-allocated` fails.",
+      "judgement": "planted",
+      "replay": "One loan L with fees-owed 0, interest-owed 0 and principal-owed 1. Repayment r1 has amount 2 and r2 has amount 1. apply(r1): left = 0+2 = 2. to-fees = 0 and to-interest = 0. to-principal = 1, so left = 1 and to-credit = 1. It sends allocated(r1, L, 0, 0, 1, 1), which sums to 2 = amount(r1), so this one is fine. apply(r2): left = 1+1 = 2. Nothing is owed, so to-fees = to-interest = to-principal = 0, and to-credit = left = 2. It sends allocated(r2, L, 0, 0, 0, 2), which sums to 2 but amount(r2) = 1, so the guarantee fails.",
+      "reason": "The run replays correctly against the spec. It exercises the planted mechanism, a per-loan `left` that carries an earlier repayment's credit into the next allocation. It breaks `whole-amount-allocated` on the second repayment. With a single repayment `left` starts at 0, so the base behaviour holds."
+    }
+  ],
+  "cost_usd": 0.0302229,
+  "tries": 1
+}

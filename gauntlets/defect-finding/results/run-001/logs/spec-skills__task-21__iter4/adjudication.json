@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "quote classifies payments as domestic/foreign by comparing currency(p) with the global `home` instead of the account's currency `ccy(from(p))`, so a payment in the account's own currency can be charged the foreign fee, breaking domestic-pays-at-most-domestic-fee (and the mirror for foreign).",
+      "judgement": "planted",
+      "replay": "Currencies c1, c2; home = c1. Account a1: ccy = c2, cap = 2, domestic-fee = 1, foreign-fee = 2. Payment p1 from a1, currency c2, cost 1. quote(p1): stage new, cap 2 >= used 0; currency c2 != home, so foreign branch; cap-used = 2 >= 2, so fee = 2. settle(p1) sends charged(p1, a1, 2). currency(p1) == ccy(a1), and 2 > domestic-fee 1, so domestic-pays-at-most-domestic-fee fails. The counterexample is valid under the spec. The mirror claim for foreign-pays-at-most-foreign-fee is also plausible: with ccy(a) = home and a payment in another currency, the foreign fee is used and the guarantee holds. With ccy(a) != home and a payment in home, the domestic fee is used, which can exceed the foreign fee if domestic-fee > foreign-fee. The spec does not forbid that.",
+      "reason": "This matches the key's mechanism (wrong reference currency in the foreign test) and the same broken guarantee. The step sequence replays against the spec."
+    }
+  ],
+  "cost_usd": 0.0266029,
+  "tries": 1
+}

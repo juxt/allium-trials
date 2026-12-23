@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "`issued` is a single counter shared across all loans, so a second loan's closing count and instalment numbers are inflated, breaking count-matches.",
+      "judgement": "planted",
+      "replay": "Two loans L1, L2, each principal 1, payment 1. issue-last(L1): issued becomes 1, sends due(L1,1,1) and scheduled(L1,1). issue-last(L2): issued becomes 2, sends due(L2,2,1) and scheduled(L2,2). L2 has one instalment but count = 2, so count-matches fails.",
+      "reason": "The replay matches the key's run exactly. The state `issued` is declared without a loan key, and both actions use it for the instalment number and closing count. This is the planted mechanism, and the proposed fix of keying it by loan is correct."
+    }
+  ],
+  "cost_usd": 0.0216009,
+  "tries": 1
+}

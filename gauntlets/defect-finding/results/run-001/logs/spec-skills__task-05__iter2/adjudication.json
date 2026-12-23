@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "On exhausting sends, the sender emits completed(t) alongside unresolved(t), so a timeout is reported as completion with no credit; breaks completed-only-if-credited.",
+      "judgement": "planted",
+      "replay": "1. initiate t: debit sent, credit(t,0) sent, timer set, sends=1. 2. timer fires: 1<3, resend, sends=2. 3. timer fires: resend, sends=3. 4. timer fires: 3<3 false, so step:=done, completed(t) and unresolved(t) sent. The receiver never took an instruction, so credits is empty and completed(t) has no credit. The guarantee fails. This matches the key's run exactly.",
+      "reason": "The run is replayable against the specification, uses the planted mechanism (timeout taken as success) and violates the key's guarantee. The proposed fix of dropping completions.send from the escalation branch is correct."
+    }
+  ],
+  "cost_usd": 0.0272069,
+  "tries": 1
+}

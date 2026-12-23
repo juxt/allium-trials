@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Two payments from the same account quoted before either settles are both priced against the full remaining cap, so total fees exceed the cap (fees-within-cap fails).",
+      "judgement": "planted",
+      "replay": "Cap 5, domestic fee 3, used 0. Quote p1: remaining 5 >= 3, fee 3. Quote p2: used still 0, fee 3. Settle p1: used becomes 3, fee 3 sent. Settle p2: fee 3 sent, used becomes 6. Fees total 6 > cap 5, so fees-within-cap fails. Every step is enabled under the spec: quote needs stage new and cap >= used, and settle needs stage quoted.",
+      "reason": "This is the planted mechanism: used is updated at settle rather than quote, so the check and the update are split across steps. The run is the same as the key's with different numbers, and it replays correctly."
+    }
+  ],
+  "cost_usd": 0.023626900000000003,
+  "tries": 1
+}

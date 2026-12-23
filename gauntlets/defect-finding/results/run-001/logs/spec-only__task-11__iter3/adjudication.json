@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Per-key fence lets a deposed leader's write to a key the new leader hasn't written be applied, violating the global terms-never-go-back.",
+      "judgement": "planted",
+      "replay": "hand-over(A) gives term 1 and A receives it. hand-over(B) gives term 2 and B receives it. B writes k1 with term 2: highest(k1)=0, so it is applied and highest(k1)=2. A still has lease(A)=some(1) and writes k2 with term 1: highest(k2)=0 and 1+0>=0, so it is applied. applies.sent is [term 2, term 1], so terms-never-go-back fails. Each step is allowed by the spec: the write guard holds, written(A,k2) is none, and no loss or crash is needed.",
+      "reason": "This is the planted mechanism: the fence is kept per key (highest(k)) while the guarantee covers all keys. The trace matches the key's run and needs 2 nodes and 2 keys, which fit within the thorough bounds."
+    }
+  ],
+  "cost_usd": 0.026632899999999998,
+  "tries": 1
+}

@@ -1,0 +1,19 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "quote tests currency(p) != home instead of currency(p) != ccy(from(p)), so domestic/foreign fee is chosen against the global home currency; breaks domestic-pays-at-most-domestic-fee (and foreign-pays-at-most-foreign-fee).",
+      "judgement": "planted",
+      "replay": "Currencies c1 = home, c2. Account a1 with ccy c2, large cap, domestic-fee 1, foreign-fee 5. Payment p1 from a1 in c2. quote(p1): c2 != home is true, so fee = foreign-fee = 5. settle(p1) sends charged(p1, a1, 5). currency(p1) == ccy(a1) and 5 > domestic-fee 1, so domestic-pays-at-most-domestic-fee fails. Matches the key's run.",
+      "reason": "This is the planted mechanism: the foreign test compares against home rather than the account's currency. The run replays against the spec and breaks the keyed guarantee."
+    },
+    {
+      "summary": "Mirror case: payment in home currency c1 from an account with ccy c2 is charged the domestic fee, breaking foreign-pays-at-most-foreign-fee.",
+      "judgement": "planted",
+      "replay": "home = c1. Account a2 with ccy c2, domestic-fee 5, foreign-fee 1, cap large. Payment in c1 from a2. quote: c1 != home is false, so the domestic branch sets fee 5. settle sends charged(p, a2, 5). currency(p) != ccy(a2) and 5 > foreign-fee 1, so foreign-pays-at-most-foreign-fee fails.",
+      "reason": "Same mechanism, the wrong reference currency, breaking the sibling guarantee. The run replays correctly."
+    }
+  ],
+  "cost_usd": 0.0282509,
+  "tries": 1
+}

@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "The register fences per key (highest(k)), but terms-never-go-back is global across keys. A deposed leader's write to a key the new leader has not written is applied after a higher-term write to another key.",
+      "judgement": "planted",
+      "replay": "hand-over(n1) gives term 1 and sends granted(n1,1). hand-over(n2) gives term 2 and sends granted(n2,2); the grants queue has capacity 2, so both fit. Nodes receive both grants, so lease(n1)=1 and lease(n2)=2. write(n2,k2,2,v) is enabled and sent. write(n1,k1,1,v) is enabled because lease(n1)=some(1), and it is sent. The writes queue is FIFO. Register receives put(n2,k2,2): highest(k2) goes 0 to 2 and applied(n2,k2,2) is sent. Register then receives put(n1,k1,1): 1+0 >= highest(k1)=0, so it is applied. The applied sequence has term 2 followed by term 1, which violates terms-never-go-back.",
+      "reason": "The run replays under the specification's semantics, needs no crashes or loss, and matches the key's mechanism (a per-key fence in the 2-key scope). The guarantee quantifies over all of applies.sent regardless of key, so it fails."
+    }
+  ],
+  "cost_usd": 0.0306569,
+  "tries": 1
+}

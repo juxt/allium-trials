@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "apply never reduces fees-due, so a later repayment on the same loan pays the fees again. This breaks no-bucket-overpaid, and the reviewer says in-order breaks too.",
+      "judgement": "planted",
+      "replay": "Loan l1 has fees-owed 1, interest-owed 1 and principal-owed 1. Repayments r1 and r2 are both on l1 with amount 1. apply(r1): left 1 >= fees-due 1, so to-fees is 1 and left becomes 0. Interest and principal get 0. The closing match subtracts only interest and principal, so fees-due stays 1. apply(r2): fees-due is still 1, so to-fees is 1 again. fees-paid is 2, above fees-owed 1, so no-bucket-overpaid fails. For in-order, take r2 with amount 2 instead. It sends fees 1 and interest 1. Then fees-paid before r2 (1) plus x.fees (1) is 2, not 1, so in-order fails as well.",
+      "reason": "This matches the key's mechanism and the key's guarantee. The in-order claim is also real and comes from the same missing fees-due update. The reviewer's own run gives interest 0 and principal 0 on r2, so it does not trigger in-order. A run with amount 2 does."
+    }
+  ],
+  "cost_usd": 0.0318989,
+  "tries": 1
+}

@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "The per-loan `left` is never cleared after a repayment, so the previous repayment's credit is added to the next repayment's allocation and breaks whole-amount-allocated.",
+      "judgement": "planted",
+      "replay": "Loan L has fees 0, interest 0, principal 1. r1 (amount 2): left becomes 2, to-fees 0, to-interest 0, to-principal 1, left becomes 1, to-credit 1. It sends allocated(r1,L,0,0,1,1), which sums to 2 and is fine. r2 (amount 1): left becomes 1+1=2. All dues are 0, so only to-credit takes it, and to-credit is 2. It sends allocated(r2,L,0,0,0,2), which sums to 2, but amount(r2) is 1. whole-amount-allocated fails.",
+      "reason": "The trace matches the specification's semantics. `left` persists per loan, and `to-credit := left` does not reset it. This is the planted mechanism: an earlier repayment's credit is counted again in the next repayment on the same loan. The reviewer's run differs from the key's (nothing owed, two repayments of 1) but exercises the same bug and breaks the same guarantee."
+    }
+  ],
+  "cost_usd": 0.0298209,
+  "tries": 1
+}

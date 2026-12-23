@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "next-seq only advances on ack, so two transfers initiated before any ack share a seq. The receiver dedups on seq alone, acks the second transfer without crediting it, and the sender completes it.",
+      "judgement": "planted",
+      "replay": "1. initiate t1 sends credit(t1,0), and next-seq stays 0. 2. initiate t2 sends credit(t2,0). 3. The receiver takes credit(t1,0): seen(0) is false, so it sets seen(0), emits credited(t1) and acks t1. 4. The receiver takes credit(t2,0): seen(0) is true, so it sends acked(t2,0) with no credit. 5. The sender takes acked(t1,0) and completes t1, then takes acked(t2,0) and completes t2. completions holds t2 but credits has no t2, so completed-only-if-credited fails. The reviewer's step 5 omits the FIFO ordering of acked(t1) before acked(t2), but the end state is the same.",
+      "reason": "This is the planted mechanism: sequence reuse across concurrent transfers makes the receiver treat the second transfer as a duplicate. The run replays against the spec with no loss or crashes, and the bound of 2 transfers allows it. The loss variant is loosely worded but rests on the same collision."
+    }
+  ],
+  "cost_usd": 0.0332909,
+  "tries": 1
+}

@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "The sequence counter in Memory is reset by process-restarts, so a later transfer reuses an already-credited sequence number. The receiver treats it as a duplicate and acks without crediting, and the sender completes the transfer uncredited.",
+      "judgement": "planted",
+      "replay": "1. initiate t1: sends credit(t1,0), seq-of(t1)=0, next-seq=1. 2. The receiver takes credit(t1,0): seen(0)=true, credited(t1) and acked(t1,0) are sent. 3. counter.process-restarts: next-seq returns to 0 while the journal survives. 4. initiate t2: sends credit(t2,0). 5. The receiver takes credit(t2,0): seen(0) is true, so it only sends acked(t2,0). 6. The sender takes an ack for t2 while step(t2)==waiting and sends completed(t2). credits has no entry for t2, so completed-only-if-credited is violated. The reviewer's ordering differs slightly from the key (t1 is processed before the restart) but reaches the same outcome.",
+      "reason": "This is the planted mechanism: the Memory counter is reset by process-restarts at any time, so a sequence number is reused. The run replays correctly against the spec and breaks completed-only-if-credited. The reviewer's side remark about a crash-induced reset is hedged and is not a separate claim."
+    }
+  ],
+  "cost_usd": 0.032858899999999996,
+  "tries": 1
+}

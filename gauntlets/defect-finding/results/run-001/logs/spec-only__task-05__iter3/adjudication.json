@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "The retry-exhaustion branch of Sender's timer handler sends completed(t) even though the receiver never credited the transfer, breaking completed-only-if-credited.",
+      "judgement": "planted",
+      "replay": "Replaying the run on production (most-sends 3): initiate(t) debits, queues credit(t,0), sets sends=1 and waiting. The receiver machine crashes (at-most 1 crash, restart unknown, Receiver not recoverable), so it never processes the instruction and credits stays empty. The timer fires: 1<3, resend, sends=2. The timer fires: resend, sends=3. The timer fires: 3<3 is false, so step becomes done and completed(t) and unresolved(t) are sent. completions has an entry for t while credits has none, so the guarantee fails.",
+      "reason": "This is the key's mechanism: a timeout is treated as proof of delivery. The reviewer's run uses a receiver crash, not a lost instruction, to reach exhaustion. The key says no loss is needed, and the crash is allowed by the dial. The reviewer is also right that link loss alone cannot reach exhaustion, because the budget is 1 loss per link and there are 3 sends."
+    }
+  ],
+  "cost_usd": 0.0313429,
+  "tries": 1
+}

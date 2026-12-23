@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Two transfers initiated before any ack share seq 0 because next-seq only advances on ack. The receiver dedups on seq alone, so it acks t2 without crediting it, and the sender then completes t2, breaking completed-only-if-credited.",
+      "judgement": "planted",
+      "replay": "1. initiate t1 sends credit(t1,0). 2. initiate t2 sends credit(t2,0), since next-seq is still 0. 3. The receiver takes credit(t1,0): seen(0) is false, so it credits t1 and acks. 4. The receiver takes credit(t2,0): seen(0) is true, so it acks t2 with no credit. 5. The sender takes acked(t1,0) and completes t1. 6. The sender takes acked(t2,0) and emits completed(t2) with no credited(t2). The guarantee fails.",
+      "reason": "This is the planted mechanism: sequence reuse from next-seq advancing on ack, then a false duplicate at the receiver. The reviewer's step 5 skips acked(t1,0), which is ahead in the FIFO ack queue. Once t1's ack is processed first, the run is valid and ends in the same violation."
+    }
+  ],
+  "cost_usd": 0.0318869,
+  "tries": 1
+}

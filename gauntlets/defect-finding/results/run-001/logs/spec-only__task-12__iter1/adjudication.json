@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "The dues update in Servicer.apply lowers interest-due and principal-due but never fees-due, so a second repayment on the same loan pays the fees again and fees-paid exceeds fees-owed.",
+      "judgement": "planted",
+      "replay": "Take loan L with fees-owed 1, interest-owed 0 and principal-owed 0, and two repayments r1 and r2 of amount 1 on L. apply(r1): left 1 >= fees-due 1, so to-fees = 1 and left = 0. Interest and principal are 0. The final match lowers interest-due and principal-due but leaves fees-due at 1. It sends allocated(r1, L, 1, 0, 0, 0). apply(r2): fees-due is still 1, so to-fees = 1 and it sends allocated(r2, L, 1, 0, 0, 0). fees-paid = 2 > fees-owed = 1, so no-bucket-overpaid fails.",
+      "reason": "The run matches the key's mechanism (missing fees update, two repayments). Replaying it against the spec confirms the fees bucket is overpaid. The secondary consequence about interest being starved is plausible and follows from the same cause."
+    }
+  ],
+  "cost_usd": 0.0294889,
+  "tries": 1
+}

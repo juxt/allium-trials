@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Fee cap exceeded because fee is fixed at quote while used is only updated at settle; two payments quoted before either settles both get a full fee.",
+      "judgement": "planted",
+      "replay": "Cap 1, domestic fee 1, p1 and p2 both domestic from a1. quote(p1): used 0, fee 1. quote(p2): used still 0, fee 1. settle(p2): used 1, fee 1 sent. settle(p1): used 2, fee 1 sent. Total fees 2 > cap 1, so fees-within-cap fails. Settle order differs from the key but the mechanism is the same.",
+      "reason": "Matches the planted bug: the check at quote and the update at settle are split, so both payments are priced against the whole cap, and fees-within-cap breaks."
+    }
+  ],
+  "cost_usd": 0.0236909,
+  "tries": 1
+}

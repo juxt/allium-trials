@@ -1,0 +1,25 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "In Pricing.quote, when the remaining headroom is below the normal fee, the fee is set to the whole cap(from(p)) instead of cap - used. This breaks fees-within-cap.",
+      "judgement": "planted",
+      "replay": "Account A has cap 5, domestic-fee 3 and home currency. Two domestic payments p1 and p2 are made from A. quote(p1): headroom 5 >= 3, so fee 3 and used 3. quote(p2): guard 5 >= 3 holds, headroom 2 < 3, so the false branch sets fee = cap = 5 and used 8. settle both: fees paid are 3 + 5 = 8 > cap 5, so fees-within-cap fails.",
+      "reason": "The run replays exactly against the spec and exercises the planted stale-term mechanism: the key's cap(from(p)) in place of cap - used, on a second payment past the cap. The reviewer's fix (cap - used in both false branches) is the correct one."
+    },
+    {
+      "summary": "In the same run, the charged fee of 5 exceeds domestic-fee 3. This also breaks domestic-pays-at-most-domestic-fee, and the foreign case breaks foreign-pays-at-most-foreign-fee.",
+      "judgement": "planted",
+      "replay": "Same run as above: settle(p2) sends charged(p2, A, 5), but domestic-fee(A) = 3, so 5 <= 3 is false and the guarantee fails. A foreign-currency payment in the foreign branch fails the same way against foreign-fee.",
+      "reason": "It is the same mechanism, and the violation is real: the false branch can set the fee above the normal fee, and it does here (cap 5 against fee 3)."
+    },
+    {
+      "summary": "An account whose used has reached the cap is charged the full cap again instead of 0.",
+      "judgement": "planted",
+      "replay": "Take A with cap 5 and used = 5, which is reachable after an earlier fee of 5. The guard cap >= used holds. Headroom is 0 < the normal fee, so fee = cap = 5 and the total fees reach 10 > 5.",
+      "reason": "The state is reachable and the mechanism is the same: the fee is set to the cap and ignores used. It breaks fees-within-cap."
+    }
+  ],
+  "cost_usd": 0.0336669,
+  "tries": 1
+}

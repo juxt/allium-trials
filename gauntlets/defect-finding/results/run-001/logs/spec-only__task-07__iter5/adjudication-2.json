@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "issue-last sends the closing before incrementing issued, so the closing's count is one short of the instalments issued (count-matches fails).",
+      "judgement": "planted",
+      "replay": "Principal 1, payment 1. issue is disabled because 1 > 1 is false. issue-last is enabled because 1 <= 1. It sends scheduled(l, 0), then sets issued to 1 and sends due(l, 1, 1). The history has one instalment for l but the closing says count 0, so count-matches fails. The multi-instalment case (principal 25, payment 10) also gives a closing of 2 against 3 instalments.",
+      "reason": "This is the planted mechanism: the effects in issue-last run in order, so the closing is sent before issued is incremented. The reviewer's run replays correctly against the specification and names the right guarantee."
+    }
+  ],
+  "cost_usd": 0.0234369,
+  "tries": 1
+}

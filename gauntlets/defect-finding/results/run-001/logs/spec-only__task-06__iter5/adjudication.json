@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "In both false branches of Pricing.quote, fee is set to cap(from(p)) instead of cap - used, so a second payment past the cap is charged the whole cap again and fees-within-cap fails.",
+      "judgement": "planted",
+      "replay": "Account A has cap 5, domestic-fee 3, and ccy home. P1 and P2 are domestic payments from A. Quote P1: cap-used = 5 >= 3, so fee 3 and used 3. Quote P2: the guard 5 >= 3 holds, but cap-used = 2 < 3, so the false branch sets fee = cap = 5 and used = 8. Settling both sends fees 3 and 5, so fees-paid(A) = 8 > cap = 5 and fees-within-cap fails.",
+      "reason": "This is the planted mutation: the fee is set to cap rather than cap minus used. The run replays correctly against the spec. It needs two payments, since with a single payment used is 0 and the two expressions agree. The foreign-currency branch and the used = cap case are the same mechanism."
+    }
+  ],
+  "cost_usd": 0.0260369,
+  "tries": 1
+}

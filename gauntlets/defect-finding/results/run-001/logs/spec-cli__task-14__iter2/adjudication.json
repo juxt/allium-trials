@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "`issued` is a single shared counter across all loans, so instalment numbers and closing counts run across loans, breaking count-matches.",
+      "judgement": "planted",
+      "replay": "Two loans L1, L2 with principal 1 and payment 1. Step 1: issue-last(L1): issued becomes 1, sends due(L1,1,1) and scheduled(L1,1). Step 2: issue-last(L2): issued becomes 2, sends due(L2,2,1) and scheduled(L2,2). L2 has one instalment but count 2, so count-matches fails.",
+      "reason": "Matches the key's mechanism and run exactly. The spec's `state issued : Natural := 0` is unkeyed, and issue-last uses it as the closing count. The reviewer's run replays correctly and the per-loan fix is right."
+    }
+  ],
+  "cost_usd": 0.0221189,
+  "tries": 1
+}

@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Servicer.apply never reduces fees-due, so a later repayment pays the same fees again. This breaks no-bucket-overpaid (the reviewer also claims in-order).",
+      "judgement": "planted",
+      "replay": "Take loan l with fees-owed 1, interest-owed 0 and principal-owed 0, and repayments r1 and r2, each of amount 1. apply(r1): left 1 >= fees-due 1, so to-fees 1. The dues update lowers interest-due and principal-due but leaves fees-due at 1. apply(r2): fees-due is still 1, so to-fees is 1 again. fees-paid is 2 > fees-owed 1, so no-bucket-overpaid fails.",
+      "reason": "This is the planted mechanism: the dues update omits fees. The replay confirms the overpayment. The in-order example as written (fees 1, interest 1, both repayments 1) does not break in-order, because r2 has interest 0 and principal 0. With r2 of amount 2 it does fail: r2 pays fees 1 again, then interest 1, and the fees paid total 2 != 1. The core finding stands regardless."
+    }
+  ],
+  "cost_usd": 0.0315289,
+  "tries": 1
+}

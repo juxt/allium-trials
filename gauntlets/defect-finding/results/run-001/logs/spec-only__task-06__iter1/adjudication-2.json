@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "When the remaining headroom is below the normal fee, Pricing.quote sets the fee to the whole cap instead of cap minus used, so the second payment past the cap is charged the whole cap again. This breaks fees-within-cap, and also the per-payment domestic and foreign fee limits.",
+      "judgement": "planted",
+      "replay": "Take cap 5, domestic fee 3, and two domestic payments from the same account. Quote p1: 5-0>=3, so fee 3 and used 3. Quote p2: guard 5>=3 holds, remaining 2<3, so fee := cap = 5 and used 8. Settle both: fees 3+5=8 > cap 5, so fees-within-cap fails. The charge of 5 also exceeds domestic-fee 3, so domestic-pays-at-most-domestic-fee fails. The reviewer's run 3 is also reachable: with domestic fee 5 and cap 5, p1 gets fee 5 and used 5, and p2 passes the guard 5>=5 and is charged 5 again where the correct fee is 0.",
+      "reason": "The replay matches the key's mechanism: the fee is set to cap(from(p)) rather than cap-used, in both branches, and it needs two payments. The guarantee it breaks is fees-within-cap, which the key lists. The reviewer also names the correct fix."
+    }
+  ],
+  "cost_usd": 0.0300389,
+  "tries": 1
+}

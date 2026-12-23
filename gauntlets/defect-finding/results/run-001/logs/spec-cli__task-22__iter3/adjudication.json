@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "After a sender restart the volatile next-seq counter resets to 0 while the journal survives, so a later transfer reuses seq 0. The receiver dedupes on seq alone, acks without crediting, and the sender completes the uncredited transfer, breaking completed-only-if-credited.",
+      "judgement": "planted",
+      "replay": "1. initiate t1 sends credit(t1,0), next-seq becomes 1. 2. Receiver sees seq 0 for the first time, credits t1 and acks. 3. Sender receives the ack and completes t1. 4. counter.process-restarts resets next-seq to 0 while the journal keeps t1's state. 5. initiate t2 (step(t2) is still idle) sends credit(t2,0). 6. Receiver finds seen(0) true and only acks. 7. Sender receives acked(t2,0) and emits completed(t2) with no credit for t2. The guarantee is violated.",
+      "reason": "The run replays against the specification. It exercises the planted mechanism: next-seq in Memory is emptied by a restart, and a sequence number already credited is reused. Only the ordering differs from the key: t1 is completed before the restart rather than after it. The reviewer's wording that the sender machine restarts is slightly loose, but it names counter.process-restarts, so the mechanism is the same."
+    }
+  ],
+  "cost_usd": 0.0322029,
+  "tries": 1
+}

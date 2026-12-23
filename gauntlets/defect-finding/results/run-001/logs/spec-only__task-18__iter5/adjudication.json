@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "apply computes interest before fees, so interest is paid while fees are still owed, breaking in-order.",
+      "judgement": "planted",
+      "replay": "Loan fees 1, interest 1, principal 0; repayment amount 1. apply: left=1 >= interest-due=1, so to-interest=1, left=0. Then left=0 < fees-due=1, so to-fees=0. Allocation sent: fees 0, interest 1, principal 0, credit 0. The guarantee in-order requires fees-paid before + x.fees == fees-owed when x.interest > 0; here 0 != 1, so it fails. The no-bucket-overpaid check on the due-state update also passes, so the in-order failure is the one that shows.",
+      "reason": "Matches the key exactly: same run (fees 1, interest 1, principal 0, repayment 1), same mechanism (interest taken before fees), same broken guarantee (in-order). The step-by-step replay against the spec is correct."
+    }
+  ],
+  "cost_usd": 0.025738900000000002,
+  "tries": 1
+}

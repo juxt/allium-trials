@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Register with tolerance := 1 accepts a write one term behind highest, so applied terms go 2 then 1, breaking terms-never-go-back.",
+      "judgement": "planted",
+      "replay": "hand-over A gives granted(A,1); hand-over B gives granted(B,2); both nodes receive their grants. write(B,k,2,v): 2+1>=0, so highest=2 and applied(B,k,2,v) is sent. write(A,k,1,v): 1+1>=2 is true, so highest:=1 and applied(A,k,1,v) is sent. The accepted sequence has term 2 then term 1, so the guarantee fails.",
+      "reason": "This matches the key: production tolerance := 1 lets a write one term behind the highest be applied. The steps replay validly under the specification. The reviewer's step order (both hand-overs before either write) is also feasible: the grants queue has capacity 2, and the write guard needs only the lease matching its own term."
+    }
+  ],
+  "cost_usd": 0.0258349,
+  "tries": 1
+}

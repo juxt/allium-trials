@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "count-matches broken: issue-last sends the closing with issued(l) before incrementing, so the count is one short.",
+      "judgement": "planted",
+      "replay": "Principal 5, payment 5: issue-last fires (outstanding 5 <= payment 5). It sends scheduled(l, 0), then sets issued=1 and sends due(l,1,5). Instalments for l count 1, closing count 0, so count-matches fails. The second trace (principal 7, payment 5: due(l,1,5), then scheduled(l,1), then due(l,2,2)) also gives count 1 against 2 instalments.",
+      "reason": "Matches the key: the closing is sent before issued is incremented, and effects in a step run in order. The replay holds against the specification and breaks count-matches."
+    }
+  ],
+  "cost_usd": 0.0213929,
+  "tries": 1
+}

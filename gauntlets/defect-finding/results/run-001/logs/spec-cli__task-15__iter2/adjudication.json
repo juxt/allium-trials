@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Two transfers initiated before any ack share seq 0 because next-seq only advances on ack; receiver dedups on seq alone, so T2 is acked without credit and then completed, breaking completed-only-if-credited.",
+      "judgement": "planted",
+      "replay": "initiate T1 (seq 0, next-seq stays 0); initiate T2 (seq 0); receiver takes credit(T1,0): seen(0) false, sets true, credits T1, acks; receiver takes credit(T2,0): seen(0) true, acks only; sender takes acked(T1,0): completes T1; sender takes acked(T2,0): step(T2) is waiting, completes T2 with no credit. Every step is valid under the specification's semantics, with no loss or crash needed.",
+      "reason": "Matches the key's mechanism and run exactly (next-seq advanced on ack, duplicate sequence numbers, receiver treats second as duplicate) and breaks the same guarantee, completed-only-if-credited."
+    }
+  ],
+  "cost_usd": 0.0283029,
+  "tries": 1
+}

@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Sequence number is shared by two transfers initiated before any ack, so the receiver treats the second as a duplicate and acks it without crediting. The sender then completes a transfer that was never credited, breaking completed-only-if-credited.",
+      "judgement": "planted",
+      "replay": "1. initiate t1 sends credit(t1,0). 2. initiate t2 sends credit(t2,0), because next-seq is still 0. 3. The receiver takes credit(t1,0), sets seen(0), credits t1 and acks. 4. The receiver takes credit(t2,0), finds seen(0) true, and acks t2 without crediting. 5. The sender takes acked(t1,0), which completes t1. 6. The sender takes acked(t2,0), t2 is waiting, so completed(t2) is sent with no credit for t2. The guarantee fails.",
+      "reason": "This is the planted mechanism: next-seq advances on ack, not on initiate, so the sequence number is reused. The reviewer's listing omits the FIFO delivery of acked(t1,0) before acked(t2,0), so it shows 5 steps where the real run has 6. The omission is harmless, because the extra step is valid and the violation still occurs."
+    }
+  ],
+  "cost_usd": 0.0323989,
+  "tries": 1
+}

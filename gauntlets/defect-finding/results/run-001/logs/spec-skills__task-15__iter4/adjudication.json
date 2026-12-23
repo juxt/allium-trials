@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Sequence numbers collide: next-seq advances only on ack, so two transfers initiated before any ack both get seq 0; receiver dedups on seq alone and acks T2 without crediting, yet the sender completes T2, breaking completed-only-if-credited.",
+      "judgement": "planted",
+      "replay": "initiate T1 (seq 0, next-seq stays 0); initiate T2 (step idle, seq 0); receiver takes credit(T1,0): seen(0)=true, credits T1, acks; receiver takes credit(T2,0): seen(0) true, acks T2 with no credit; sender takes acked(T2,0): T2 waiting so done, completed(T2) sent with no credited(T2). Guarantee fails. The reviewer's run omits the sender processing acked(T1), but that is not needed for the violation.",
+      "reason": "This matches the key's mechanism exactly: next-seq advanced on ack, duplicate sequence numbers, receiver treats the second as a duplicate. The replay is valid under the spec's semantics, and it breaks completed-only-if-credited."
+    }
+  ],
+  "cost_usd": 0.028864900000000002,
+  "tries": 1
+}

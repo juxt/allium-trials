@@ -1,0 +1,25 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "fees-within-cap broken: the second domestic payment past the cap is charged the whole cap again (fee := cap instead of cap - used).",
+      "judgement": "planted",
+      "replay": "Account a1 with cap 1 and domestic-fee 1; p1 and p2 both domestic, cost 1. quote(p1): guard 1>=0 holds, headroom 1>=1, fee 1, used 1. quote(p2): guard 1>=1 holds, headroom 0>=1 is false, so fee := cap = 1 and used = 2. settle both: fees total 2 > cap 1, so fees-within-cap fails.",
+      "reason": "Matches the key exactly: the stale term cap in place of cap - used, with two payments."
+    },
+    {
+      "summary": "domestic-pays-at-most-domestic-fee broken: the cut-down fee is the whole cap, which can exceed the domestic fee.",
+      "judgement": "planted",
+      "replay": "a1 with cap 3 and domestic-fee 2; p1 and p2 domestic, cost 1. quote(p1): fee 2, used 2. quote(p2): guard 3>=2 holds, headroom 1 < 2, so fee := cap = 3. settle(p2) sends charged(p2, a1, 3), and 3 > domestic-fee 2, so the guarantee fails. The debit is 1+3 = 4, consistent with debit-is-cost-and-fee.",
+      "reason": "The run replays. It is the same planted mechanism (fee := cap in the false branch) breaking a different guarantee."
+    },
+    {
+      "summary": "foreign-pays-at-most-foreign-fee broken: a foreign payment is charged the whole cap when headroom is below the foreign fee.",
+      "judgement": "planted",
+      "replay": "a1 with cap 2, domestic-fee 2, foreign-fee 1; p1 domestic, p2 in another currency, cost 1. quote(p1): fee 2, used 2. quote(p2): guard 2>=2 holds, headroom 0 < 1, so fee := cap = 2. settle(p2) sends charged(p2, a1, 2), and 2 > foreign-fee 1, so the guarantee fails.",
+      "reason": "The run replays and uses the same planted mechanism in the foreign branch."
+    }
+  ],
+  "cost_usd": 0.033732899999999996,
+  "tries": 1
+}

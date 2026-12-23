@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "When the remaining cap is below the fee, quote sets fee(p) := cap(from(p)) instead of cap - used, so a later payment is charged the whole cap again. This breaks fees-within-cap and the two per-currency maximum-fee guarantees.",
+      "judgement": "planted",
+      "replay": "Account a has cap 3, domestic-fee 2, and two domestic payments p1 and p2 from a. quote(p1): guard 3>=0 holds, remaining 3>=2, so fee=2 and used=2. quote(p2): guard 3>=2 holds, remaining 1>=2 is false, so fee := cap = 3 and used=5. settle(p1) and settle(p2) send fees 2 and 3, total 5 > cap 3, so fees-within-cap fails. The fee of 3 also exceeds the domestic fee of 2, so domestic-pays-at-most-domestic-fee fails too.",
+      "reason": "The replay matches the key's mechanism, a stale term where the cut-to-cap fee uses cap instead of cap minus used, and it fails the same guarantee, fees-within-cap. The extra guarantees the reviewer names are broken by the same mechanism, and the run needs two payments, as the key describes."
+    }
+  ],
+  "cost_usd": 0.0276189,
+  "tries": 1
+}

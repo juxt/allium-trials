@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "quote decides domestic vs foreign by comparing the payment currency with the global `home` instead of the paying account's currency `ccy(from(p))`. This breaks `domestic-pays-at-most-domestic-fee`, and also `foreign-pays-at-most-foreign-fee` when domestic-fee > foreign-fee.",
+      "judgement": "planted",
+      "replay": "home=c1. Account a1 has ccy=c2, domestic-fee=1, foreign-fee=5, cap=10. Payment p1 has from=a1, currency=c2, cost=1. quote(p1): stage is new and cap >= used. currency(p1)=c2 != home, so the foreign branch runs and fee(p1)=5, since cap-used=10 >= 5. settle(p1) sends charged(p1,a1,5). The payment's currency c2 equals ccy(a1), so it is domestic, and 5 > domestic-fee 1. `domestic-pays-at-most-domestic-fee` is violated.",
+      "reason": "The run is valid under the spec and matches the key's mechanism, which is the wrong reference currency in quote's foreign test. The reviewer's fix (compare with ccy(from(p))) is the correct one. The second run (a foreign payment charged the domestic fee) is also real when domestic-fee > foreign-fee, and it comes from the same mechanism."
+    }
+  ],
+  "cost_usd": 0.0295829,
+  "tries": 1
+}

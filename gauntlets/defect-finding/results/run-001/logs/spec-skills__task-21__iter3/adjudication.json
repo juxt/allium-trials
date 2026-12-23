@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "quote classifies a payment as foreign by comparing its currency with the global `home` instead of the account's currency `ccy(from(p))`. This breaks domestic-pays-at-most-domestic-fee, and by the mirror case foreign-pays-at-most-foreign-fee.",
+      "judgement": "planted",
+      "replay": "Take c1 = home and c2. Account a1 has ccy c2, cap 2, domestic-fee 1, foreign-fee 2. Payment p1 is from a1, in currency c2, with cost 1. Step 1, quote(p1): stage is new and cap 2 >= used 0. currency c2 != home, so the foreign branch runs. cap - used = 2 >= foreign-fee 2, so fee(p1) := 2. Step 2, settle(p1): sends charged(p1, a1, 2). The payment currency c2 equals ccy(a1), but the fee 2 exceeds domestic-fee 1, so the guarantee fails. The mirror case also holds: if currency(p) == home != ccy(a) and domestic-fee > foreign-fee, the domestic branch charges more than foreign-fee.",
+      "reason": "The run is valid under the specification and exercises the planted mechanism, the wrong reference currency in the foreign test. It matches the key's guarantee, and the numbers differ from the key's but give the same violation. The foreign-guarantee mirror case follows from the same mechanism."
+    }
+  ],
+  "cost_usd": 0.0285189,
+  "tries": 1
+}
