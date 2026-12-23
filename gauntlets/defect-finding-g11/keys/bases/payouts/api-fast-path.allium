@@ -1,0 +1,60 @@
+
+-- The payouts API. Most requests it sees are repeats from a merchant that timed out, so it answers repeats from the
+-- cache, which answers in well under a millisecond, and goes to its database only when the cache has no answer. The
+-- database keeps each payout's entry and the money still free. A request with a key the database has not seen sets the
+-- money aside and asks the bank for the transfer.
+component PayoutsApi(
+  requests    : Incoming(Request),
+  responses   : Outgoing(Response),
+  transfers   : Outgoing(Transfer),
+  settlements : Incoming(Settled),
+  debits      : Outgoing(Debit),
+  db          : RecordStore,
+  cache       : RecordStore)
+  satisfies Crashable
+
+  state cache.answer(r : Payout) : Entry := new
+  state db.entry(r : Payout)     : Entry := new
+  state db.available             : Money := opening
+
+  on requests.receive
+    request(r, _) ->
+      match answer(r)
+        done-paid    -> responses.send(paid(r))
+        done-refused -> responses.send(refused(r))
+        _            ->
+          match entry(r)
+            new ->
+              match available >= amount(r)
+                true  -> entry(r) := in-flight
+                         available := available - amount(r)
+                         transfers.send(transfer(r, amount(r)))
+                false -> entry(r) := done-refused
+                         answer(r) := done-refused
+                         responses.send(refused(r))
+              end
+            -- The bank has not reported yet: the answer goes out when it does.
+            in-flight    -> ()
+            done-paid    -> answer(r) := done-paid
+                            responses.send(paid(r))
+            done-refused -> answer(r) := done-refused
+                            responses.send(refused(r))
+          end
+      end
+  end
+
+  on settlements.receive
+    settled(r) ->
+      match entry(r)
+        in-flight -> entry(r) := done-paid
+                     answer(r) := done-paid
+                     debits.send(debited(r, amount(r)))
+                     responses.send(paid(r))
+        _         -> ()
+      end
+  end
+
+  on crash
+    () -> ()
+  end
+end

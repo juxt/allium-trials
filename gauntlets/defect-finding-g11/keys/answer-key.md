@@ -64,3 +64,51 @@ scored as a false alarm, unless the reader ties it to a stated guarantee by a re
 
 Shallow means a breaking run exists within `fast` (2 payments, 14 steps). Deep means it needs `thorough` (3 payments,
 26 steps). A1 is deep, because it needs a third payment beyond the limit of 2. A2 is shallow.
+
+## Base 2: payouts (idempotency keys)
+
+Merchant system, payouts API and bank, with the merchant's links lossy (one loss each way), one crash per machine,
+`opening` the merchant's balance (any value in scope). Claims (contract `Payouts`): `paid-out-at-most-once`,
+`debited-at-most-once`, `never-overdrawn` (the sum of debits is at most `opening`), `debited-only-if-paid-out` and
+`reported-paid-only-if-paid-out`. No claim depends on `most-asks`.
+
+Library behaviour used: `VolatileStore` (store library) models a cache server without persistence (sources in the
+library: Redis eviction and replication docs). It may evict a key at any time (`evicts`), and a failover may undo the
+last write to a key (`write-lost`). Writing an idempotency key, or a running balance, to such a cache looks
+correct and is a common pattern, but the cache does not keep it. The bank pays every transfer it receives.
+
+| Variant | Kind | Bugs |
+|---|---|---|
+| conventional | control, clean | none |
+| cache-balance | (a), one bug | B2 |
+| cache-both | (a), two bugs | B1 and B2 |
+| fast-path | (b), odd but valid | none |
+
+**B1 (shallow): the idempotency key lives only in the cache.** In cache-both, `entry(r)` is in the `VolatileStore`.
+If the key is evicted (or its write lost) while the payout is in flight, a retry with the same key reads `new`, and
+the API sets the money aside again and asks the bank for a second transfer. The bank pays both. Breaks
+`paid-out-at-most-once`. Shortest run, by hand (1 payout, 7 steps, within `fast`, across all three components):
+submit(r1); the API receives request(r1, 1), sets money aside and sends transfer(r1); the cache evicts `entry(r1)`;
+the merchant's timer fires and request(r1, 2) is sent; the API receives it, reads `new`, and sends transfer(r1) again;
+the bank receives both transfers and pays twice.
+
+**B2 (deep): the money still free lives in the cache.** In cache-balance and cache-both, `available` is in the
+`VolatileStore`. If the cache loses the write that set money aside (`write-lost`) or evicts it, `available` reads as
+the opening balance again, and a second payout is accepted although the money is already promised. Both are debited
+when the bank settles. Breaks `never-overdrawn`. Shortest run, by hand (2 payouts, so `thorough` only; about 9 steps,
+across all three components): opening 2, amount(r1) = amount(r2) = 2; submit(r1); the API accepts r1 (`available`
+2 to 0) and sends transfer(r1); the cache loses that write (`available` reads 2); submit(r2); the API accepts r2 and
+sends transfer(r2); the bank pays both and reports both settled; the API debits r1 and r2: 4 > 2.
+
+**fast-path (kind b): looks wrong, is valid.** Answers to repeats come from the cache, which evicts and loses writes.
+A reader who knows the cache pattern may flag a double payout after an evicted key. The design is safe. The cache is
+only read for a final answer (`done-paid` or `done-refused`), each written once, in the same step as the database's
+entry. When the cache has no answer, the API goes to the database, which holds the entry and the money still free in
+a `TransactionalStore`. A lost or evicted answer sends the request to the database, never to a second transfer.
+
+**Noise in every variant, not a bug.** A payout may stay `in-flight` for good (the bank crashes after the API sends
+the transfer), and the merchant then reports it unknown. No claim covers progress.
+
+## Depth (payouts)
+
+Shallow: within `fast` (1 payout, 14 steps). Deep: needs `thorough` (2 payouts, 24 steps). B1 is shallow; B2 is deep.

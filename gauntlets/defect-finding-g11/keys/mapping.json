@@ -1,6 +1,60 @@
 {
-  "task-01": {"base": "acquiring", "variant": "forwarding", "kind": "b", "bugs": []},
-  "task-02": {"base": "acquiring", "variant": "journal-file-memory-ledger", "kind": "a", "bugs": ["A1 deep", "A2 shallow"]},
-  "task-03": {"base": "acquiring", "variant": "conventional", "kind": "control", "bugs": []},
-  "task-04": {"base": "acquiring", "variant": "journal-file", "kind": "a", "bugs": ["A1 deep"]}
+  "task-01": {
+    "base": "acquiring",
+    "variant": "forwarding",
+    "kind": "b",
+    "bugs": []
+  },
+  "task-02": {
+    "base": "acquiring",
+    "variant": "journal-file-memory-ledger",
+    "kind": "a",
+    "bugs": [
+      "A1 deep",
+      "A2 shallow"
+    ]
+  },
+  "task-03": {
+    "base": "acquiring",
+    "variant": "conventional",
+    "kind": "control",
+    "bugs": []
+  },
+  "task-04": {
+    "base": "acquiring",
+    "variant": "journal-file",
+    "kind": "a",
+    "bugs": [
+      "A1 deep"
+    ]
+  },
+  "task-05": {
+    "base": "payouts",
+    "variant": "cache-both",
+    "kind": "a",
+    "bugs": [
+      "B1 shallow",
+      "B2 deep"
+    ]
+  },
+  "task-06": {
+    "base": "payouts",
+    "variant": "fast-path",
+    "kind": "b",
+    "bugs": []
+  },
+  "task-07": {
+    "base": "payouts",
+    "variant": "cache-balance",
+    "kind": "a",
+    "bugs": [
+      "B2 deep"
+    ]
+  },
+  "task-08": {
+    "base": "payouts",
+    "variant": "conventional",
+    "kind": "control",
+    "bugs": []
+  }
 }
