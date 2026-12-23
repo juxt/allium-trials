@@ -1,0 +1,112 @@
+-- allium: 4
+-- A card terminal asks an acquirer to authorise card payments, over a link that may lose messages. The acquirer
+-- approves each merchant's payments up to a daily limit, records what it approved, and asks the card issuer to capture
+-- each approved payment. The issuer charges the cardholder once for each payment and confirms the capture. The terminal
+-- prints a receipt once the acquirer tells it the payment is approved, and retries a payment it hears nothing about.
+import time refer [Timeout, AnyTimeTimeout]
+import store refer [RecordStore, TransactionalStore, SoundDiskStore, Memory]
+import network refer [Site, Rack, Machine, Link, PowerCuts, Crashable, at-most, whole-run, unknown, no-cuts,
+                      fails-with, carried-by]
+
+@[check fast := 2, thorough := 2]
+dimension Money of Natural
+
+@[check fast := 2, thorough := 3]
+entity Payment
+given amount(p : Payment) : Money
+  |> filter(m -> m > 0, _)
+
+-- The most a merchant may take in one day, counted in payments: a design number the claims also use.
+def daily-limit : Natural = 2
+
+type Auth     = auth(p : Payment, attempt : Natural)
+type Decision = approved(p : Payment) | declined(p : Payment)
+type Capture  = capture(p : Payment, m : Money)
+type Outcome  = captured(p : Payment) | over-limit(p : Payment)
+type Charge   = charge(p : Payment, m : Money)
+type Receipt  = receipt(p : Payment)
+type Lapse    = given-up(p : Payment)
+
+contract Acquiring(
+  receipts : Sequence(Event(Receipt)),
+  charges  : Sequence(Event(Charge)))
+
+  -- The merchant never takes more payments in a day than its limit allows.
+  guarantee within-daily-limit :
+    receipts |> count <= daily-limit
+
+  -- No cardholder is charged twice for one payment.
+  guarantee charged-at-most-once :
+    Payment |> all(p -> charges |> filter(c -> c.p == p, _) |> count <= 1, _)
+
+  -- A receipt is printed only for a payment the issuer has charged.
+  guarantee receipt-only-if-charged :
+    receipts |> all(r -> (charges |> filter(c -> c.p == r.p, _) |> count) >= 1, _)
+
+  -- A payment gets at most one receipt.
+  guarantee one-receipt-per-payment :
+    Payment |> all(p -> receipts |> filter(r -> r.p == p, _) |> count <= 1, _)
+end
+
+type Stage = ready | asking | printed | abandoned
+
+-- The terminal at the till. It keeps its own progress in the till's store.
+component Terminal(
+  auths     : Outgoing(Auth),
+  decisions : Incoming(Decision),
+  timer     : Timeout(Payment),
+  till      : RecordStore,
+  most-asks : Natural,
+  receipts  : Outgoing(Receipt),
+  lapses    : Outgoing(Lapse))
+  satisfies Crashable
+
+  state till.stage(p : Payment) : Stage   := ready
+  state till.asks(p : Payment)  : Natural := 0
+
+  -- The customer presents a card for payment p.
+  action present
+    p -> when stage(p) == ready
+         then auths.send(auth(p, 1))
+              timer.set(p)
+              stage(p) := asking
+              asks(p) := 1
+         end
+  end
+
+  on decisions.receive
+    approved(p) ->
+      match stage(p)
+        asking -> stage(p) := printed
+                  timer.cancel(p)
+                  receipts.send(receipt(p))
+        _      -> ()
+      end
+    declined(p) ->
+      match stage(p)
+        asking -> stage(p) := abandoned
+                  timer.cancel(p)
+        _      -> ()
+      end
+  end
+
+  -- No answer in time: ask again, up to `most-asks` times, then tell the customer the payment did not go through.
+  on timer.fires
+    p ->
+      match stage(p)
+        asking ->
+          match asks(p) < most-asks
+            true  -> auths.send(auth(p, asks(p) + 1))
+                     timer.set(p)
+                     asks(p) := asks(p) + 1
+            false -> stage(p) := abandoned
+                     lapses.send(given-up(p))
+          end
+        _ -> ()
+      end
+  end
+
+  on crash
+    () -> ()
+  end
+end

@@ -1,0 +1,33 @@
+
+-- The card issuer. It holds the merchant's daily limit: it charges a payment only while fewer than `daily-limit`
+-- payments have been charged, and refuses the rest. It remembers in its ledger which payments it has charged, so a
+-- payment asked for again is confirmed, not charged again.
+component Issuer(
+  captures : Incoming(Capture),
+  outcomes : Outgoing(Outcome),
+  ledger   : RecordStore,
+  charges  : Outgoing(Charge))
+  satisfies Crashable
+
+  state ledger.taken(p : Payment) : Boolean := false
+  state ledger.spent              : Natural := 0
+
+  on captures.receive
+    capture(p, m) ->
+      match taken(p)
+        true  -> outcomes.send(captured(p))
+        false ->
+          match spent < daily-limit
+            true  -> taken(p) := true
+                     spent := spent + 1
+                     charges.send(charge(p, m))
+                     outcomes.send(captured(p))
+            false -> outcomes.send(over-limit(p))
+          end
+      end
+  end
+
+  on crash
+    () -> ()
+  end
+end

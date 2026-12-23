@@ -1,0 +1,250 @@
+-- allium: 4
+-- A card terminal asks an acquirer to authorise card payments, over a link that may lose messages. The acquirer
+-- approves each merchant's payments up to a daily limit, records what it approved, and asks the card issuer to capture
+-- each approved payment. The issuer charges the cardholder once for each payment and confirms the capture. The terminal
+-- prints a receipt once the acquirer tells it the payment is approved, and retries a payment it hears nothing about.
+import time refer [Timeout, AnyTimeTimeout]
+import store refer [RecordStore, TransactionalStore, SoundDiskStore, Memory]
+import network refer [Site, Rack, Machine, Link, PowerCuts, Crashable, at-most, whole-run, unknown, no-cuts,
+                      fails-with, carried-by]
+
+@[check fast := 2, thorough := 2]
+dimension Money of Natural
+
+@[check fast := 2, thorough := 3]
+entity Payment
+given amount(p : Payment) : Money
+  |> filter(m -> m > 0, _)
+
+-- The most a merchant may take in one day, counted in payments: a design number the claims also use.
+def daily-limit : Natural = 2
+
+type Auth     = auth(p : Payment, attempt : Natural)
+type Decision = approved(p : Payment) | declined(p : Payment)
+type Capture  = capture(p : Payment, m : Money)
+type Outcome  = captured(p : Payment) | over-limit(p : Payment)
+type Charge   = charge(p : Payment, m : Money)
+type Receipt  = receipt(p : Payment)
+type Lapse    = given-up(p : Payment)
+
+contract Acquiring(
+  receipts : Sequence(Event(Receipt)),
+  charges  : Sequence(Event(Charge)))
+
+  -- The merchant never takes more payments in a day than its limit allows.
+  guarantee within-daily-limit :
+    receipts |> count <= daily-limit
+
+  -- No cardholder is charged twice for one payment.
+  guarantee charged-at-most-once :
+    Payment |> all(p -> charges |> filter(c -> c.p == p, _) |> count <= 1, _)
+
+  -- A receipt is printed only for a payment the issuer has charged.
+  guarantee receipt-only-if-charged :
+    receipts |> all(r -> (charges |> filter(c -> c.p == r.p, _) |> count) >= 1, _)
+
+  -- A payment gets at most one receipt.
+  guarantee one-receipt-per-payment :
+    Payment |> all(p -> receipts |> filter(r -> r.p == p, _) |> count <= 1, _)
+end
+
+type Stage = ready | asking | printed | abandoned
+
+-- The terminal at the till. It keeps its own progress in the till's store.
+component Terminal(
+  auths     : Outgoing(Auth),
+  decisions : Incoming(Decision),
+  timer     : Timeout(Payment),
+  till      : RecordStore,
+  most-asks : Natural,
+  receipts  : Outgoing(Receipt),
+  lapses    : Outgoing(Lapse))
+  satisfies Crashable
+
+  state till.stage(p : Payment) : Stage   := ready
+  state till.asks(p : Payment)  : Natural := 0
+
+  -- The customer presents a card for payment p.
+  action present
+    p -> when stage(p) == ready
+         then auths.send(auth(p, 1))
+              timer.set(p)
+              stage(p) := asking
+              asks(p) := 1
+         end
+  end
+
+  on decisions.receive
+    approved(p) ->
+      match stage(p)
+        asking -> stage(p) := printed
+                  timer.cancel(p)
+                  receipts.send(receipt(p))
+        _      -> ()
+      end
+    declined(p) ->
+      match stage(p)
+        asking -> stage(p) := abandoned
+                  timer.cancel(p)
+        _      -> ()
+      end
+  end
+
+  -- No answer in time: ask again, up to `most-asks` times, then tell the customer the payment did not go through.
+  on timer.fires
+    p ->
+      match stage(p)
+        asking ->
+          match asks(p) < most-asks
+            true  -> auths.send(auth(p, asks(p) + 1))
+                     timer.set(p)
+                     asks(p) := asks(p) + 1
+            false -> stage(p) := abandoned
+                     lapses.send(given-up(p))
+          end
+        _ -> ()
+      end
+  end
+
+  on crash
+    () -> ()
+  end
+end
+
+type Status = unseen | pending | done | refused
+
+-- The acquirer. It keeps no lasting record of its own: what it knows about a payment is in its process memory, and is
+-- gone after a restart. It checks no limit itself. It forwards every payment it has not settled to the issuer, which
+-- holds the merchant's daily limit, and it passes on the issuer's answer.
+component Acquirer(
+  auths         : Incoming(Auth),
+  decisions     : Outgoing(Decision),
+  captures      : Outgoing(Capture),
+  outcomes      : Incoming(Outcome),
+  journal       : RecordStore)
+  satisfies Crashable
+
+  state journal.status(p : Payment) : Status := unseen
+
+  on auths.receive
+    auth(p, _) ->
+      match status(p)
+        unseen  -> status(p) := pending
+                   captures.send(capture(p, amount(p)))
+        pending -> captures.send(capture(p, amount(p)))
+        done    -> decisions.send(approved(p))
+        refused -> decisions.send(declined(p))
+      end
+  end
+
+  on outcomes.receive
+    captured(p) ->
+      match status(p)
+        done -> decisions.send(approved(p))
+        _    -> status(p) := done
+                decisions.send(approved(p))
+      end
+    over-limit(p) ->
+      match status(p)
+        done -> ()
+        _    -> status(p) := refused
+                decisions.send(declined(p))
+      end
+  end
+
+  on crash
+    () -> ()
+  end
+end
+
+-- The card issuer. It holds the merchant's daily limit: it charges a payment only while fewer than `daily-limit`
+-- payments have been charged, and refuses the rest. It remembers in its ledger which payments it has charged, so a
+-- payment asked for again is confirmed, not charged again.
+component Issuer(
+  captures : Incoming(Capture),
+  outcomes : Outgoing(Outcome),
+  ledger   : RecordStore,
+  charges  : Outgoing(Charge))
+  satisfies Crashable
+
+  state ledger.taken(p : Payment) : Boolean := false
+  state ledger.spent              : Natural := 0
+
+  on captures.receive
+    capture(p, m) ->
+      match taken(p)
+        true  -> outcomes.send(captured(p))
+        false ->
+          match spent < daily-limit
+            true  -> taken(p) := true
+                     spent := spent + 1
+                     charges.send(charge(p, m))
+                     outcomes.send(captured(p))
+            false -> outcomes.send(over-limit(p))
+          end
+      end
+  end
+
+  on crash
+    () -> ()
+  end
+end
+
+given till-site     : Site
+given acquirer-site : Site
+given issuer-site   : Site
+given rack-a        : Rack
+given rack-b        : Rack
+given rack-c        : Rack
+
+type World = world(
+  till-machine     : Machine,
+  acquirer-machine : Machine,
+  issuer-machine   : Machine,
+  till-to-acquirer : Link,
+  acquirer-to-till : Link,
+  acquirer-to-bank : Link,
+  bank-to-acquirer : Link,
+  power            : PowerCuts)
+
+component CardPayments(world : World, most-asks : Natural)
+  satisfies Acquiring(receipts := receipts.sent, charges := charges.sent)
+
+  auths     = queue(Auth, capacity := bounded(8)) |> carried-by(world.till-to-acquirer, _)
+  decisions = queue(Decision, capacity := bounded(8)) |> carried-by(world.acquirer-to-till, _)
+  captures  = queue(Capture, capacity := bounded(8)) |> carried-by(world.acquirer-to-bank, _)
+  outcomes  = queue(Outcome, capacity := bounded(8)) |> carried-by(world.bank-to-acquirer, _)
+  receipts  = queue(Receipt, capacity := unbounded)
+  lapses    = queue(Lapse, capacity := unbounded)
+  charges   = queue(Charge, capacity := unbounded)
+
+  timer   = AnyTimeTimeout(Payment) |> fails-with(world.till-machine, _)
+  till    = TransactionalStore |> fails-with(world.till-machine, _)
+  journal = Memory |> fails-with(world.acquirer-machine, _)              -- in the acquirer's process
+  ledger  = TransactionalStore |> fails-with(world.issuer-machine, _)    -- the issuer's database
+
+  terminal = Terminal(auths := auths, decisions := decisions, timer := timer, till := till, most-asks := most-asks,
+                      receipts := receipts, lapses := lapses) |> fails-with(world.till-machine, _)
+  acquirer = Acquirer(auths := auths, decisions := decisions, captures := captures, outcomes := outcomes,
+                      journal := journal) |> fails-with(world.acquirer-machine, _)
+  issuer   = Issuer(captures := captures, outcomes := outcomes, ledger := ledger, charges := charges)
+               |> fails-with(world.issuer-machine, _)
+end
+
+def ideal = world(
+  till-machine     := Machine(till-site, rack := rack-a, crashes := at-most(1, whole-run), restart := unknown),
+  acquirer-machine := Machine(acquirer-site, rack := rack-b, crashes := at-most(1, whole-run), restart := unknown),
+  issuer-machine   := Machine(issuer-site, rack := rack-c, crashes := at-most(1, whole-run), restart := unknown),
+  till-to-acquirer := Link(till-site, acquirer-site, loss := at-most(0, whole-run)),
+  acquirer-to-till := Link(acquirer-site, till-site, loss := at-most(0, whole-run)),
+  acquirer-to-bank := Link(acquirer-site, issuer-site, loss := at-most(0, whole-run)),
+  bank-to-acquirer := Link(issuer-site, acquirer-site, loss := at-most(0, whole-run)),
+  power            := no-cuts)
+
+-- The till's mobile connection drops messages: one in each direction over the day.
+def lossy(w : World) : World =
+  w |> with(till-to-acquirer := w.till-to-acquirer |> with(loss := at-most(1, whole-run), _),
+            acquirer-to-till := w.acquirer-to-till |> with(loss := at-most(1, whole-run), _), _)
+
+@[check fast := 14, thorough := 26]
+def production = CardPayments(world := lossy(ideal), most-asks := 3)
