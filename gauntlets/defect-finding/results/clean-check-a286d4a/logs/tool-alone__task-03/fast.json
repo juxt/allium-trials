@@ -1,0 +1,1020 @@
+{
+  "component": "Bank",
+  "scope": "run `fast`: every instance up to 2 Currency, 1 Account, 1 Payment; numbers up to 2; runs up to 6 steps",
+  "budgets_and_caps": [
+    "the search: a memory budget of 2 GiB for each exploration and a time budget of 300 s for the whole search",
+    "proof search: depth 12, 1000 goals, 4 cases along a path, 40 costly moves (60 searches)"
+  ],
+  "scope_options": [
+    "--size 1",
+    "--size Account=1",
+    "--size Currency=2",
+    "--size Payment=1",
+    "--numbers 2",
+    "--steps 6"
+  ],
+  "scope_is_default": false,
+  "scope_origin": [
+    "run `fast` is read from the spec's `@[check ...]` attributes (provisional reading, 2026-12-14): `Currency`: 2, `Money`: numbers up to 2, `Account`: 1, `Payment`: 1, `production`: runs up to 6 steps",
+    "the types they leave out take 1 each, which the spec's conditions admit; numbers up to 2"
+  ],
+  "asked_for_with": "--scope fast",
+  "types_built_by_filtering": [
+    "`cost(p : Payment) : Money |> filter(m -> m > 0)`: the explorer builds only values that pass, as facts about the value the proofs may use (`cost.filter`): cost(p) > 0; 243 candidates discarded in the instance search of each design"
+  ],
+  "clean": true,
+  "taken_without_the_kernel": [],
+  "unread": [],
+  "cells_by_trust": {
+    "proof": 0,
+    "counterexample": 0,
+    "neither": 10,
+    "not_claimed": 0
+  },
+  "symmetry": "instances that differ only by renaming the elements of an open type are explored once (the least of each class); the spec cannot name an element, so renaming preserves every verdict",
+  "reductions": [
+    "within an instance: no instance in the scope has a renaming that fixes every given and setting, so no states were merged (270 explorations)",
+    "partial-order reduction: off (the default; `--por` turns it on): every enabled step is fired from every state"
+  ],
+  "bindings": {},
+  "settings": {},
+  "fixed": [],
+  "inferred": [],
+  "providers": {
+    "": [
+      "debits = queue (the core queue: perfect, first in first out) (`debits`)",
+      "fees = queue (the core queue: perfect, first in first out) (`fees`)"
+    ]
+  },
+  "entries": [
+    {
+      "kind": "guarantee",
+      "owner": "contract `Charging`, which `Pricing` (here `pricing`) satisfies (public)",
+      "contract": "Charging",
+      "private": false,
+      "name": "one-fee-per-payment",
+      "text": "Payment |> all(p -> fees |> filter(f -> f.p == p) |> count <= 1)",
+      "verdict": null,
+      "lines": [
+        "view: `debits` is `debits.sent`, the events of `pricing` (as `Pricing` satisfies `Charging`)",
+        "view: `fees` is `fees.sent`, the events of `pricing` (as `Pricing` satisfies `Charging`)",
+        "view: `debits` is `debits.sent`, the events of `pricing` (as `Bank` satisfies `Charging`)",
+        "view: `fees` is `fees.sent`, the events of `pricing` (as `Bank` satisfies `Charging`)"
+      ],
+      "cells": [
+        {
+          "cell": {},
+          "verdict": "no violation within",
+          "trust": "search-within-scope",
+          "entered": "explored",
+          "bound": "run `fast`: every instance up to 2 Currency, 1 Account, 1 Payment; numbers up to 2; runs up to 6 steps",
+          "depends_on": [
+            "the providers' actions as their specs give them: queue (the core queue: perfect, first in first out) as `debits`; queue (the core queue: perfect, first in first out) as `fees`",
+            "the search of every instance in the scope"
+          ],
+          "rests_on": [
+            "model: queue (the core queue: perfect, first in first out) as `debits`",
+            "declared simplification: `debits` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `fees`",
+            "declared simplification: `fees` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "given `cost` |> filter(m -> m > 0)",
+            "the scope: run `fast`: every instance up to 2 Currency, 1 Account, 1 Payment; numbers up to 2; runs up to 6 steps"
+          ],
+          "fails_under": [],
+          "proof": "not proved: 4 obligation(s) open with the elaborator's search alone: action `pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `one-fee-per-payment` (no proof given, and the search found none: no rule applied; left to prove after the step `pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it`, for `one-fee-per-payment`: `(match (a fold over (a fold over s.fees.contents)) ...)`, given `s.pricing.stage(p) = new`, `(match s.pricing.used(from(p)).n ...)`, `currency(p) = ccy(from(p))`, `(match domestic-fee(from(p)).n ...)`, `every p : Payment. length(filter((m -> (match m ...)), s.fees.contents)) <= 1`); action `pricing.charge [currency(p) == ccy(from(p)), not (domestic-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `one-fee-per-payment` (no proof given, and the search found none: no rule applied; left to prove after the step `pricing.charge [currency(p) == ccy(from(p)), not (domestic-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it`, for `one-fee-per-payment`: `(match domestic-fee(from(p)).n ...)`, given `s.pricing.stage(p) = new`, `(match s.pricing.used(from(p)).n ...)`, `currency(p) = ccy(from(p))`, `not (match domestic-fee(from(p)).n ...)`, `every p : Payment. length(filter((m -> (match m ...)), s.fees.contents)) <= 1`); action `pricing.charge [not (currency(p) == ccy(from(p))), foreign-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `one-fee-per-payment` (no proof given, and the search found none: no rule applied; left to prove after the step `pricing.charge [not (currency(p) == ccy(from(p))), foreign-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it`, for `one-fee-per-payment`: `currency(p) = ccy(from(p))`, given `s.pricing.stage(p) = new`, `(match s.pricing.used(from(p)).n ...)`, `not (currency(p) = ccy(from(p)))`, `(match foreign-fee(from(p)).n ...)`); action `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `one-fee-per-payment` (no proof given, and the search found none: the budget ran out (depth of argument (12), costly moves (40)); left to prove after the step `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it`, for `one-fee-per-payment`: `currency(p) = ccy(from(p))`, given `s.pricing.stage(p) = new`, `s.pricing.used(from(p)).n <= cap(from(p)).n`, `not (currency(p) = ccy(from(p)))`, `not (foreign-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2))`)",
+          "search": "no violation in 270 explorations (run `fast`: every instance up to 2 Currency, 1 Account, 1 Payment; numbers up to 2; runs up to 6 steps)",
+          "warnings": [],
+          "counterexample": null,
+          "exercised": {
+            "length": 1,
+            "shortest_at_least": null,
+            "settings": "",
+            "instance": "Currency c1; a1 (ccy c1, cap 1, domestic-fee 1, foreign-fee 1); p1 (from a1, currency c1, cost 1); home = c1",
+            "steps": [
+              "pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p1) pricing.used(a1) 0→1, pricing.stage(p1) new→settled, pricing.fee(p1) 0→1, debits.held []→[debited(p1, a1, 2)], debits.unreceived []→[debited(p1, a1, 2)], fees.held []→[charged(p1, a1, 1)], fees.unreceived []→[charged(p1, a1, 1)], debits.contents []→[debited(p1, a1, 2)], fees.contents []→[charged(p1, a1, 1)]"
+            ],
+            "summary": "pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p1)",
+            "note": "",
+            "assumed": []
+          },
+          "count_reached": null,
+          "found_by_random_run": null,
+          "found_beyond_the_bound": null,
+          "to_raise_confidence": {
+            "proof": {
+              "route": "open-obligations",
+              "with": "the elaborator's search alone",
+              "obligations_open": [
+                "action `pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `one-fee-per-payment`",
+                "action `pricing.charge [currency(p) == ccy(from(p)), not (domestic-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `one-fee-per-payment`",
+                "action `pricing.charge [not (currency(p) == ccy(from(p))), foreign-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `one-fee-per-payment`",
+                "action `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `one-fee-per-payment`"
+              ]
+            },
+            "search": {
+              "kind": "wider",
+              "options": [
+                "--size Payment=2"
+              ]
+            },
+            "known": [
+              "every reachable state was explored in fewer than 6 steps, so longer runs find nothing new at these sizes; only larger instances can"
+            ],
+            "line": "a proof (obligations open: action `pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `one-fee-per-payment`; action `pricing.charge [currency(p) == ccy(from(p)), not (domestic-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `one-fee-per-payment`; action `pricing.charge [not (currency(p) == ccy(from(p))), foreign-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `one-fee-per-payment`; action `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `one-fee-per-payment`), or a wider scope (for example `--size Payment=2`)"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "guarantee",
+      "owner": "contract `Charging`, which `Pricing` (here `pricing`) satisfies (public)",
+      "contract": "Charging",
+      "private": false,
+      "name": "fees-within-cap",
+      "text": "Account |> all(a -> fees-paid(fees, a) <= cap(a))",
+      "verdict": null,
+      "lines": [
+        "view: `debits` is `debits.sent`, the events of `pricing` (as `Pricing` satisfies `Charging`)",
+        "view: `fees` is `fees.sent`, the events of `pricing` (as `Pricing` satisfies `Charging`)",
+        "view: `debits` is `debits.sent`, the events of `pricing` (as `Bank` satisfies `Charging`)",
+        "view: `fees` is `fees.sent`, the events of `pricing` (as `Bank` satisfies `Charging`)"
+      ],
+      "cells": [
+        {
+          "cell": {},
+          "verdict": "no violation within",
+          "trust": "search-within-scope",
+          "entered": "explored",
+          "bound": "run `fast`: every instance up to 2 Currency, 1 Account, 1 Payment; numbers up to 2; runs up to 6 steps",
+          "depends_on": [
+            "the providers' actions as their specs give them: queue (the core queue: perfect, first in first out) as `debits`; queue (the core queue: perfect, first in first out) as `fees`",
+            "the search of every instance in the scope"
+          ],
+          "rests_on": [
+            "model: queue (the core queue: perfect, first in first out) as `debits`",
+            "declared simplification: `debits` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `fees`",
+            "declared simplification: `fees` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "given `cost` |> filter(m -> m > 0)",
+            "the scope: run `fast`: every instance up to 2 Currency, 1 Account, 1 Payment; numbers up to 2; runs up to 6 steps"
+          ],
+          "fails_under": [],
+          "proof": "not proved: 4 obligation(s) open with the elaborator's search alone: action `pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `fees-within-cap` (no proof given, and the search found none: no rule applied; left to prove after the step `pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it`, for `fees-within-cap`: `(match (match domestic-fee(from(p)).n ...) ...)`, given `s.pricing.stage(p) = new`, `s.pricing.used(from(p)).n <= cap(from(p)).n`, `currency(p) = ccy(from(p))`, `domestic-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2)`, `every a : Account. reduce(of(0, 0), (s -> (m -> of(0, s.n + m.n))), filter-map((m -> some(m.m)), filter((m -> (match m ...)), s.fees.contents))).n <= cap(a).n`); action `pricing.charge [currency(p) == ccy(from(p)), not (domestic-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `fees-within-cap` (no proof given, and the search found none: no rule applied; left to prove after the step `pricing.charge [currency(p) == ccy(from(p)), not (domestic-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it`, for `fees-within-cap`: `domestic-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2)`, given `s.pricing.stage(p) = new`, `s.pricing.used(from(p)).n <= cap(from(p)).n`, `currency(p) = ccy(from(p))`, `not (domestic-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2))`, `every a : Account. reduce(of(0, 0), (s -> (m -> of(0, s.n + m.n))), filter-map((m -> some(m.m)), filter((m -> (match m ...)), s.fees.contents))).n <= cap(a).n`); action `pricing.charge [not (currency(p) == ccy(from(p))), foreign-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `fees-within-cap` (no proof given, and the search found none: no rule applied; left to prove after the step `pricing.charge [not (currency(p) == ccy(from(p))), foreign-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it`, for `fees-within-cap`: `currency(p) = ccy(from(p))`, given `s.pricing.stage(p) = new`, `s.pricing.used(from(p)).n <= cap(from(p)).n`, `not (currency(p) = ccy(from(p)))`, `foreign-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2)`); action `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `fees-within-cap` (no proof given, and the search found none: the budget ran out (depth of argument (12), costly moves (40)); left to prove after the step `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it`, for `fees-within-cap`: `currency(p) = ccy(from(p))`, given `s.pricing.stage(p) = new`, `s.pricing.used(from(p)).n <= cap(from(p)).n`, `not (currency(p) = ccy(from(p)))`, `not (foreign-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2))`)",
+          "search": "no violation in 270 explorations (run `fast`: every instance up to 2 Currency, 1 Account, 1 Payment; numbers up to 2; runs up to 6 steps)",
+          "warnings": [],
+          "counterexample": null,
+          "exercised": {
+            "length": 1,
+            "shortest_at_least": null,
+            "settings": "",
+            "instance": "Currency c1; a1 (ccy c1, cap 1, domestic-fee 1, foreign-fee 1); p1 (from a1, currency c1, cost 1); home = c1",
+            "steps": [
+              "pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p1) pricing.used(a1) 0→1, pricing.stage(p1) new→settled, pricing.fee(p1) 0→1, debits.held []→[debited(p1, a1, 2)], debits.unreceived []→[debited(p1, a1, 2)], fees.held []→[charged(p1, a1, 1)], fees.unreceived []→[charged(p1, a1, 1)], debits.contents []→[debited(p1, a1, 2)], fees.contents []→[charged(p1, a1, 1)]"
+            ],
+            "summary": "pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p1)",
+            "note": "",
+            "assumed": []
+          },
+          "count_reached": null,
+          "found_by_random_run": null,
+          "found_beyond_the_bound": null,
+          "to_raise_confidence": {
+            "proof": {
+              "route": "open-obligations",
+              "with": "the elaborator's search alone",
+              "obligations_open": [
+                "action `pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `fees-within-cap`",
+                "action `pricing.charge [currency(p) == ccy(from(p)), not (domestic-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `fees-within-cap`",
+                "action `pricing.charge [not (currency(p) == ccy(from(p))), foreign-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `fees-within-cap`",
+                "action `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `fees-within-cap`"
+              ]
+            },
+            "search": {
+              "kind": "wider",
+              "options": [
+                "--size Account=2"
+              ]
+            },
+            "known": [
+              "every reachable state was explored in fewer than 6 steps, so longer runs find nothing new at these sizes; only larger instances can"
+            ],
+            "line": "a proof (obligations open: action `pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `fees-within-cap`; action `pricing.charge [currency(p) == ccy(from(p)), not (domestic-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `fees-within-cap`; action `pricing.charge [not (currency(p) == ccy(from(p))), foreign-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `fees-within-cap`; action `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `fees-within-cap`), or a wider scope (for example `--size Account=2`)"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "guarantee",
+      "owner": "contract `Charging`, which `Pricing` (here `pricing`) satisfies (public)",
+      "contract": "Charging",
+      "private": false,
+      "name": "domestic-pays-at-most-domestic-fee",
+      "text": "fees |> all(f -> currency(f.p) == ccy(f.a) implies f.m <= domestic-fee(f.a))",
+      "verdict": null,
+      "lines": [
+        "view: `debits` is `debits.sent`, the events of `pricing` (as `Pricing` satisfies `Charging`)",
+        "view: `fees` is `fees.sent`, the events of `pricing` (as `Pricing` satisfies `Charging`)",
+        "view: `debits` is `debits.sent`, the events of `pricing` (as `Bank` satisfies `Charging`)",
+        "view: `fees` is `fees.sent`, the events of `pricing` (as `Bank` satisfies `Charging`)"
+      ],
+      "cells": [
+        {
+          "cell": {},
+          "verdict": "no violation within",
+          "trust": "search-within-scope",
+          "entered": "explored",
+          "bound": "run `fast`: every instance up to 2 Currency, 1 Account, 1 Payment; numbers up to 2; runs up to 6 steps",
+          "depends_on": [
+            "the providers' actions as their specs give them: queue (the core queue: perfect, first in first out) as `debits`; queue (the core queue: perfect, first in first out) as `fees`",
+            "the search of every instance in the scope"
+          ],
+          "rests_on": [
+            "model: queue (the core queue: perfect, first in first out) as `debits`",
+            "declared simplification: `debits` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `fees`",
+            "declared simplification: `fees` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "given `cost` |> filter(m -> m > 0)",
+            "the scope: run `fast`: every instance up to 2 Currency, 1 Account, 1 Payment; numbers up to 2; runs up to 6 steps"
+          ],
+          "fails_under": [],
+          "proof": "not proved: 3 obligation(s) open with the elaborator's search alone: action `pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `domestic-pays-at-most-domestic-fee` (no proof given, and the search found none: no rule applied; left to prove after the step `pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it`, for `domestic-pays-at-most-domestic-fee`: `(match (match domestic-fee(from(p)).n ...) ...) = true`, given `s.pricing.stage(p) = new`, `s.pricing.used(from(p)).n <= cap(from(p)).n`, `currency(p) = ccy(from(p))`, `domestic-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2)`); action `pricing.charge [currency(p) == ccy(from(p)), not (domestic-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `domestic-pays-at-most-domestic-fee` (no proof given, and the search found none: no rule applied; left to prove after the step `pricing.charge [currency(p) == ccy(from(p)), not (domestic-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it`, for `domestic-pays-at-most-domestic-fee`: `domestic-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2)`, given `s.pricing.stage(p) = new`, `s.pricing.used(from(p)).n <= cap(from(p)).n`, `currency(p) = ccy(from(p))`, `not (domestic-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2))`, `all((m -> (match m ...) = true), s.fees.contents)`); action `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `domestic-pays-at-most-domestic-fee` (no proof given, and the search found none: the budget ran out (depth of argument (12), costly moves (40)); left to prove after the step `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it`, for `domestic-pays-at-most-domestic-fee`: `foreign-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2)`, given `s.pricing.stage(p) = new`, `s.pricing.used(from(p)).n <= cap(from(p)).n`, `not (currency(p) = ccy(from(p)))`, `not (foreign-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2))`, `all((m -> (match m ...) = true), s.fees.contents)`)",
+          "search": "no violation in 270 explorations (run `fast`: every instance up to 2 Currency, 1 Account, 1 Payment; numbers up to 2; runs up to 6 steps)",
+          "warnings": [],
+          "counterexample": null,
+          "exercised": {
+            "length": 1,
+            "shortest_at_least": null,
+            "settings": "",
+            "instance": "Currency c1; a1 (ccy c1, cap 1, domestic-fee 1, foreign-fee 1); p1 (from a1, currency c1, cost 1); home = c1",
+            "steps": [
+              "pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p1) pricing.used(a1) 0→1, pricing.stage(p1) new→settled, pricing.fee(p1) 0→1, debits.held []→[debited(p1, a1, 2)], debits.unreceived []→[debited(p1, a1, 2)], fees.held []→[charged(p1, a1, 1)], fees.unreceived []→[charged(p1, a1, 1)], debits.contents []→[debited(p1, a1, 2)], fees.contents []→[charged(p1, a1, 1)]"
+            ],
+            "summary": "pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p1)",
+            "note": "",
+            "assumed": []
+          },
+          "count_reached": null,
+          "found_by_random_run": null,
+          "found_beyond_the_bound": null,
+          "to_raise_confidence": {
+            "proof": {
+              "route": "open-obligations",
+              "with": "the elaborator's search alone",
+              "obligations_open": [
+                "action `pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `domestic-pays-at-most-domestic-fee`",
+                "action `pricing.charge [currency(p) == ccy(from(p)), not (domestic-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `domestic-pays-at-most-domestic-fee`",
+                "action `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `domestic-pays-at-most-domestic-fee`"
+              ]
+            },
+            "search": {
+              "kind": "wider",
+              "options": [
+                "--size 2"
+              ]
+            },
+            "known": [
+              "every reachable state was explored in fewer than 6 steps, so longer runs find nothing new at these sizes; only larger instances can"
+            ],
+            "line": "a proof (obligations open: action `pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `domestic-pays-at-most-domestic-fee`; action `pricing.charge [currency(p) == ccy(from(p)), not (domestic-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `domestic-pays-at-most-domestic-fee`; action `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `domestic-pays-at-most-domestic-fee`), or a wider scope (for example `--size 2`)"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "guarantee",
+      "owner": "contract `Charging`, which `Pricing` (here `pricing`) satisfies (public)",
+      "contract": "Charging",
+      "private": false,
+      "name": "foreign-pays-at-most-foreign-fee",
+      "text": "fees |> all(f -> currency(f.p) != ccy(f.a) implies f.m <= foreign-fee(f.a))",
+      "verdict": null,
+      "lines": [
+        "view: `debits` is `debits.sent`, the events of `pricing` (as `Pricing` satisfies `Charging`)",
+        "view: `fees` is `fees.sent`, the events of `pricing` (as `Pricing` satisfies `Charging`)",
+        "view: `debits` is `debits.sent`, the events of `pricing` (as `Bank` satisfies `Charging`)",
+        "view: `fees` is `fees.sent`, the events of `pricing` (as `Bank` satisfies `Charging`)"
+      ],
+      "cells": [
+        {
+          "cell": {},
+          "verdict": "no violation within",
+          "trust": "search-within-scope",
+          "entered": "explored",
+          "bound": "run `fast`: every instance up to 2 Currency, 1 Account, 1 Payment; numbers up to 2; runs up to 6 steps",
+          "depends_on": [
+            "the providers' actions as their specs give them: queue (the core queue: perfect, first in first out) as `debits`; queue (the core queue: perfect, first in first out) as `fees`",
+            "the search of every instance in the scope"
+          ],
+          "rests_on": [
+            "model: queue (the core queue: perfect, first in first out) as `debits`",
+            "declared simplification: `debits` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `fees`",
+            "declared simplification: `fees` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "given `cost` |> filter(m -> m > 0)",
+            "the scope: run `fast`: every instance up to 2 Currency, 1 Account, 1 Payment; numbers up to 2; runs up to 6 steps"
+          ],
+          "fails_under": [],
+          "proof": "not proved: 2 obligation(s) open with the elaborator's search alone: action `pricing.charge [not (currency(p) == ccy(from(p))), foreign-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `foreign-pays-at-most-foreign-fee` (no proof given, and the search found none: no rule applied; left to prove after the step `pricing.charge [not (currency(p) == ccy(from(p))), foreign-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it`, for `foreign-pays-at-most-foreign-fee`: `currency(p) = ccy(from(p))`, given `s.pricing.stage(p) = new`, `s.pricing.used(from(p)).n <= cap(from(p)).n`, `not (currency(p) = ccy(from(p)))`, `foreign-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2)`); action `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `foreign-pays-at-most-foreign-fee` (no proof given, and the search found none: the budget ran out (depth of argument (12), costly moves (40)); left to prove after the step `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it`, for `foreign-pays-at-most-foreign-fee`: `foreign-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2)`, given `s.pricing.stage(p) = new`, `s.pricing.used(from(p)).n <= cap(from(p)).n`, `not (currency(p) = ccy(from(p)))`, `not (foreign-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2))`, `all((m -> (match m ...) = true), s.fees.contents)`)",
+          "search": "no violation in 270 explorations (run `fast`: every instance up to 2 Currency, 1 Account, 1 Payment; numbers up to 2; runs up to 6 steps)",
+          "warnings": [],
+          "counterexample": null,
+          "exercised": {
+            "length": 1,
+            "shortest_at_least": null,
+            "settings": "",
+            "instance": "Currency c1; a1 (ccy c1, cap 1, domestic-fee 1, foreign-fee 1); p1 (from a1, currency c1, cost 1); home = c1",
+            "steps": [
+              "pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p1) pricing.used(a1) 0→1, pricing.stage(p1) new→settled, pricing.fee(p1) 0→1, debits.held []→[debited(p1, a1, 2)], debits.unreceived []→[debited(p1, a1, 2)], fees.held []→[charged(p1, a1, 1)], fees.unreceived []→[charged(p1, a1, 1)], debits.contents []→[debited(p1, a1, 2)], fees.contents []→[charged(p1, a1, 1)]"
+            ],
+            "summary": "pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p1)",
+            "note": "",
+            "assumed": []
+          },
+          "count_reached": null,
+          "found_by_random_run": null,
+          "found_beyond_the_bound": null,
+          "to_raise_confidence": {
+            "proof": {
+              "route": "open-obligations",
+              "with": "the elaborator's search alone",
+              "obligations_open": [
+                "action `pricing.charge [not (currency(p) == ccy(from(p))), foreign-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `foreign-pays-at-most-foreign-fee`",
+                "action `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `foreign-pays-at-most-foreign-fee`"
+              ]
+            },
+            "search": {
+              "kind": "wider",
+              "options": [
+                "--size 2"
+              ]
+            },
+            "known": [
+              "every reachable state was explored in fewer than 6 steps, so longer runs find nothing new at these sizes; only larger instances can"
+            ],
+            "line": "a proof (obligations open: action `pricing.charge [not (currency(p) == ccy(from(p))), foreign-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `foreign-pays-at-most-foreign-fee`; action `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `foreign-pays-at-most-foreign-fee`), or a wider scope (for example `--size 2`)"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "guarantee",
+      "owner": "contract `Charging`, which `Pricing` (here `pricing`) satisfies (public)",
+      "contract": "Charging",
+      "private": false,
+      "name": "debit-is-cost-and-fee",
+      "text": "debits |> all(d -> fees |> filter(f -> f.p == d.p) |> all(f -> d.m == cost(d.p) + f.m))",
+      "verdict": null,
+      "lines": [
+        "view: `debits` is `debits.sent`, the events of `pricing` (as `Pricing` satisfies `Charging`)",
+        "view: `fees` is `fees.sent`, the events of `pricing` (as `Pricing` satisfies `Charging`)",
+        "view: `debits` is `debits.sent`, the events of `pricing` (as `Bank` satisfies `Charging`)",
+        "view: `fees` is `fees.sent`, the events of `pricing` (as `Bank` satisfies `Charging`)"
+      ],
+      "cells": [
+        {
+          "cell": {},
+          "verdict": "no violation within",
+          "trust": "search-within-scope",
+          "entered": "explored",
+          "bound": "run `fast`: every instance up to 2 Currency, 1 Account, 1 Payment; numbers up to 2; runs up to 6 steps",
+          "depends_on": [
+            "the providers' actions as their specs give them: queue (the core queue: perfect, first in first out) as `debits`; queue (the core queue: perfect, first in first out) as `fees`",
+            "the search of every instance in the scope"
+          ],
+          "rests_on": [
+            "model: queue (the core queue: perfect, first in first out) as `debits`",
+            "declared simplification: `debits` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `fees`",
+            "declared simplification: `fees` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "given `cost` |> filter(m -> m > 0)",
+            "the scope: run `fast`: every instance up to 2 Currency, 1 Account, 1 Payment; numbers up to 2; runs up to 6 steps"
+          ],
+          "fails_under": [],
+          "proof": "not proved: 4 obligation(s) open with the elaborator's search alone: action `pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `debit-is-cost-and-fee` (no proof given, and the search found none: no rule applied; left to prove after the step `pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it`, for `debit-is-cost-and-fee`: `(a fold over s.debits.contents)`, given `s.pricing.stage(p) = new`, `s.pricing.used(from(p)).n <= cap(from(p)).n`, `currency(p) = ccy(from(p))`, `domestic-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2)`, `all((m -> (match m ...) = true), s.debits.contents)`); action `pricing.charge [currency(p) == ccy(from(p)), not (domestic-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `debit-is-cost-and-fee` (no proof given, and the search found none: no rule applied; left to prove after the step `pricing.charge [currency(p) == ccy(from(p)), not (domestic-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it`, for `debit-is-cost-and-fee`: `domestic-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2)`, given `s.pricing.stage(p) = new`, `s.pricing.used(from(p)).n <= cap(from(p)).n`, `currency(p) = ccy(from(p))`, `not (domestic-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2))`, `all((m -> (match m ...) = true), s.debits.contents)`); action `pricing.charge [not (currency(p) == ccy(from(p))), foreign-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `debit-is-cost-and-fee` (no proof given, and the search found none: no rule applied; left to prove after the step `pricing.charge [not (currency(p) == ccy(from(p))), foreign-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it`, for `debit-is-cost-and-fee`: `currency(p) = ccy(from(p))`, given `s.pricing.stage(p) = new`, `s.pricing.used(from(p)).n <= cap(from(p)).n`, `not (currency(p) = ccy(from(p)))`, `foreign-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2)`); action `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `debit-is-cost-and-fee` (no proof given, and the search found none: the budget ran out (depth of argument (12), costly moves (40)); left to prove after the step `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it`, for `debit-is-cost-and-fee`: `foreign-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2)`, given `s.pricing.stage(p) = new`, `s.pricing.used(from(p)).n <= cap(from(p)).n`, `not (currency(p) = ccy(from(p)))`, `not (foreign-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2))`, `all((m -> (match m ...) = true), s.debits.contents)`)",
+          "search": "no violation in 270 explorations (run `fast`: every instance up to 2 Currency, 1 Account, 1 Payment; numbers up to 2; runs up to 6 steps)",
+          "warnings": [],
+          "counterexample": null,
+          "exercised": {
+            "length": 1,
+            "shortest_at_least": null,
+            "settings": "",
+            "instance": "Currency c1; a1 (ccy c1, cap 1, domestic-fee 1, foreign-fee 1); p1 (from a1, currency c1, cost 1); home = c1",
+            "steps": [
+              "pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p1) pricing.used(a1) 0→1, pricing.stage(p1) new→settled, pricing.fee(p1) 0→1, debits.held []→[debited(p1, a1, 2)], debits.unreceived []→[debited(p1, a1, 2)], fees.held []→[charged(p1, a1, 1)], fees.unreceived []→[charged(p1, a1, 1)], debits.contents []→[debited(p1, a1, 2)], fees.contents []→[charged(p1, a1, 1)]"
+            ],
+            "summary": "pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p1)",
+            "note": "",
+            "assumed": []
+          },
+          "count_reached": null,
+          "found_by_random_run": null,
+          "found_beyond_the_bound": null,
+          "to_raise_confidence": {
+            "proof": {
+              "route": "open-obligations",
+              "with": "the elaborator's search alone",
+              "obligations_open": [
+                "action `pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `debit-is-cost-and-fee`",
+                "action `pricing.charge [currency(p) == ccy(from(p)), not (domestic-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `debit-is-cost-and-fee`",
+                "action `pricing.charge [not (currency(p) == ccy(from(p))), foreign-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `debit-is-cost-and-fee`",
+                "action `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `debit-is-cost-and-fee`"
+              ]
+            },
+            "search": {
+              "kind": "wider",
+              "options": [
+                "--size 2"
+              ]
+            },
+            "known": [
+              "every reachable state was explored in fewer than 6 steps, so longer runs find nothing new at these sizes; only larger instances can"
+            ],
+            "line": "a proof (obligations open: action `pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `debit-is-cost-and-fee`; action `pricing.charge [currency(p) == ccy(from(p)), not (domestic-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `debit-is-cost-and-fee`; action `pricing.charge [not (currency(p) == ccy(from(p))), foreign-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `debit-is-cost-and-fee`; action `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `debit-is-cost-and-fee`), or a wider scope (for example `--size 2`)"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "guarantee",
+      "owner": "contract `Charging`, which `Bank` satisfies (public)",
+      "contract": "Charging",
+      "private": false,
+      "name": "production.one-fee-per-payment",
+      "text": "Payment |> all(p -> fees |> filter(f -> f.p == p) |> count <= 1)",
+      "verdict": null,
+      "lines": [
+        "view: `debits` is `debits.sent`, the events of `pricing` (as `Pricing` satisfies `Charging`)",
+        "view: `fees` is `fees.sent`, the events of `pricing` (as `Pricing` satisfies `Charging`)",
+        "view: `debits` is `debits.sent`, the events of `pricing` (as `Bank` satisfies `Charging`)",
+        "view: `fees` is `fees.sent`, the events of `pricing` (as `Bank` satisfies `Charging`)"
+      ],
+      "cells": [
+        {
+          "cell": {},
+          "verdict": "no violation within",
+          "trust": "search-within-scope",
+          "entered": "explored",
+          "bound": "run `fast`: every instance up to 2 Currency, 1 Account, 1 Payment; numbers up to 2; runs up to 6 steps",
+          "depends_on": [
+            "the providers' actions as their specs give them: queue (the core queue: perfect, first in first out) as `debits`; queue (the core queue: perfect, first in first out) as `fees`",
+            "the search of every instance in the scope"
+          ],
+          "rests_on": [
+            "model: queue (the core queue: perfect, first in first out) as `debits`",
+            "declared simplification: `debits` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `fees`",
+            "declared simplification: `fees` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "given `cost` |> filter(m -> m > 0)",
+            "the scope: run `fast`: every instance up to 2 Currency, 1 Account, 1 Payment; numbers up to 2; runs up to 6 steps"
+          ],
+          "fails_under": [],
+          "proof": "not proved: 4 obligation(s) open with the elaborator's search alone: action `pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `production.one-fee-per-payment` (no proof given, and the search found none: no rule applied; left to prove after the step `pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it`, for `production.one-fee-per-payment`: `(match (a fold over (a fold over s.fees.contents)) ...)`, given `s.pricing.stage(p) = new`, `(match s.pricing.used(from(p)).n ...)`, `currency(p) = ccy(from(p))`, `(match domestic-fee(from(p)).n ...)`, `every p : Payment. length(filter((m -> (match m ...)), s.fees.contents)) <= 1`); action `pricing.charge [currency(p) == ccy(from(p)), not (domestic-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `production.one-fee-per-payment` (no proof given, and the search found none: no rule applied; left to prove after the step `pricing.charge [currency(p) == ccy(from(p)), not (domestic-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it`, for `production.one-fee-per-payment`: `(match domestic-fee(from(p)).n ...)`, given `s.pricing.stage(p) = new`, `(match s.pricing.used(from(p)).n ...)`, `currency(p) = ccy(from(p))`, `not (match domestic-fee(from(p)).n ...)`, `every p : Payment. length(filter((m -> (match m ...)), s.fees.contents)) <= 1`); action `pricing.charge [not (currency(p) == ccy(from(p))), foreign-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `production.one-fee-per-payment` (no proof given, and the search found none: no rule applied; left to prove after the step `pricing.charge [not (currency(p) == ccy(from(p))), foreign-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it`, for `production.one-fee-per-payment`: `currency(p) = ccy(from(p))`, given `s.pricing.stage(p) = new`, `(match s.pricing.used(from(p)).n ...)`, `not (currency(p) = ccy(from(p)))`, `(match foreign-fee(from(p)).n ...)`); action `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `production.one-fee-per-payment` (no proof given, and the search found none: the budget ran out (depth of argument (12), costly moves (40)); left to prove after the step `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it`, for `production.one-fee-per-payment`: `currency(p) = ccy(from(p))`, given `s.pricing.stage(p) = new`, `s.pricing.used(from(p)).n <= cap(from(p)).n`, `not (currency(p) = ccy(from(p)))`, `not (foreign-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2))`)",
+          "search": "no violation in 270 explorations (run `fast`: every instance up to 2 Currency, 1 Account, 1 Payment; numbers up to 2; runs up to 6 steps)",
+          "warnings": [],
+          "counterexample": null,
+          "exercised": {
+            "length": 1,
+            "shortest_at_least": null,
+            "settings": "",
+            "instance": "Currency c1; a1 (ccy c1, cap 1, domestic-fee 1, foreign-fee 1); p1 (from a1, currency c1, cost 1); home = c1",
+            "steps": [
+              "pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p1) pricing.used(a1) 0→1, pricing.stage(p1) new→settled, pricing.fee(p1) 0→1, debits.held []→[debited(p1, a1, 2)], debits.unreceived []→[debited(p1, a1, 2)], fees.held []→[charged(p1, a1, 1)], fees.unreceived []→[charged(p1, a1, 1)], debits.contents []→[debited(p1, a1, 2)], fees.contents []→[charged(p1, a1, 1)]"
+            ],
+            "summary": "pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p1)",
+            "note": "",
+            "assumed": []
+          },
+          "count_reached": null,
+          "found_by_random_run": null,
+          "found_beyond_the_bound": null,
+          "to_raise_confidence": {
+            "proof": {
+              "route": "open-obligations",
+              "with": "the elaborator's search alone",
+              "obligations_open": [
+                "action `pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `production.one-fee-per-payment`",
+                "action `pricing.charge [currency(p) == ccy(from(p)), not (domestic-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `production.one-fee-per-payment`",
+                "action `pricing.charge [not (currency(p) == ccy(from(p))), foreign-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `production.one-fee-per-payment`",
+                "action `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `production.one-fee-per-payment`"
+              ]
+            },
+            "search": {
+              "kind": "wider",
+              "options": [
+                "--size Payment=2"
+              ]
+            },
+            "known": [
+              "every reachable state was explored in fewer than 6 steps, so longer runs find nothing new at these sizes; only larger instances can"
+            ],
+            "line": "a proof (obligations open: action `pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `production.one-fee-per-payment`; action `pricing.charge [currency(p) == ccy(from(p)), not (domestic-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `production.one-fee-per-payment`; action `pricing.charge [not (currency(p) == ccy(from(p))), foreign-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `production.one-fee-per-payment`; action `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `production.one-fee-per-payment`), or a wider scope (for example `--size Payment=2`)"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "guarantee",
+      "owner": "contract `Charging`, which `Bank` satisfies (public)",
+      "contract": "Charging",
+      "private": false,
+      "name": "production.fees-within-cap",
+      "text": "Account |> all(a -> fees-paid(fees, a) <= cap(a))",
+      "verdict": null,
+      "lines": [
+        "view: `debits` is `debits.sent`, the events of `pricing` (as `Pricing` satisfies `Charging`)",
+        "view: `fees` is `fees.sent`, the events of `pricing` (as `Pricing` satisfies `Charging`)",
+        "view: `debits` is `debits.sent`, the events of `pricing` (as `Bank` satisfies `Charging`)",
+        "view: `fees` is `fees.sent`, the events of `pricing` (as `Bank` satisfies `Charging`)"
+      ],
+      "cells": [
+        {
+          "cell": {},
+          "verdict": "no violation within",
+          "trust": "search-within-scope",
+          "entered": "explored",
+          "bound": "run `fast`: every instance up to 2 Currency, 1 Account, 1 Payment; numbers up to 2; runs up to 6 steps",
+          "depends_on": [
+            "the providers' actions as their specs give them: queue (the core queue: perfect, first in first out) as `debits`; queue (the core queue: perfect, first in first out) as `fees`",
+            "the search of every instance in the scope"
+          ],
+          "rests_on": [
+            "model: queue (the core queue: perfect, first in first out) as `debits`",
+            "declared simplification: `debits` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `fees`",
+            "declared simplification: `fees` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "given `cost` |> filter(m -> m > 0)",
+            "the scope: run `fast`: every instance up to 2 Currency, 1 Account, 1 Payment; numbers up to 2; runs up to 6 steps"
+          ],
+          "fails_under": [],
+          "proof": "not proved: 4 obligation(s) open with the elaborator's search alone: action `pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `production.fees-within-cap` (no proof given, and the search found none: no rule applied; left to prove after the step `pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it`, for `production.fees-within-cap`: `(match (match domestic-fee(from(p)).n ...) ...)`, given `s.pricing.stage(p) = new`, `s.pricing.used(from(p)).n <= cap(from(p)).n`, `currency(p) = ccy(from(p))`, `domestic-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2)`, `every a : Account. reduce(of(0, 0), (s -> (m -> of(0, s.n + m.n))), filter-map((m -> some(m.m)), filter((m -> (match m ...)), s.fees.contents))).n <= cap(a).n`); action `pricing.charge [currency(p) == ccy(from(p)), not (domestic-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `production.fees-within-cap` (no proof given, and the search found none: no rule applied; left to prove after the step `pricing.charge [currency(p) == ccy(from(p)), not (domestic-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it`, for `production.fees-within-cap`: `domestic-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2)`, given `s.pricing.stage(p) = new`, `s.pricing.used(from(p)).n <= cap(from(p)).n`, `currency(p) = ccy(from(p))`, `not (domestic-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2))`, `every a : Account. reduce(of(0, 0), (s -> (m -> of(0, s.n + m.n))), filter-map((m -> some(m.m)), filter((m -> (match m ...)), s.fees.contents))).n <= cap(a).n`); action `pricing.charge [not (currency(p) == ccy(from(p))), foreign-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `production.fees-within-cap` (no proof given, and the search found none: no rule applied; left to prove after the step `pricing.charge [not (currency(p) == ccy(from(p))), foreign-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it`, for `production.fees-within-cap`: `currency(p) = ccy(from(p))`, given `s.pricing.stage(p) = new`, `s.pricing.used(from(p)).n <= cap(from(p)).n`, `not (currency(p) = ccy(from(p)))`, `foreign-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2)`); action `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `production.fees-within-cap` (no proof given, and the search found none: the budget ran out (depth of argument (12), costly moves (40)); left to prove after the step `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it`, for `production.fees-within-cap`: `currency(p) = ccy(from(p))`, given `s.pricing.stage(p) = new`, `s.pricing.used(from(p)).n <= cap(from(p)).n`, `not (currency(p) = ccy(from(p)))`, `not (foreign-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2))`)",
+          "search": "no violation in 270 explorations (run `fast`: every instance up to 2 Currency, 1 Account, 1 Payment; numbers up to 2; runs up to 6 steps)",
+          "warnings": [],
+          "counterexample": null,
+          "exercised": {
+            "length": 1,
+            "shortest_at_least": null,
+            "settings": "",
+            "instance": "Currency c1; a1 (ccy c1, cap 1, domestic-fee 1, foreign-fee 1); p1 (from a1, currency c1, cost 1); home = c1",
+            "steps": [
+              "pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p1) pricing.used(a1) 0→1, pricing.stage(p1) new→settled, pricing.fee(p1) 0→1, debits.held []→[debited(p1, a1, 2)], debits.unreceived []→[debited(p1, a1, 2)], fees.held []→[charged(p1, a1, 1)], fees.unreceived []→[charged(p1, a1, 1)], debits.contents []→[debited(p1, a1, 2)], fees.contents []→[charged(p1, a1, 1)]"
+            ],
+            "summary": "pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p1)",
+            "note": "",
+            "assumed": []
+          },
+          "count_reached": null,
+          "found_by_random_run": null,
+          "found_beyond_the_bound": null,
+          "to_raise_confidence": {
+            "proof": {
+              "route": "open-obligations",
+              "with": "the elaborator's search alone",
+              "obligations_open": [
+                "action `pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `production.fees-within-cap`",
+                "action `pricing.charge [currency(p) == ccy(from(p)), not (domestic-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `production.fees-within-cap`",
+                "action `pricing.charge [not (currency(p) == ccy(from(p))), foreign-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `production.fees-within-cap`",
+                "action `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `production.fees-within-cap`"
+              ]
+            },
+            "search": {
+              "kind": "wider",
+              "options": [
+                "--size Account=2"
+              ]
+            },
+            "known": [
+              "every reachable state was explored in fewer than 6 steps, so longer runs find nothing new at these sizes; only larger instances can"
+            ],
+            "line": "a proof (obligations open: action `pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `production.fees-within-cap`; action `pricing.charge [currency(p) == ccy(from(p)), not (domestic-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `production.fees-within-cap`; action `pricing.charge [not (currency(p) == ccy(from(p))), foreign-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `production.fees-within-cap`; action `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `production.fees-within-cap`), or a wider scope (for example `--size Account=2`)"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "guarantee",
+      "owner": "contract `Charging`, which `Bank` satisfies (public)",
+      "contract": "Charging",
+      "private": false,
+      "name": "production.domestic-pays-at-most-domestic-fee",
+      "text": "fees |> all(f -> currency(f.p) == ccy(f.a) implies f.m <= domestic-fee(f.a))",
+      "verdict": null,
+      "lines": [
+        "view: `debits` is `debits.sent`, the events of `pricing` (as `Pricing` satisfies `Charging`)",
+        "view: `fees` is `fees.sent`, the events of `pricing` (as `Pricing` satisfies `Charging`)",
+        "view: `debits` is `debits.sent`, the events of `pricing` (as `Bank` satisfies `Charging`)",
+        "view: `fees` is `fees.sent`, the events of `pricing` (as `Bank` satisfies `Charging`)"
+      ],
+      "cells": [
+        {
+          "cell": {},
+          "verdict": "no violation within",
+          "trust": "search-within-scope",
+          "entered": "explored",
+          "bound": "run `fast`: every instance up to 2 Currency, 1 Account, 1 Payment; numbers up to 2; runs up to 6 steps",
+          "depends_on": [
+            "the providers' actions as their specs give them: queue (the core queue: perfect, first in first out) as `debits`; queue (the core queue: perfect, first in first out) as `fees`",
+            "the search of every instance in the scope"
+          ],
+          "rests_on": [
+            "model: queue (the core queue: perfect, first in first out) as `debits`",
+            "declared simplification: `debits` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `fees`",
+            "declared simplification: `fees` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "given `cost` |> filter(m -> m > 0)",
+            "the scope: run `fast`: every instance up to 2 Currency, 1 Account, 1 Payment; numbers up to 2; runs up to 6 steps"
+          ],
+          "fails_under": [],
+          "proof": "not proved: 3 obligation(s) open with the elaborator's search alone: action `pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `production.domestic-pays-at-most-domestic-fee` (no proof given, and the search found none: no rule applied; left to prove after the step `pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it`, for `production.domestic-pays-at-most-domestic-fee`: `(match (match domestic-fee(from(p)).n ...) ...) = true`, given `s.pricing.stage(p) = new`, `s.pricing.used(from(p)).n <= cap(from(p)).n`, `currency(p) = ccy(from(p))`, `domestic-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2)`); action `pricing.charge [currency(p) == ccy(from(p)), not (domestic-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `production.domestic-pays-at-most-domestic-fee` (no proof given, and the search found none: no rule applied; left to prove after the step `pricing.charge [currency(p) == ccy(from(p)), not (domestic-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it`, for `production.domestic-pays-at-most-domestic-fee`: `domestic-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2)`, given `s.pricing.stage(p) = new`, `s.pricing.used(from(p)).n <= cap(from(p)).n`, `currency(p) = ccy(from(p))`, `not (domestic-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2))`, `all((m -> (match m ...) = true), s.fees.contents)`); action `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `production.domestic-pays-at-most-domestic-fee` (no proof given, and the search found none: the budget ran out (depth of argument (12), costly moves (40)); left to prove after the step `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it`, for `production.domestic-pays-at-most-domestic-fee`: `foreign-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2)`, given `s.pricing.stage(p) = new`, `s.pricing.used(from(p)).n <= cap(from(p)).n`, `not (currency(p) = ccy(from(p)))`, `not (foreign-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2))`, `all((m -> (match m ...) = true), s.fees.contents)`)",
+          "search": "no violation in 270 explorations (run `fast`: every instance up to 2 Currency, 1 Account, 1 Payment; numbers up to 2; runs up to 6 steps)",
+          "warnings": [],
+          "counterexample": null,
+          "exercised": {
+            "length": 1,
+            "shortest_at_least": null,
+            "settings": "",
+            "instance": "Currency c1; a1 (ccy c1, cap 1, domestic-fee 1, foreign-fee 1); p1 (from a1, currency c1, cost 1); home = c1",
+            "steps": [
+              "pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p1) pricing.used(a1) 0→1, pricing.stage(p1) new→settled, pricing.fee(p1) 0→1, debits.held []→[debited(p1, a1, 2)], debits.unreceived []→[debited(p1, a1, 2)], fees.held []→[charged(p1, a1, 1)], fees.unreceived []→[charged(p1, a1, 1)], debits.contents []→[debited(p1, a1, 2)], fees.contents []→[charged(p1, a1, 1)]"
+            ],
+            "summary": "pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p1)",
+            "note": "",
+            "assumed": []
+          },
+          "count_reached": null,
+          "found_by_random_run": null,
+          "found_beyond_the_bound": null,
+          "to_raise_confidence": {
+            "proof": {
+              "route": "open-obligations",
+              "with": "the elaborator's search alone",
+              "obligations_open": [
+                "action `pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `production.domestic-pays-at-most-domestic-fee`",
+                "action `pricing.charge [currency(p) == ccy(from(p)), not (domestic-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `production.domestic-pays-at-most-domestic-fee`",
+                "action `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `production.domestic-pays-at-most-domestic-fee`"
+              ]
+            },
+            "search": {
+              "kind": "wider",
+              "options": [
+                "--size 2"
+              ]
+            },
+            "known": [
+              "every reachable state was explored in fewer than 6 steps, so longer runs find nothing new at these sizes; only larger instances can"
+            ],
+            "line": "a proof (obligations open: action `pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `production.domestic-pays-at-most-domestic-fee`; action `pricing.charge [currency(p) == ccy(from(p)), not (domestic-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `production.domestic-pays-at-most-domestic-fee`; action `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `production.domestic-pays-at-most-domestic-fee`), or a wider scope (for example `--size 2`)"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "guarantee",
+      "owner": "contract `Charging`, which `Bank` satisfies (public)",
+      "contract": "Charging",
+      "private": false,
+      "name": "production.foreign-pays-at-most-foreign-fee",
+      "text": "fees |> all(f -> currency(f.p) != ccy(f.a) implies f.m <= foreign-fee(f.a))",
+      "verdict": null,
+      "lines": [
+        "view: `debits` is `debits.sent`, the events of `pricing` (as `Pricing` satisfies `Charging`)",
+        "view: `fees` is `fees.sent`, the events of `pricing` (as `Pricing` satisfies `Charging`)",
+        "view: `debits` is `debits.sent`, the events of `pricing` (as `Bank` satisfies `Charging`)",
+        "view: `fees` is `fees.sent`, the events of `pricing` (as `Bank` satisfies `Charging`)"
+      ],
+      "cells": [
+        {
+          "cell": {},
+          "verdict": "no violation within",
+          "trust": "search-within-scope",
+          "entered": "explored",
+          "bound": "run `fast`: every instance up to 2 Currency, 1 Account, 1 Payment; numbers up to 2; runs up to 6 steps",
+          "depends_on": [
+            "the providers' actions as their specs give them: queue (the core queue: perfect, first in first out) as `debits`; queue (the core queue: perfect, first in first out) as `fees`",
+            "the search of every instance in the scope"
+          ],
+          "rests_on": [
+            "model: queue (the core queue: perfect, first in first out) as `debits`",
+            "declared simplification: `debits` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `fees`",
+            "declared simplification: `fees` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "given `cost` |> filter(m -> m > 0)",
+            "the scope: run `fast`: every instance up to 2 Currency, 1 Account, 1 Payment; numbers up to 2; runs up to 6 steps"
+          ],
+          "fails_under": [],
+          "proof": "not proved: 2 obligation(s) open with the elaborator's search alone: action `pricing.charge [not (currency(p) == ccy(from(p))), foreign-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `production.foreign-pays-at-most-foreign-fee` (no proof given, and the search found none: no rule applied; left to prove after the step `pricing.charge [not (currency(p) == ccy(from(p))), foreign-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it`, for `production.foreign-pays-at-most-foreign-fee`: `currency(p) = ccy(from(p))`, given `s.pricing.stage(p) = new`, `s.pricing.used(from(p)).n <= cap(from(p)).n`, `not (currency(p) = ccy(from(p)))`, `foreign-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2)`); action `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `production.foreign-pays-at-most-foreign-fee` (no proof given, and the search found none: the budget ran out (depth of argument (12), costly moves (40)); left to prove after the step `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it`, for `production.foreign-pays-at-most-foreign-fee`: `foreign-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2)`, given `s.pricing.stage(p) = new`, `s.pricing.used(from(p)).n <= cap(from(p)).n`, `not (currency(p) = ccy(from(p)))`, `not (foreign-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2))`, `all((m -> (match m ...) = true), s.fees.contents)`)",
+          "search": "no violation in 270 explorations (run `fast`: every instance up to 2 Currency, 1 Account, 1 Payment; numbers up to 2; runs up to 6 steps)",
+          "warnings": [],
+          "counterexample": null,
+          "exercised": {
+            "length": 1,
+            "shortest_at_least": null,
+            "settings": "",
+            "instance": "Currency c1; a1 (ccy c1, cap 1, domestic-fee 1, foreign-fee 1); p1 (from a1, currency c1, cost 1); home = c1",
+            "steps": [
+              "pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p1) pricing.used(a1) 0→1, pricing.stage(p1) new→settled, pricing.fee(p1) 0→1, debits.held []→[debited(p1, a1, 2)], debits.unreceived []→[debited(p1, a1, 2)], fees.held []→[charged(p1, a1, 1)], fees.unreceived []→[charged(p1, a1, 1)], debits.contents []→[debited(p1, a1, 2)], fees.contents []→[charged(p1, a1, 1)]"
+            ],
+            "summary": "pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p1)",
+            "note": "",
+            "assumed": []
+          },
+          "count_reached": null,
+          "found_by_random_run": null,
+          "found_beyond_the_bound": null,
+          "to_raise_confidence": {
+            "proof": {
+              "route": "open-obligations",
+              "with": "the elaborator's search alone",
+              "obligations_open": [
+                "action `pricing.charge [not (currency(p) == ccy(from(p))), foreign-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `production.foreign-pays-at-most-foreign-fee`",
+                "action `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `production.foreign-pays-at-most-foreign-fee`"
+              ]
+            },
+            "search": {
+              "kind": "wider",
+              "options": [
+                "--size 2"
+              ]
+            },
+            "known": [
+              "every reachable state was explored in fewer than 6 steps, so longer runs find nothing new at these sizes; only larger instances can"
+            ],
+            "line": "a proof (obligations open: action `pricing.charge [not (currency(p) == ccy(from(p))), foreign-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `production.foreign-pays-at-most-foreign-fee`; action `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `production.foreign-pays-at-most-foreign-fee`), or a wider scope (for example `--size 2`)"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "guarantee",
+      "owner": "contract `Charging`, which `Bank` satisfies (public)",
+      "contract": "Charging",
+      "private": false,
+      "name": "production.debit-is-cost-and-fee",
+      "text": "debits |> all(d -> fees |> filter(f -> f.p == d.p) |> all(f -> d.m == cost(d.p) + f.m))",
+      "verdict": null,
+      "lines": [
+        "view: `debits` is `debits.sent`, the events of `pricing` (as `Pricing` satisfies `Charging`)",
+        "view: `fees` is `fees.sent`, the events of `pricing` (as `Pricing` satisfies `Charging`)",
+        "view: `debits` is `debits.sent`, the events of `pricing` (as `Bank` satisfies `Charging`)",
+        "view: `fees` is `fees.sent`, the events of `pricing` (as `Bank` satisfies `Charging`)"
+      ],
+      "cells": [
+        {
+          "cell": {},
+          "verdict": "no violation within",
+          "trust": "search-within-scope",
+          "entered": "explored",
+          "bound": "run `fast`: every instance up to 2 Currency, 1 Account, 1 Payment; numbers up to 2; runs up to 6 steps",
+          "depends_on": [
+            "the providers' actions as their specs give them: queue (the core queue: perfect, first in first out) as `debits`; queue (the core queue: perfect, first in first out) as `fees`",
+            "the search of every instance in the scope"
+          ],
+          "rests_on": [
+            "model: queue (the core queue: perfect, first in first out) as `debits`",
+            "declared simplification: `debits` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `fees`",
+            "declared simplification: `fees` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "given `cost` |> filter(m -> m > 0)",
+            "the scope: run `fast`: every instance up to 2 Currency, 1 Account, 1 Payment; numbers up to 2; runs up to 6 steps"
+          ],
+          "fails_under": [],
+          "proof": "not proved: 4 obligation(s) open with the elaborator's search alone: action `pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `production.debit-is-cost-and-fee` (no proof given, and the search found none: no rule applied; left to prove after the step `pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it`, for `production.debit-is-cost-and-fee`: `(a fold over s.debits.contents)`, given `s.pricing.stage(p) = new`, `s.pricing.used(from(p)).n <= cap(from(p)).n`, `currency(p) = ccy(from(p))`, `domestic-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2)`, `all((m -> (match m ...) = true), s.debits.contents)`); action `pricing.charge [currency(p) == ccy(from(p)), not (domestic-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `production.debit-is-cost-and-fee` (no proof given, and the search found none: no rule applied; left to prove after the step `pricing.charge [currency(p) == ccy(from(p)), not (domestic-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it`, for `production.debit-is-cost-and-fee`: `domestic-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2)`, given `s.pricing.stage(p) = new`, `s.pricing.used(from(p)).n <= cap(from(p)).n`, `currency(p) = ccy(from(p))`, `not (domestic-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2))`, `all((m -> (match m ...) = true), s.debits.contents)`); action `pricing.charge [not (currency(p) == ccy(from(p))), foreign-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `production.debit-is-cost-and-fee` (no proof given, and the search found none: no rule applied; left to prove after the step `pricing.charge [not (currency(p) == ccy(from(p))), foreign-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it`, for `production.debit-is-cost-and-fee`: `currency(p) = ccy(from(p))`, given `s.pricing.stage(p) = new`, `s.pricing.used(from(p)).n <= cap(from(p)).n`, `not (currency(p) = ccy(from(p)))`, `foreign-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2)`); action `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `production.debit-is-cost-and-fee` (no proof given, and the search found none: the budget ran out (depth of argument (12), costly moves (40)); left to prove after the step `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it`, for `production.debit-is-cost-and-fee`: `foreign-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2)`, given `s.pricing.stage(p) = new`, `s.pricing.used(from(p)).n <= cap(from(p)).n`, `not (currency(p) = ccy(from(p)))`, `not (foreign-fee(from(p)).n <= sub-covered(cap(from(p)).n, s.pricing.used(from(p)).n, when2))`, `all((m -> (match m ...) = true), s.debits.contents)`)",
+          "search": "no violation in 270 explorations (run `fast`: every instance up to 2 Currency, 1 Account, 1 Payment; numbers up to 2; runs up to 6 steps)",
+          "warnings": [],
+          "counterexample": null,
+          "exercised": {
+            "length": 1,
+            "shortest_at_least": null,
+            "settings": "",
+            "instance": "Currency c1; a1 (ccy c1, cap 1, domestic-fee 1, foreign-fee 1); p1 (from a1, currency c1, cost 1); home = c1",
+            "steps": [
+              "pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p1) pricing.used(a1) 0→1, pricing.stage(p1) new→settled, pricing.fee(p1) 0→1, debits.held []→[debited(p1, a1, 2)], debits.unreceived []→[debited(p1, a1, 2)], fees.held []→[charged(p1, a1, 1)], fees.unreceived []→[charged(p1, a1, 1)], debits.contents []→[debited(p1, a1, 2)], fees.contents []→[charged(p1, a1, 1)]"
+            ],
+            "summary": "pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p1)",
+            "note": "",
+            "assumed": []
+          },
+          "count_reached": null,
+          "found_by_random_run": null,
+          "found_beyond_the_bound": null,
+          "to_raise_confidence": {
+            "proof": {
+              "route": "open-obligations",
+              "with": "the elaborator's search alone",
+              "obligations_open": [
+                "action `pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `production.debit-is-cost-and-fee`",
+                "action `pricing.charge [currency(p) == ccy(from(p)), not (domestic-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `production.debit-is-cost-and-fee`",
+                "action `pricing.charge [not (currency(p) == ccy(from(p))), foreign-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `production.debit-is-cost-and-fee`",
+                "action `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `production.debit-is-cost-and-fee`"
+              ]
+            },
+            "search": {
+              "kind": "wider",
+              "options": [
+                "--size 2"
+              ]
+            },
+            "known": [
+              "every reachable state was explored in fewer than 6 steps, so longer runs find nothing new at these sizes; only larger instances can"
+            ],
+            "line": "a proof (obligations open: action `pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `production.debit-is-cost-and-fee`; action `pricing.charge [currency(p) == ccy(from(p)), not (domestic-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `production.debit-is-cost-and-fee`; action `pricing.charge [not (currency(p) == ccy(from(p))), foreign-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)` preserves `production.debit-is-cost-and-fee`; action `pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)` preserves `production.debit-is-cost-and-fee`), or a wider scope (for example `--size 2`)"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "provider guarantee",
+      "owner": "queue, bound to `debits`",
+      "contract": null,
+      "private": false,
+      "name": "debits.received-is-a-prefix-of-sent",
+      "text": "the items `debits` received are a prefix of the items sent into it, with the same content (the core queue's law, 2026-12-17)",
+      "verdict": null,
+      "lines": [],
+      "cells": [
+        {
+          "cell": {},
+          "verdict": "proved, assuming",
+          "trust": "proof-assuming",
+          "entered": "proved",
+          "bound": "every size, every run length, assuming the declared simplification `debits` is an unbounded queue (PRIN-12: unbounded is a declared simplification) (declared, not proved)",
+          "depends_on": [
+            "provider guarantees `debits.received-is-a-prefix-of-sent`",
+            "the providers' actions as their specs give them: queue (the core queue: perfect, first in first out) as `debits`; queue (the core queue: perfect, first in first out) as `fees`",
+            "axioms: any two values can be told apart, of Account, Payment",
+            "axioms: the world as declared, every value open (Account, Currency, Payment, cap, ccy, cost, currency, domestic-fee, foreign-fee, from)",
+            "the proofs in the elaborator's search alone"
+          ],
+          "rests_on": [
+            "model: queue (the core queue: perfect, first in first out) as `debits`",
+            "declared simplification: `debits` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `fees`",
+            "given `cost` |> filter(m -> m > 0)"
+          ],
+          "fails_under": [],
+          "proof": "proved, assuming what the verdict lists, for every size (the elaborator's search alone; covers ); checked by the proof kernel; proof attempt 1 ms",
+          "search": "no violation in 270 explorations (run `fast`: every instance up to 2 Currency, 1 Account, 1 Payment; numbers up to 2; runs up to 6 steps)",
+          "warnings": [],
+          "counterexample": null,
+          "exercised": null,
+          "count_reached": null,
+          "found_by_random_run": null,
+          "found_beyond_the_bound": null,
+          "to_raise_confidence": null
+        }
+      ]
+    },
+    {
+      "kind": "provider guarantee",
+      "owner": "queue, bound to `fees`",
+      "contract": null,
+      "private": false,
+      "name": "fees.received-is-a-prefix-of-sent",
+      "text": "the items `fees` received are a prefix of the items sent into it, with the same content (the core queue's law, 2026-12-17)",
+      "verdict": null,
+      "lines": [],
+      "cells": [
+        {
+          "cell": {},
+          "verdict": "proved, assuming",
+          "trust": "proof-assuming",
+          "entered": "proved",
+          "bound": "every size, every run length, assuming the declared simplification `fees` is an unbounded queue (PRIN-12: unbounded is a declared simplification) (declared, not proved)",
+          "depends_on": [
+            "provider guarantees `fees.received-is-a-prefix-of-sent`",
+            "the providers' actions as their specs give them: queue (the core queue: perfect, first in first out) as `debits`; queue (the core queue: perfect, first in first out) as `fees`",
+            "axioms: any two values can be told apart, of Account, Payment",
+            "axioms: the world as declared, every value open (Account, Currency, Payment, cap, ccy, cost, currency, domestic-fee, foreign-fee, from)",
+            "the proofs in the elaborator's search alone"
+          ],
+          "rests_on": [
+            "model: queue (the core queue: perfect, first in first out) as `debits`",
+            "model: queue (the core queue: perfect, first in first out) as `fees`",
+            "declared simplification: `fees` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "given `cost` |> filter(m -> m > 0)"
+          ],
+          "fails_under": [],
+          "proof": "proved, assuming what the verdict lists, for every size (the elaborator's search alone; covers ); checked by the proof kernel; proof attempt 0 ms",
+          "search": "no violation in 270 explorations (run `fast`: every instance up to 2 Currency, 1 Account, 1 Payment; numbers up to 2; runs up to 6 steps)",
+          "warnings": [],
+          "counterexample": null,
+          "exercised": null,
+          "count_reached": null,
+          "found_by_random_run": null,
+          "found_beyond_the_bound": null,
+          "to_raise_confidence": null
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "step": "pricing.charge [currency(p) == ccy(from(p)), domestic-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)",
+      "origin": "action",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 108
+        }
+      ]
+    },
+    {
+      "step": "pricing.charge [currency(p) == ccy(from(p)), not (domestic-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)",
+      "origin": "action",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 54
+        }
+      ]
+    },
+    {
+      "step": "pricing.charge [not (currency(p) == ccy(from(p))), foreign-fee(from(p)) <= cap(from(p)) - used(from(p))] / debits takes it / fees takes it(p)",
+      "origin": "action",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 72
+        }
+      ]
+    },
+    {
+      "step": "pricing.charge [not (currency(p) == ccy(from(p))), not (foreign-fee(from(p)) <= cap(from(p)) - used(from(p)))] / debits takes it / fees takes it(p)",
+      "origin": "action",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 36
+        }
+      ]
+    }
+  ],
+  "findings": [
+    "66:3  `pricing.used` is not declared through a store: the tool keeps it across every restart",
+    "67:3  `pricing.stage` is not declared through a store: the tool keeps it across every restart",
+    "68:3  `pricing.fee` is not declared through a store: the tool keeps it across every restart",
+    "given `home` is declared and read by nothing: no claim, step, definition or other given uses it (cold review R11)"
+  ],
+  "assumed": [
+    "92:1  `debits` (the core queue): a queue of `Debit`, unbounded; perfect: it never loses, duplicates, reorders, corrupts or invents (2026-12-17)",
+    "92:1  `fees` (the core queue): a queue of `Fee`, unbounded; perfect: it never loses, duplicates, reorders, corrupts or invents (2026-12-17)",
+    "92:1  `debits` (the core queue) is read, in the guarantees that name it as a log, as the sequence of `append` events it takes part in, in order (PRIN-9, PRIN-10); what it does with them afterwards is its own model's",
+    "92:1  `fees` (the core queue) is read, in the guarantees that name it as a log, as the sequence of `append` events it takes part in, in order (PRIN-9, PRIN-10); what it does with them afterwards is its own model's",
+    "102:1  `production` is the deployment: the composition `Bank` applied to providers (decided 2026-12-14: no `deploy`)",
+    "the explorer reads opening values and givens as part of each instance (every value within the scope)"
+  ],
+  "worlds": [
+    "the assumptions can all hold together: the filter on the type of `cost`, shown by the start of a run in the world Currency c1; a1 (ccy c1, cap 0, domestic-fee 0, foreign-fee 0); p1 (from a1, currency c1, cost 1); home = c1"
+  ],
+  "worth_monitoring": [
+    {
+      "assumption": "the declared simplification `debits` is an unbounded queue (PRIN-12: unbounded is a declared simplification) (declared, not proved)",
+      "claims": [
+        "one-fee-per-payment",
+        "fees-within-cap",
+        "domestic-pays-at-most-domestic-fee",
+        "foreign-pays-at-most-foreign-fee",
+        "debit-is-cost-and-fee",
+        "production.one-fee-per-payment",
+        "production.fees-within-cap",
+        "production.domestic-pays-at-most-domestic-fee",
+        "production.foreign-pays-at-most-foreign-fee",
+        "production.debit-is-cost-and-fee",
+        "debits.received-is-a-prefix-of-sent"
+      ]
+    },
+    {
+      "assumption": "the declared simplification `fees` is an unbounded queue (PRIN-12: unbounded is a declared simplification) (declared, not proved)",
+      "claims": [
+        "one-fee-per-payment",
+        "fees-within-cap",
+        "domestic-pays-at-most-domestic-fee",
+        "foreign-pays-at-most-foreign-fee",
+        "debit-is-cost-and-fee",
+        "production.one-fee-per-payment",
+        "production.fees-within-cap",
+        "production.domestic-pays-at-most-domestic-fee",
+        "production.foreign-pays-at-most-foreign-fee",
+        "production.debit-is-cost-and-fee",
+        "fees.received-is-a-prefix-of-sent"
+      ]
+    }
+  ],
+  "tool": [
+    "none: every exploration ran to its bound, within the memory budget and the time budget"
+  ],
+  "performance": [
+    "as written: 270 instances (486 interpretations; 243 candidates discarded: 243 by the filter on the type of `cost`); 0.1 s",
+    "  : 270 explorations, 540 states, 270 steps taken, 0.10 s"
+  ],
+  "run_details": [
+    "as written: run on up to 18 threads (one per core; `--jobs` sets it); 12 took part; the ledger is the same whatever the number",
+    "  givens nothing run reads: `home`; no two instances differ only in them",
+    "  memo of steps and claims by footprint: 0.00% of 1080 step lookups and 8.33% of 12960 claim lookups answered from memory; 1080 steps run directly (a choice's first firing, or a step the memo was turned off for: 0 times, where under one in three lookups was answered)"
+  ],
+  "timing_ms": {
+    "composing and elaborating": 18,
+    "proving (the proof search, and the kernel checking every proof)": 118,
+    "searching": 67
+  },
+  "extensions": []
+}
