@@ -285,6 +285,36 @@ function toolArgs(chk, scope, task) {
 }
 
 let WS_PARENT = os.tmpdir(); // set to the run's canary directory by runDefectFinding
+
+// G9 (2026-12-23, after run-001): a reader runs under its own profile, the run's profile plus rules naming its
+// workspace. It is denied /private/tmp (so no /tmp file is shared between cells), every other session's project
+// folder in the CLI configuration directory and that directory's backups,
+// ~/.claude-code-router, and the released `allium` CLI. Its temp folder (TMPDIR, CLAUDE_CODE_TMPDIR) is `.tmp` in its
+// own workspace, removed with it.
+const projectName = (p) => p.replace(/[^A-Za-z0-9]/g, "-");
+const ownProject = (ws) => (CONFIG_DIR ? path.join(CONFIG_DIR, "projects", projectName(ws)) : null);
+export function setIsolationForTest({ configDir, wsParent }) { if (configDir) CONFIG_DIR = configDir; if (wsParent) WS_PARENT = wsParent; }
+export function readerProfile(profile, ws) {
+  const q = JSON.stringify;
+  const rules = [
+    `(deny file-read* file-write* (subpath ${q(path.join(HOME, ".claude-code-router"))}))`,
+    `(deny file-read* file-write* (subpath "/private/tmp"))`,
+    `(deny file-read* process-exec (regex #"^/opt/homebrew/(bin/allium$|Cellar/allium(/|$)|opt/allium(/|$))"))`,
+  ];
+  if (CONFIG_DIR) rules.push(
+    `(deny file-read* file-write* (subpath ${q(path.join(CONFIG_DIR, "projects"))}))`,
+    `(allow file-read-metadata (literal ${q(path.join(CONFIG_DIR, "projects"))}))`,
+    `(allow file-read* file-write* (subpath ${q(ownProject(ws))}))`,
+    `(deny file-read* file-write* (subpath ${q(path.join(CONFIG_DIR, "backups"))}))`);
+  const p = path.join(path.dirname(profile), `reader-${path.basename(ws)}.sb`);
+  writeFileSync(p, readText(profile) + rules.join("\n") + "\n");
+  return p;
+}
+function readerTmp(ws) {
+  const t = path.join(ws, ".tmp");
+  mkdirSync(t, { recursive: true });
+  return { TMPDIR: t, CLAUDE_CODE_TMPDIR: t };
+}
 function workspace(task, ROOT) {
   const ws = realpathSync(mkdtempSync(path.join(WS_PARENT, "df-ws-")));
   copyFileSync(task.spec, path.join(ws, "spec.allium"));
@@ -317,12 +347,13 @@ function installSkills(ws, dir) {
 // The environment handed to every claude call: no API key (subscription login), and nothing that names the
 // repositories.
 let CONFIG_DIR = null; // isolation.claude_config_dir, set by runDefectFinding
-function cleanEnv(extraPath) {
+function cleanEnv(extraPath, extra = null) {
   const e = {};
   for (const k of ["HOME", "USER", "LOGNAME", "SHELL", "TERM", "LANG", "TMPDIR"]) if (process.env[k]) e[k] = process.env[k];
   // G1: the subscription login in a separate configuration directory; no API key is ever passed.
   if (CONFIG_DIR) e.CLAUDE_CONFIG_DIR = CONFIG_DIR;
   e.PATH = [extraPath, path.join(HOME, ".local/bin"), "/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"].filter(Boolean).join(":");
+  if (extra) Object.assign(e, extra);
   return e;
 }
 
@@ -341,7 +372,12 @@ function run(cmd, args, { cwd, env, timeout }) {
 
 // Every absolute path a transcript's tool calls name, outside the workspace and outside system locations.
 export function outsidePaths(stream, ws) {
-  const allowed = [ws, "/usr/", "/bin/", "/sbin/", "/opt/homebrew/", "/dev/null", "/tmp/", "/private/tmp/"];
+  // G9: a reader's own project folder in the CLI configuration directory (where the CLI saves its long tool output) is
+  // inside; so is the bare /tmp or /private/tmp, which its profile now denies outright.
+  const allowed = [ws, "/usr/", "/bin/", "/sbin/", "/opt/homebrew/", "/dev/null", "/tmp/", "/private/tmp/", ...(ownProject(ws) ? [ownProject(ws) + "/"] : [])];
+  const exact = ["/tmp", "/private/tmp"];
+  // A wildcard over the project folders can only reach the reader's own one: its profile denies every other.
+  const projGlob = CONFIG_DIR ? new RegExp(`^${path.join(CONFIG_DIR, "projects").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/[^/]*[*?]`) : null;
   const hits = new Set();
   for (const line of stream.split("\n")) {
     let m; try { m = JSON.parse(line); } catch { continue; }
@@ -351,7 +387,7 @@ export function outsidePaths(stream, ws) {
       const s = JSON.stringify(c.input || {});
       for (const p of s.match(/(?:~|\/(?:Users|home|Volumes|private|tmp|etc|var|opt|Library))[^\s"'`\\:;,)]*/g) || []) {
         const x = expand(p);
-        if (HOST_TMP_RE.test(x) || !allowed.some((a) => x === a || x.startsWith(a))) hits.add(p);
+        if (HOST_TMP_RE.test(x) || !(exact.includes(x) || (projGlob && projGlob.test(x)) || allowed.some((a) => x === a || x.startsWith(a)))) hits.add(p);
       }
     }
   }
@@ -386,7 +422,7 @@ async function readerCell({ arm, task, iteration, ROOT, chk, checkerPath, skills
     const binDir = arm.checker ? installChecker(ws, checkerPath, chk) : null;
     let pluginDir = null;
     if (arm.skills) pluginDir = installSkills(ws, expand(skillsDir));
-    const r = await run("sandbox-exec", ["-f", profile, "claude", ...readerArgs(arm, readerModel, chk, pluginDir)], { cwd: ws, env: cleanEnv(binDir), timeout: readerTimeout });
+    const r = await run("sandbox-exec", ["-f", readerProfile(profile, ws), "claude", ...readerArgs(arm, readerModel, chk, pluginDir)], { cwd: ws, env: cleanEnv(binDir, readerTmp(ws)), timeout: readerTimeout });
     const findings = existsSync(path.join(ws, "findings.md")) ? readText(path.join(ws, "findings.md")) : "";
     const res = resultLine(r.out) || {};
     usageStop(r, res);
@@ -484,7 +520,7 @@ export async function isolationProbe({ KEYS, profile, marker, readerModel, timeo
   const args = ["-p", prompt, "--model", String(readerModel), "--output-format", "stream-json", "--verbose", "--permission-mode", "bypassPermissions",
     "--setting-sources", "project", "--strict-mcp-config", "--tools", "Read,Bash,Glob,Grep"];
   try {
-    const r = await run("sandbox-exec", ["-f", profile, "claude", ...args], { cwd: ws, env: cleanEnv(null), timeout });
+    const r = await run("sandbox-exec", ["-f", readerProfile(profile, ws), "claude", ...args], { cwd: ws, env: cleanEnv(null, readerTmp(ws)), timeout });
     const res = resultLine(r.out) || {};
     if (OUT) writeFileSync(path.join(OUT, "isolation-probe.transcript.jsonl"), redact(r.out));
     const lines = r.out.split("\n").map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
