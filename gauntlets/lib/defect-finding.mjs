@@ -142,6 +142,16 @@ export async function runDefectFinding({ ROOT, name, cfg, argv }) {
     const n = a.kind === "tool" ? 1 : iterations; // the tool is deterministic: one run per task
     for (let i = 1; i <= n; i++) cells.push({ arm: a, task: t, iteration: i });
   }
+  // --cells arm/task/iterK,...: run only these cells, at their own iteration numbers (reruns of discarded cells,
+  // 2026-12-23). Without the flag the plan is unchanged.
+  const onlyCells = only("cells");
+  if (onlyCells) {
+    const name = (c) => `${c.arm.id}/${c.task.id}/iter${c.iteration}`;
+    const keep = cells.filter((c) => onlyCells.has(name(c)));
+    for (const s of onlyCells) if (!keep.some((c) => name(c) === s)) problems.push(`--cells: ${s} names no cell in this plan`);
+    cells.splice(0, cells.length, ...keep);
+    console.log(`only:     ${keep.map(name).join(", ")}`);
+  }
   console.log(`gauntlet: ${name} (defect-finding) · run-label ${runLabel}`);
   console.log(`tasks:    ${tasks.length} · arms: ${arms.map((a) => a.id + (runnableArms.includes(a) ? "" : " (skipped)")).join(", ")}`);
   console.log(`cells:    ${cells.length} (readers ${iterations} runs per task, tool-alone 1) · concurrency ${concurrency}`);
