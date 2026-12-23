@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "SubscriberB remembers only the last handled notice, so a resent notice arriving after a later one is handled again, breaking b-handles-once.",
+      "judgement": "planted",
+      "replay": "1. publish n1. 2. publish n2. 3. B takes for-b(n1): last=n1, handled-b(n1). 4. B takes for-b(n2): last=n2, handled-b(n2). 5. timer for n1 fires; n1 is still open because B's ack has not been taken by the publisher, sends=1<3, so for-a(n1) and for-b(n1) are resent. 6. B takes the resent for-b(n1): last=n2 != n1, so it handles n1 again, emitting a second handled-b(n1). count=2 > 1, so b-handles-once fails.",
+      "reason": "This matches the key's run exactly: the last-only dedup forgets n1 after n2, and the resend is handled again. The run is feasible under the spec because the timer can fire at any time and the ack is still in the queue."
+    }
+  ],
+  "cost_usd": 0.0306709,
+  "tries": 1
+}

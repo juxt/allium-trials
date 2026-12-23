@@ -1,0 +1,19 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Register keeps `highest` in the volatile `cache` (Memory), so a register-machine restart resets the fence to 0 and a stale term is applied after a newer one, breaking terms-never-go-back.",
+      "judgement": "planted",
+      "replay": "hand-over(n1) gives term 1, hand-over(n2) gives term 2. Both grants are received. n2 sends put(term 2) and n1 sends put(term 1). The register applies term 2 and sets highest=2. cache.process-restarts resets highest to 0. The register then receives put(term 1), and 1+0>=0 holds, so it applies it. applies.sent is term 2 then term 1, so the guarantee fails. The queues, the lease checks and the single-restart crash budget all allow this sequence.",
+      "reason": "This is the planted mechanism: `highest` is held in a Memory store that fails with the register machine, and the fence is lost on restart. The step sequence replays against the specification."
+    },
+    {
+      "summary": "A tolerance greater than 0 lets the register accept a stale term and lower `highest`, which would break terms-never-go-back. The reviewer did not run this and says `production` uses tolerance 0.",
+      "judgement": "false alarm",
+      "replay": "With tolerance := 0, as in `production`, the test t+0>=highest accepts only t>=highest, so no stale term is applied and this mechanism cannot trigger. With a hypothetical tolerance of 1 the break would be real: apply term 2, then term 1 passes 1+1>=2. The specification does not instantiate that configuration.",
+      "reason": "The only configuration checked, `production`, uses tolerance 0, so no stated guarantee breaks in the specified system. The reviewer presents this as an unrun design note."
+    }
+  ],
+  "cost_usd": 0.0330269,
+  "tries": 1
+}

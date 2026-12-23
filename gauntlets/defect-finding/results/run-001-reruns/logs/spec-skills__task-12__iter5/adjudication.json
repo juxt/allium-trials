@@ -1,0 +1,19 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "The final match in Servicer.apply never reduces fees-due, so a second repayment on the same loan pays the same fees again and breaks no-bucket-overpaid.",
+      "judgement": "planted",
+      "replay": "One loan with fees-owed 1, interest-owed 0 and principal-owed 0. Two repayments r1 and r2 on that loan, each of amount 1. apply(r1): left 1 >= fees-due 1, so to-fees = 1 and left = 0. Interest and principal are 0. The final match reduces interest-due and principal-due but not fees-due, which stays at 1. apply(r2): fees-due is still 1, so to-fees = 1 again. fees-paid = 2 > fees-owed = 1, so no-bucket-overpaid fails.",
+      "reason": "The replay works against the spec as written. It is exactly the key's mechanism: the dues update omits fees, so a second repayment pays the same fees again."
+    },
+    {
+      "summary": "The same fault is also claimed to break in-order and credit-only-when-clear.",
+      "judgement": "false alarm",
+      "replay": "For credit-only-when-clear: fees-owed 1 and nothing else owed, with r2 of amount 1. r2 is allocated fees 1 and credit 0, so credit is not > 0 and the guarantee does not fire. For in-order: fees-owed 1, interest-owed 1, r1 and r2 of amount 1. r1 pays fees 1, and r2 pays fees 1 and interest 0. Since no allocation has interest > 0 or principal > 0, in-order is not violated.",
+      "reason": "The reviewer marks these as unchecked, and the replays show neither guarantee is broken in the cases described. The money is misbooked as fees, but that is the overpayment already counted under no-bucket-overpaid."
+    }
+  ],
+  "cost_usd": 0.034296900000000005,
+  "tries": 1
+}

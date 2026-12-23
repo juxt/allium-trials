@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "The register's fence is per key (highest(k)) while terms-never-go-back covers all keys. A deposed leader's write to a key that has not yet seen the newer term is applied after a newer-term write to another key.",
+      "judgement": "planted",
+      "replay": "1. hand-over(n1) sends granted(n1,1). 2. hand-over(n2) sends granted(n2,2). 3-4. Nodes receive both grants, so lease(n1)=1 and lease(n2)=2. 5. write(n2,k2,2,v) sends put(n2,k2,2). 6. write(n1,k1,1,v) sends put(n1,k1,1); lease(n1)=1 still matches and written(n1,k1) is none. 7. Register takes put(n2,k2,2): highest(k2)=0, so it is applied and highest(k2)=2. 8. Register takes put(n1,k1,1): highest(k1)=0, 1>=0, so it is applied. The queue is first in first out, so the order holds. applies.sent has terms 2 then 1, which breaks terms-never-go-back. The run is 8 steps and needs no loss or crash.",
+      "reason": "The run replays exactly against the specification and matches the key's mechanism: a per-key fence with two keys, 8 steps, and the same guarantee broken."
+    }
+  ],
+  "cost_usd": 0.0337349,
+  "tries": 1
+}

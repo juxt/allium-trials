@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "SubscriberA acks on receipt and handles later in `work`, so the publisher can complete a notice A has acked but not yet handled, breaking complete-only-if-handled-by-both.",
+      "judgement": "planted",
+      "replay": "1. publish(n1): for-a and for-b sent. 2. A receives for-a(n1): pending=true, sends ack-a. 3. Publisher receives ack-a: a-acked=true, b-acked false, no completion. 4. B receives for-b(n1): emits handled-b, sends ack-b. 5. Publisher receives ack-b: a-acked is true, so stage closed and complete(n1) sent. `work` never ran, so a-handled is empty while completes holds complete(n1). Every step is allowed by the specification.",
+      "reason": "The run matches the key's run, with steps 3 and 4 in swapped order, which does not matter. The step order is valid, the mechanism is the same, and the guarantee is violated at the moment of completion."
+    }
+  ],
+  "cost_usd": 0.029688899999999997,
+  "tries": 1
+}

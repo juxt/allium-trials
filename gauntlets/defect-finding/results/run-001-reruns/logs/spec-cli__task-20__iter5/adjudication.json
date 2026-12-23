@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "The per-loan `left` state is never reset, so credit left over from an earlier repayment is added into the next repayment's allocation and reported again as its credit. This breaks `whole-amount-allocated`.",
+      "judgement": "planted",
+      "replay": "Loan L owes fees 0, interest 0, principal 1. Repayments r1 (amount 2) and r2 (amount 1) are both on L. apply(r1): left = 0+2 = 2. to-fees = 0 and to-interest = 0, so left stays 2. to-principal = 1, so left = 1. to-credit = 1. The allocation is (r1, L, 0, 0, 1, 1), which sums to 2 and is correct. principal-due becomes 0. apply(r2): left = 1+1 = 2. All dues are 0, so to-fees, to-interest and to-principal are 0, and left stays 2. to-credit = 2. The allocation is (r2, L, 0, 0, 0, 2), which sums to 2, but amount(r2) = 1. `whole-amount-allocated` fails.",
+      "reason": "The run replays correctly against the spec. It is the planted mechanism: `left` is carried per loan across repayments, so an earlier credit is counted again in the next repayment. The reviewer's setup leaves credit after r1 rather than owing nothing, but the failure is the same."
+    }
+  ],
+  "cost_usd": 0.030674899999999998,
+  "tries": 1
+}

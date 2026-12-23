@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "SubscriberB's dedup remembers only the last handled notice, so a resent older notice is handled a second time and b-handles-once fails.",
+      "judgement": "planted",
+      "replay": "publish n1 and publish n2, so to-b holds [n1, n2]. The timer for n1 fires while n1 is still open with no acks. sends(n1)=1 < 3, so the publisher resends to both subscribers, and to-b holds [n1, n2, n1], within capacity 4. B takes n1: last is none, so it handles n1 and sets last=n1. B takes n2: it handles n2 and sets last=n2. B takes the resent n1: last is some(n2), not some(n1), so it handles n1 again. b-handled then holds n1 twice, which breaks b-handles-once.",
+      "reason": "Every step is allowed under the specification. AnyTimeTimeout lets the timer fire at any point, queues are FIFO, and no loss or crash is needed. The cause is the single-valued `last` dedup, which is the planted mechanism, and it needs two notices."
+    }
+  ],
+  "cost_usd": 0.0322149,
+  "tries": 1
+}

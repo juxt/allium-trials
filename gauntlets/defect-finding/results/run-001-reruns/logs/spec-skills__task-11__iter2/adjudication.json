@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "terms-never-go-back fails because the register's fence `highest(k)` is kept per key, while the guarantee is stated over all applied writes. A deposed leader's write to a key the new leader has not yet written is applied.",
+      "judgement": "planted",
+      "replay": "Replayed with 2 Nodes and 2 Keys under `production` (tolerance 0). hand-over(n1) gives term 1 and hand-over(n2) gives term 2. Both grants are received, so lease(n1)=1 and lease(n2)=2. n2 writes put(n2,k2,2,v), then n1 writes put(n1,k1,1,v). The queue is FIFO, so the register receives the term-2 write first. It applies it and sets highest(k2)=2. Then it receives the term-1 write for k1, where highest(k1)=0. The check 1+0>=0 holds, so it is applied. accepted is [term 2, term 1], which violates terms-never-go-back. That is 8 steps, matching the key.",
+      "reason": "This is the planted mechanism: a per-key fence where the guarantee is global. The run follows the specification's semantics, and the key's own run matches it step for step, with k1 and k2 swapped."
+    }
+  ],
+  "cost_usd": 0.030392899999999997,
+  "tries": 1
+}
