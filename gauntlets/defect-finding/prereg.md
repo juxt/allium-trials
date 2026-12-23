@@ -133,3 +133,5 @@ is inconclusive; "no failure" is clean; "fails on a clean task (hand check: base
 hand. Any task: "checker error at <scope> (exit n)" is unscored and reported as a checker error. The report's
 tool-verdict column shows the scorer's string, and the outcome is read from it by this mapping; reader arms are
 scored by the adjudicator as before.
+
+**Added 2026-12-23 05:45.** A soundness gap was found in the run's checker (a286d4a): a lossy queue removed the first equal item, not the item at the chosen position (allium-rnd soundness record 7eec264; fixed in allium-tools bd2316f). It was checked against this gauntlet. Each of the 12 tasks with a lossy link (01, 02, 05, 08, 09, 10, 11, 13, 15, 17, 22, 23) was run with the tool alone at fast and thorough under a286d4a and under bd2316f, on copies migrated to the current pipe form. Every claim's verdict and every exit code is identical. run-001's tool-alone results are unaffected, and the checker stays a286d4a.
