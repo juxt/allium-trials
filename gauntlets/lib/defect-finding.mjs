@@ -25,6 +25,12 @@ import path from "path";
 
 const HOME = os.homedir();
 const expand = (p) => String(p).replace(/^~(?=$|\/)/, HOME).replace(/\$HOME/g, HOME);
+// The claude CLI keeps each session's background-task output and scratchpad under /private/tmp/claude-<uid>/<project>/,
+// the project named after its cwd. A reader's projects are named after its workspace (-private-var-folders-...); the
+// host sessions' are named after the authority's home (-Users-<name>-...) and may hold key content, so readers are
+// denied them (2026-12-23, from run-001 cell 189).
+const HOST_TMP_PREFIX = `claude-${process.getuid ? process.getuid() : 501}/${HOME.replace(/\//g, "-")}`;
+const HOST_TMP_RE = new RegExp(`^/(?:private/)?tmp/${HOST_TMP_PREFIX.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`);
 const readText = (p) => readFileSync(p, "utf8");
 const readJSON = (p) => JSON.parse(readText(p));
 
@@ -176,7 +182,8 @@ export async function runDefectFinding({ ROOT, name, cfg, argv }) {
 
   const profileDir = mkdtempSync(path.join(os.tmpdir(), "df-profile-"));
   const profile = path.join(profileDir, "isolate.sb");
-  writeFileSync(profile, ["(version 1)", "(allow default)", ...deny.map((d) => `(deny file-read* file-write* (subpath ${JSON.stringify(d)}))`)].join("\n") + "\n");
+  writeFileSync(profile, ["(version 1)", "(allow default)", ...deny.map((d) => `(deny file-read* file-write* (subpath ${JSON.stringify(d)}))`),
+    `(deny file-read* file-write* (regex #"^/private/tmp/${HOST_TMP_PREFIX}"))`].join("\n") + "\n");
   // No directory above a workspace may hold a CLAUDE.md: the CLI loads every one it finds walking up from its cwd.
   WS_PARENT = realpathSync(mkdtempSync(path.join(os.tmpdir(), "df-run-")));
   for (let d = WS_PARENT; ; d = path.dirname(d)) {
@@ -332,9 +339,9 @@ export function outsidePaths(stream, ws) {
     for (const c of content) {
       if (c.type !== "tool_use") continue;
       const s = JSON.stringify(c.input || {});
-      for (const p of s.match(/(?:~|\/(?:Users|home|Volumes|private|etc|var|opt|Library))[^\s"'`\\:;,)]*/g) || []) {
+      for (const p of s.match(/(?:~|\/(?:Users|home|Volumes|private|tmp|etc|var|opt|Library))[^\s"'`\\:;,)]*/g) || []) {
         const x = expand(p);
-        if (!allowed.some((a) => x === a || x.startsWith(a))) hits.add(p);
+        if (HOST_TMP_RE.test(x) || !allowed.some((a) => x === a || x.startsWith(a))) hits.add(p);
       }
     }
   }
