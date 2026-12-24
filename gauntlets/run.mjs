@@ -29,6 +29,8 @@
 //   --dry-run                   validate config + print the plan; make no API calls
 //   --resume                    reuse cells already in results/<run-label>/metadata.json;
 //                               run only the missing ones and merge into one full report
+//                               (defect-finding: refused if the live settings differ from the run's record)
+//   --accept-changed-settings   defect-finding: resume anyway, writing each changed setting into metadata.json, dated
 //
 // Bias-check mode (certifies a task's decisions are genuinely non-inferable):
 //   --guess-only                ignore the arms; for each task, have the author guess the whole

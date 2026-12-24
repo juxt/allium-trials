@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync, readFileSync, rmSync } from "fs";
 import os from "os";
 import path from "path";
-import { recordedStamp, writeReport } from "./defect-finding.mjs";
+import { recordedStamp, writeReport, resumeGate, settingChanges } from "./defect-finding.mjs";
 
 const run001 = {
   gauntlet: "defect-finding", run_label: "run-001",
@@ -64,4 +64,63 @@ test("a run with no metadata.json yet is stamped with the live settings", () => 
     assert.equal(stamp.recorded, false);
     assert.equal(stamp.values.skillsCommit, "dce09db");
   } finally { rmSync(OUT, { recursive: true, force: true }); }
+});
+
+const run001Live = { readerModel: "claude-sonnet-5-5", adjudicatorModel: "claude-sonnet-5-5",
+                     checkerPath: "/checkers/allium-explore-a286d4a", skillsDir: "/skills/skills-v4", skillsCommit: "72a2cad" };
+const gate = (OUT, live, resume, accept) => resumeGate({ OUT, live, resume, accept, cellsBefore: 188, name: "defect-finding", runLabel: "run-001" });
+
+test("a fresh run records its settings before its first cell", () => {
+  const OUT = finishedRun(null);
+  try {
+    assert.equal(gate(OUT, run001Live, false, false).ok, true);
+    const meta = JSON.parse(readFileSync(path.join(OUT, "metadata.json"), "utf8"));
+    assert.equal(meta.skills.commit, "72a2cad");
+    assert.equal(meta.models.reader, "claude-sonnet-5-5");
+    assert.ok(meta.started);
+  } finally { rmSync(OUT, { recursive: true, force: true }); }
+});
+
+test("a resume with the run's own settings goes ahead and writes nothing", () => {
+  const OUT = finishedRun(run001);
+  try {
+    const g = gate(OUT, run001Live, true, false);
+    assert.equal(g.ok, true);
+    assert.equal(JSON.parse(readFileSync(path.join(OUT, "metadata.json"), "utf8")).setting_changes, undefined);
+  } finally { rmSync(OUT, { recursive: true, force: true }); }
+});
+
+test("a resume with a changed setting is refused, naming it", () => {
+  const OUT = finishedRun(run001);
+  try {
+    const g = gate(OUT, { ...run001Live, skillsCommit: "dce09db" }, true, false);
+    assert.equal(g.ok, false);
+    assert.match(g.message, /skillsCommit "72a2cad" -> "dce09db"/);
+    assert.equal(JSON.parse(readFileSync(path.join(OUT, "metadata.json"), "utf8")).setting_changes, undefined);
+  } finally { rmSync(OUT, { recursive: true, force: true }); }
+});
+
+test("an accepted change is written into metadata.json, dated, and survives the final report", () => {
+  const OUT = finishedRun(run001);
+  try {
+    const live = { ...run001Live, skillsCommit: "dce09db" };
+    const g = gate(OUT, live, true, true);
+    assert.equal(g.ok, true);
+    let meta = JSON.parse(readFileSync(path.join(OUT, "metadata.json"), "utf8"));
+    assert.equal(meta.setting_changes.length, 1);
+    assert.equal(meta.setting_changes[0].setting, "skillsCommit");
+    assert.equal(meta.setting_changes[0].from, "72a2cad");
+    assert.equal(meta.setting_changes[0].to, "dce09db");
+    assert.equal(meta.setting_changes[0].cells_before, 188);
+    assert.ok(meta.setting_changes[0].at);
+    writeReport({ OUT, name: "defect-finding", runLabel: "run-001", tasks: [], arms: [], results: [], iterations: 5,
+                  stopped: null, ...live });
+    meta = JSON.parse(readFileSync(path.join(OUT, "metadata.json"), "utf8"));
+    assert.equal(meta.setting_changes.length, 1);
+    assert.equal(meta.skills.commit, "dce09db");
+  } finally { rmSync(OUT, { recursive: true, force: true }); }
+});
+
+test("settingChanges ignores settings the record does not hold", () => {
+  assert.deepEqual(settingChanges({ readerModel: "a" }, { readerModel: "a", skillsCommit: "x" }), []);
 });

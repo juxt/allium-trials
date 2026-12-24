@@ -188,6 +188,12 @@ export async function runDefectFinding({ ROOT, name, cfg, argv }) {
     return;
   }
   if (resume && existsSync(PROGRESS)) for (const l of readText(PROGRESS).split("\n")) if (l.trim()) { try { const c = JSON.parse(l); prior.set(slug(c), c); } catch {} }
+  // The run's settings are its record: a resume with different settings is refused unless the change is accepted, and
+  // then the change is written into metadata.json, dated (2026-12-24).
+  const live = { readerModel, adjudicatorModel, checkerPath, skillsDir, skillsCommit };
+  const gate = resumeGate({ OUT, live, resume, accept: flag("accept-changed-settings"), cellsBefore: prior.size, name, runLabel });
+  if (!gate.ok) { console.error(gate.message); process.exit(1); }
+  if (gate.message) console.log(gate.message);
   const todo = cells.filter((c) => !prior.has(`${c.arm.id}__${c.task.id}__iter${c.iteration}`));
   if (resume) console.log(`resume:   ${prior.size} cells recorded; running ${todo.length}.`);
 
@@ -693,6 +699,49 @@ export function recordedStamp(OUT, live) {
   return { values, recorded: true, differs };
 }
 
+function readMeta(file) {
+  if (!existsSync(file)) return null;
+  try { return JSON.parse(readText(file)); } catch { return null; }
+}
+const stampOf = (m) => ({
+  readerModel: m.models ? m.models.reader : undefined,
+  adjudicatorModel: m.models ? m.models.adjudicator : undefined,
+  checkerPath: m.checker,
+  skillsDir: m.skills ? m.skills.dir : undefined,
+  skillsCommit: m.skills ? m.skills.commit : undefined,
+});
+
+// Each setting whose live value differs from the run's record, as { setting, from, to }.
+export function settingChanges(record, live) {
+  return Object.keys(live).filter((k) => record[k] !== undefined && live[k] !== record[k])
+    .map((k) => ({ setting: k, from: record[k], to: live[k] }));
+}
+
+// Before a run's cells: a fresh run writes its settings into metadata.json at once, so that a later --resume has a
+// record to compare with even if the run is killed before it finishes. A --resume compares the live settings with that
+// record and refuses on any difference, naming each, unless `accept` (--accept-changed-settings) is given; then each
+// change is appended to the record's `setting_changes`, dated, with the number of cells already recorded.
+export function resumeGate({ OUT, live, resume, accept, cellsBefore, name, runLabel }) {
+  const file = path.join(OUT, "metadata.json");
+  const meta = readMeta(file);
+  if (!meta) {
+    writeFileSync(file, JSON.stringify({ gauntlet: name, run_label: runLabel,
+      models: { reader: live.readerModel, adjudicator: live.adjudicatorModel }, checker: live.checkerPath,
+      skills: { dir: live.skillsDir, commit: live.skillsCommit }, started: new Date().toISOString(), stopped: null,
+      cells: [] }, null, 2) + "\n");
+    return { ok: true, message: resume ? `note:     ${file} held no record; the live settings are recorded from this pass on` : "" };
+  }
+  if (!resume) return { ok: true, message: "" };
+  const changes = settingChanges(stampOf(meta), live);
+  if (!changes.length) return { ok: true, message: "" };
+  const named = changes.map((c) => `${c.setting} ${JSON.stringify(c.from)} -> ${JSON.stringify(c.to)}`).join("; ");
+  if (!accept) return { ok: false, message: `refusing to resume: the live settings differ from the run's record (${named}). Restore them, or pass --accept-changed-settings to record the change in metadata.json.` };
+  const at = new Date().toISOString();
+  meta.setting_changes = [...(meta.setting_changes || []), ...changes.map((c) => ({ ...c, at, cells_before: cellsBefore }))];
+  writeFileSync(file, JSON.stringify(meta, null, 2) + "\n");
+  return { ok: true, message: `note:     settings changed on resume, recorded in metadata.json: ${named}` };
+}
+
 export function writeReport({ OUT, name, runLabel, tasks, arms, results, readerModel, adjudicatorModel, checkerPath, iterations, skillsDir, skillsCommit, stopped }) {
   const seconds = results.filter((r) => r.second_adjudication);
   const sum = (k) => results.reduce((t, r) => t + (typeof r[k] === "number" ? r[k] : 0), 0);
@@ -720,7 +769,12 @@ export function writeReport({ OUT, name, runLabel, tasks, arms, results, readerM
     ...rows.map((r) => `| ${r.task} | ${r.cls} | ${r.depth} | ${r.arm} | ${r.runs} | ${r.timeouts || ""} | ${r.found} | ${r.worst} | ${r.fa} | ${r.other} | ${r.tool} |`),
     "", "Runs that named a path outside their workspace are excluded above and listed in metadata.json. Transcripts, findings and adjudications: `logs/`.", ""].join("\n");
   writeFileSync(path.join(OUT, "report.md"), md);
-  writeFileSync(path.join(OUT, "metadata.json"), JSON.stringify({ gauntlet: name, run_label: runLabel, models: { reader: readerModel, adjudicator: adjudicatorModel }, checker: checkerPath, skills: { dir: skillsDir, commit: skillsCommit }, stopped, cells: results }, null, 2) + "\n");
+  // Kept from the record: when the run started, and every accepted change of settings.
+  const before = readMeta(path.join(OUT, "metadata.json")) || {};
+  const kept = {};
+  if (before.started) kept.started = before.started;
+  if (before.setting_changes) kept.setting_changes = before.setting_changes;
+  writeFileSync(path.join(OUT, "metadata.json"), JSON.stringify({ gauntlet: name, run_label: runLabel, models: { reader: readerModel, adjudicator: adjudicatorModel }, checker: checkerPath, skills: { dir: skillsDir, commit: skillsCommit }, ...kept, stopped, cells: results }, null, 2) + "\n");
   console.log(`\nWrote ${OUT}/{report.md, metadata.json}`);
 }
 
