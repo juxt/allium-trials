@@ -1,0 +1,15 @@
+Apache Fineract
+Copyright 2008-2025 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/).
+
+---
+
+This directory is a derived work of Apache Fineract, cut from the Apache Fineract source tree at commit
+a8ba79d19 (2026-02-18) for the Allium change-over-time gauntlet. The cut keeps the loan slice (repayment allocation,
+the progressive schedule and EMI calculation, re-age, re-amortisation, reschedule, charge-off and the domain types
+they need) and replaces Fineract's server, database and Spring wiring with in-memory stand-ins. CUT.md lists every
+file taken and every change made. Files under org/apache/fineract/inmemory and the test kit under
+src/test/java/org/apache/fineract/inmemory are new; they are licensed under the Apache License, Version 2.0, as the
+rest of this directory is.
