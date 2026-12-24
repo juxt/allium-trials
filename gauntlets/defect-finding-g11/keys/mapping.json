@@ -114,5 +114,34 @@
     "bugs": [
       "D1 deep"
     ]
+  },
+  "task-17": {
+    "base": "payroll",
+    "variant": "never-deletes",
+    "kind": "b",
+    "bugs": []
+  },
+  "task-18": {
+    "base": "payroll",
+    "variant": "trusts-queue",
+    "kind": "a",
+    "bugs": [
+      "E1 shallow"
+    ]
+  },
+  "task-19": {
+    "base": "payroll",
+    "variant": "trusts-queue-deletes-first",
+    "kind": "a",
+    "bugs": [
+      "E1 shallow",
+      "E2 shallow"
+    ]
+  },
+  "task-20": {
+    "base": "payroll",
+    "variant": "conventional",
+    "kind": "control",
+    "bugs": []
   }
 }

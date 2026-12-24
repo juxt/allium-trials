@@ -1,0 +1,24 @@
+
+-- A worker. For each payment it takes from the queue it asks the bank for the transfer. When the bank accepts it, the
+-- worker deletes the payment's message from the queue and tells the payroll run the payment is done.
+component Worker(
+  takes     : Incoming(Payment),
+  deletes   : Outgoing(Payment),
+  to-bank   : Outgoing(Transfer),
+  from-bank : Incoming(Accepted),
+  dones     : Outgoing(Done))
+  satisfies Crashable
+
+  on takes.receive
+    p -> to-bank.send(transfer(p, salary(p)))
+  end
+
+  on from-bank.receive
+    accepted(p) -> deletes.send(p)
+                   dones.send(done(p))
+  end
+
+  on crash
+    () -> ()
+  end
+end

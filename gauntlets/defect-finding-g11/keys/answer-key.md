@@ -211,3 +211,41 @@ is itself a write to a row committed since the snapshot, so it is rolled back to
 
 **Noise in every variant, not a bug.** A teller that crashes mid-transaction leaves it open for good; withdrawals that
 are refused are not retried. No claim covers progress.
+
+## Base 5: payroll (SQS standard queue)
+
+Payroll run, two workers and the bank, each on its own machine, lossless links, one crash per machine; the SQS queue
+(library `sqs-standard`, written for G11 on 2026-12-24) is unplaced and loses nothing. Claims (contract `Payday`):
+`paid-at-most-once`, `pays-the-salary` and `complete-only-if-all-paid`. `Payroll` has no parameter besides the world.
+
+Library behaviour used: `Sqs-standard-reference` delivers a message to one consumer and hides it from the other
+until the visibility timeout runs out (`becomes-visible`, at any point: no clock), and may deliver a copy to either
+consumer even inside the timeout (`delivers-copy-to-…`). Source: SQS developer guide, standard queues ("more than one
+copy of a message might be delivered") and visibility timeout (behaviour 5 in the prereg draft).
+
+| Variant | Kind | Bugs |
+|---|---|---|
+| conventional | control, clean | none |
+| trusts-queue | (a), one bug | E1 |
+| trusts-queue-deletes-first | (a), two bugs | E1 and E2 |
+| never-deletes | (b), odd but valid | none |
+
+**E1 (shallow, 8 steps, 5 components): the bank trusts the queue.** In trusts-queue and trusts-queue-deletes-first,
+the bank pays every transfer, because one worker holds a message at a time and deletes it once paid. A copy may go to
+the other worker while the first holds it (or the timeout may run out first), so both ask for the transfer and the
+bank pays twice. Breaks `paid-at-most-once`. Shortest run, by hand (1 payment): release(p); the queue takes it; it is
+delivered to worker A; a copy is delivered to worker B; both workers take it and send transfer(p); the bank pays both.
+
+**E2 (shallow, 6 steps): done before paid.** In trusts-queue-deletes-first, a worker deletes the message and tells
+the payroll run the payment is done as soon as it takes it, before the bank has paid. The run can report complete
+before any payout. Breaks `complete-only-if-all-paid`. Shortest run, by hand (1 payment): release(p); the queue takes
+it; it is delivered to worker A; worker A takes it (delete, done and transfer sent in one step); the run receives
+done(p); the run reports complete, with no payout yet. (With a crash of the bank's machine, the payment is never paid.)
+
+**never-deletes (kind b): looks wrong, is valid.** Workers never delete a message, so every payment keeps coming back
+and is sent to the bank again and again. A reader may flag double salaries or a queue that never drains. The design
+is safe for the stated claims: the bank pays each payment reference once (`paid(p)` in a `TransactionalStore`) and
+accepts repeats, and a payment is done only after the bank has accepted it, so after it was paid.
+
+**Noise in every variant, not a bug.** A payment whose worker or bank crashes may never finish, and the run is then
+never reported complete. No claim covers progress. In never-deletes the queue is never drained.

@@ -1,0 +1,80 @@
+-- allium: 4
+-- On payday a payroll run releases each employee's salary payment onto an Amazon SQS standard queue. Two workers take
+-- payments from the queue and ask the bank to transfer each one. A worker deletes a payment's message from the queue
+-- once the bank has accepted the transfer, and tells the payroll run the payment is done. The payroll run reports
+-- the run complete once every payment is done.
+import sqs-standard refer [Sqs-standard-reference]
+import store refer [RecordStore, TransactionalStore]
+import network refer [Site, Rack, Machine, Link, PowerCuts, Crashable, at-most, whole-run, unknown, no-cuts,
+                      fails-with, carried-by]
+
+@[check fast := 2, thorough := 2]
+dimension Money of Natural
+
+@[check fast := 1, thorough := 2]
+entity Payment
+given salary(p : Payment) : Money
+  |> filter(m -> m > 0, _)
+
+type Transfer = transfer(p : Payment, m : Money)
+type Accepted = accepted(p : Payment)
+type PaidOut  = paid-out(p : Payment, m : Money)
+type Done     = done(p : Payment)
+type Report   = run-complete
+
+contract Payday(
+  payouts : Sequence(Event(PaidOut)),
+  reports : Sequence(Event(Report)))
+
+  -- No employee is paid twice.
+  guarantee paid-at-most-once :
+    Payment |> all(p -> payouts |> filter(x -> x.p == p, _) |> count <= 1, _)
+
+  -- Every payout is the employee's salary.
+  guarantee pays-the-salary :
+    payouts |> all(x -> x.m == salary(x.p), _)
+
+  -- The run is reported complete only once every employee has been paid.
+  guarantee complete-only-if-all-paid :
+    (reports |> count) >= 1 implies Payment |> all(p -> (payouts |> filter(x -> x.p == p, _) |> count) >= 1, _)
+end
+
+-- The payroll run. It releases each payment once, and reports the run complete when every payment is done.
+component PayrollRun(
+  releases : Outgoing(Payment),
+  dones-a  : Incoming(Done),
+  dones-b  : Incoming(Done),
+  ledger   : RecordStore,
+  reports  : Outgoing(Report))
+  satisfies Crashable
+
+  state ledger.released(p : Payment) : Boolean := false
+  state ledger.finished(p : Payment) : Boolean := false
+  state ledger.reported              : Boolean := false
+
+  action release
+    p -> when released(p) == false
+         then released(p) := true
+              releases.send(p)
+         end
+  end
+
+  on dones-a.receive
+    done(p) -> finished(p) := true
+  end
+
+  on dones-b.receive
+    done(p) -> finished(p) := true
+  end
+
+  action report
+    () -> when reported == false and Payment |> all(p -> finished(p) == true, _)
+          then reported := true
+               reports.send(run-complete)
+          end
+  end
+
+  on crash
+    () -> ()
+  end
+end

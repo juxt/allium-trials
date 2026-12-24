@@ -1,0 +1,208 @@
+-- allium: 4
+-- On payday a payroll run releases each employee's salary payment onto an Amazon SQS standard queue. Two workers take
+-- payments from the queue and ask the bank to transfer each one. A worker deletes a payment's message from the queue
+-- once the bank has accepted the transfer, and tells the payroll run the payment is done. The payroll run reports
+-- the run complete once every payment is done.
+import sqs-standard refer [Sqs-standard-reference]
+import store refer [RecordStore, TransactionalStore]
+import network refer [Site, Rack, Machine, Link, PowerCuts, Crashable, at-most, whole-run, unknown, no-cuts,
+                      fails-with, carried-by]
+
+@[check fast := 2, thorough := 2]
+dimension Money of Natural
+
+@[check fast := 1, thorough := 2]
+entity Payment
+given salary(p : Payment) : Money
+  |> filter(m -> m > 0, _)
+
+type Transfer = transfer(p : Payment, m : Money)
+type Accepted = accepted(p : Payment)
+type PaidOut  = paid-out(p : Payment, m : Money)
+type Done     = done(p : Payment)
+type Report   = run-complete
+
+contract Payday(
+  payouts : Sequence(Event(PaidOut)),
+  reports : Sequence(Event(Report)))
+
+  -- No employee is paid twice.
+  guarantee paid-at-most-once :
+    Payment |> all(p -> payouts |> filter(x -> x.p == p, _) |> count <= 1, _)
+
+  -- Every payout is the employee's salary.
+  guarantee pays-the-salary :
+    payouts |> all(x -> x.m == salary(x.p), _)
+
+  -- The run is reported complete only once every employee has been paid.
+  guarantee complete-only-if-all-paid :
+    (reports |> count) >= 1 implies Payment |> all(p -> (payouts |> filter(x -> x.p == p, _) |> count) >= 1, _)
+end
+
+-- The payroll run. It releases each payment once, and reports the run complete when every payment is done.
+component PayrollRun(
+  releases : Outgoing(Payment),
+  dones-a  : Incoming(Done),
+  dones-b  : Incoming(Done),
+  ledger   : RecordStore,
+  reports  : Outgoing(Report))
+  satisfies Crashable
+
+  state ledger.released(p : Payment) : Boolean := false
+  state ledger.finished(p : Payment) : Boolean := false
+  state ledger.reported              : Boolean := false
+
+  action release
+    p -> when released(p) == false
+         then released(p) := true
+              releases.send(p)
+         end
+  end
+
+  on dones-a.receive
+    done(p) -> finished(p) := true
+  end
+
+  on dones-b.receive
+    done(p) -> finished(p) := true
+  end
+
+  action report
+    () -> when reported == false and Payment |> all(p -> finished(p) == true, _)
+          then reported := true
+               reports.send(run-complete)
+          end
+  end
+
+  on crash
+    () -> ()
+  end
+end
+
+-- A worker. So that no other worker picks up a payment it is handling, it deletes the payment's message from the
+-- queue as soon as it takes it, tells the payroll run the payment is done, and then asks the bank for the transfer.
+component Worker(
+  takes     : Incoming(Payment),
+  deletes   : Outgoing(Payment),
+  to-bank   : Outgoing(Transfer),
+  from-bank : Incoming(Accepted),
+  dones     : Outgoing(Done))
+  satisfies Crashable
+
+  on takes.receive
+    p -> deletes.send(p)
+         dones.send(done(p))
+         to-bank.send(transfer(p, salary(p)))
+  end
+
+  on from-bank.receive
+    accepted(_) -> ()
+  end
+
+  on crash
+    () -> ()
+  end
+end
+
+-- The bank. It pays each transfer it is sent and accepts it. Each payment's message is held by one worker at a time
+-- under the queue's visibility timeout, and deleted once paid, so the bank does not look for repeats.
+component Bank(
+  from-a   : Incoming(Transfer),
+  from-b   : Incoming(Transfer),
+  to-a     : Outgoing(Accepted),
+  to-b     : Outgoing(Accepted),
+  book     : RecordStore,
+  payouts  : Outgoing(PaidOut))
+  satisfies Crashable
+
+  state book.paid(p : Payment) : Boolean := false
+
+  on from-a.receive
+    transfer(p, m) -> paid(p) := true
+                      payouts.send(paid-out(p, m))
+                      to-a.send(accepted(p))
+  end
+
+  on from-b.receive
+    transfer(p, m) -> paid(p) := true
+                      payouts.send(paid-out(p, m))
+                      to-b.send(accepted(p))
+  end
+
+  on crash
+    () -> ()
+  end
+end
+
+given payroll-site : Site
+given worker-a-site : Site
+given worker-b-site : Site
+given bank-site    : Site
+given rack-a       : Rack
+given rack-b       : Rack
+given rack-c       : Rack
+given rack-d       : Rack
+
+type World = world(
+  payroll-machine  : Machine,
+  worker-a-machine : Machine,
+  worker-b-machine : Machine,
+  bank-machine     : Machine,
+  a-to-bank        : Link,
+  bank-to-a        : Link,
+  b-to-bank        : Link,
+  bank-to-b        : Link,
+  a-to-payroll     : Link,
+  b-to-payroll     : Link,
+  power            : PowerCuts)
+
+-- The queue service is not placed on a machine of this world: the library's queue does not lose a message it has
+-- accepted.
+component Payroll(world : World)
+  satisfies Payday(payouts := payouts.sent, reports := reports.sent)
+
+  releases   = queue(Payment, capacity := bounded(2))
+  to-a       = queue(Payment, capacity := bounded(2))
+  to-b       = queue(Payment, capacity := bounded(2))
+  deletes-a  = queue(Payment, capacity := bounded(2))
+  deletes-b  = queue(Payment, capacity := bounded(2))
+  a-requests = queue(Transfer, capacity := bounded(2)) |> carried-by(world.a-to-bank, _)
+  a-answers  = queue(Accepted, capacity := bounded(2)) |> carried-by(world.bank-to-a, _)
+  b-requests = queue(Transfer, capacity := bounded(2)) |> carried-by(world.b-to-bank, _)
+  b-answers  = queue(Accepted, capacity := bounded(2)) |> carried-by(world.bank-to-b, _)
+  dones-a    = queue(Done, capacity := bounded(2)) |> carried-by(world.a-to-payroll, _)
+  dones-b    = queue(Done, capacity := bounded(2)) |> carried-by(world.b-to-payroll, _)
+  payouts    = queue(PaidOut, capacity := unbounded)
+  reports    = queue(Report, capacity := unbounded)
+
+  ledger = TransactionalStore |> fails-with(world.payroll-machine, _)
+  book   = TransactionalStore |> fails-with(world.bank-machine, _)
+
+  payments = Sqs-standard-reference(Message := Payment, sends := releases, to-first := to-a, to-second := to-b,
+                                    deletes-first := deletes-a, deletes-second := deletes-b)
+
+  run      = PayrollRun(releases := releases, dones-a := dones-a, dones-b := dones-b, ledger := ledger,
+                        reports := reports) |> fails-with(world.payroll-machine, _)
+  worker-a = Worker(takes := to-a, deletes := deletes-a, to-bank := a-requests, from-bank := a-answers,
+                    dones := dones-a) |> fails-with(world.worker-a-machine, _)
+  worker-b = Worker(takes := to-b, deletes := deletes-b, to-bank := b-requests, from-bank := b-answers,
+                    dones := dones-b) |> fails-with(world.worker-b-machine, _)
+  bank     = Bank(from-a := a-requests, from-b := b-requests, to-a := a-answers, to-b := b-answers, book := book,
+                  payouts := payouts) |> fails-with(world.bank-machine, _)
+end
+
+def payday = world(
+  payroll-machine  := Machine(payroll-site, rack := rack-a, crashes := at-most(1, whole-run), restart := unknown),
+  worker-a-machine := Machine(worker-a-site, rack := rack-b, crashes := at-most(1, whole-run), restart := unknown),
+  worker-b-machine := Machine(worker-b-site, rack := rack-c, crashes := at-most(1, whole-run), restart := unknown),
+  bank-machine     := Machine(bank-site, rack := rack-d, crashes := at-most(1, whole-run), restart := unknown),
+  a-to-bank        := Link(worker-a-site, bank-site, loss := at-most(0, whole-run)),
+  bank-to-a        := Link(bank-site, worker-a-site, loss := at-most(0, whole-run)),
+  b-to-bank        := Link(worker-b-site, bank-site, loss := at-most(0, whole-run)),
+  bank-to-b        := Link(bank-site, worker-b-site, loss := at-most(0, whole-run)),
+  a-to-payroll     := Link(worker-a-site, payroll-site, loss := at-most(0, whole-run)),
+  b-to-payroll     := Link(worker-b-site, payroll-site, loss := at-most(0, whole-run)),
+  power            := no-cuts)
+
+@[check fast := 12, thorough := 22]
+def production = Payroll(world := payday)

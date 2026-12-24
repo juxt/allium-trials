@@ -1,0 +1,6 @@
+{
+  "id": "task-17",
+  "spec_file": "spec.allium",
+  "libraries": ["log", "network", "sqs-standard", "store", "time"],
+  "scopes": ["fast", "thorough"]
+}

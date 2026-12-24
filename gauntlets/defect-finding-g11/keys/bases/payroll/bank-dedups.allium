@@ -1,0 +1,38 @@
+
+-- The bank. Each transfer carries the payment as its reference. The bank pays a reference once: a transfer whose
+-- reference it has already paid is accepted again, and not paid again.
+component Bank(
+  from-a   : Incoming(Transfer),
+  from-b   : Incoming(Transfer),
+  to-a     : Outgoing(Accepted),
+  to-b     : Outgoing(Accepted),
+  book     : RecordStore,
+  payouts  : Outgoing(PaidOut))
+  satisfies Crashable
+
+  state book.paid(p : Payment) : Boolean := false
+
+  on from-a.receive
+    transfer(p, m) ->
+      match paid(p) == true
+        true  -> to-a.send(accepted(p))
+        false -> paid(p) := true
+                 payouts.send(paid-out(p, m))
+                 to-a.send(accepted(p))
+      end
+  end
+
+  on from-b.receive
+    transfer(p, m) ->
+      match paid(p) == true
+        true  -> to-b.send(accepted(p))
+        false -> paid(p) := true
+                 payouts.send(paid-out(p, m))
+                 to-b.send(accepted(p))
+      end
+  end
+
+  on crash
+    () -> ()
+  end
+end
