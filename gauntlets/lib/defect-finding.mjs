@@ -183,7 +183,8 @@ export async function runDefectFinding({ ROOT, name, cfg, argv }) {
   // --report-only: rebuild the report from progress.jsonl (for example after two arms ran side by side).
   if (flag("report-only")) {
     if (existsSync(PROGRESS)) for (const l of readText(PROGRESS).split("\n")) if (l.trim()) { try { const c = JSON.parse(l); prior.set(slug(c), c); } catch {} }
-    writeReport({ OUT, name, runLabel, tasks, arms, results: [...prior.values()], readerModel, adjudicatorModel, checkerPath, iterations, skillsDir, skillsCommit, stopped: null });
+    const stamp = recordedStamp(OUT, { readerModel, adjudicatorModel, checkerPath, skillsDir, skillsCommit });
+    writeReport({ OUT, name, runLabel, tasks, arms, results: [...prior.values()], iterations, stopped: null, ...stamp.values });
     return;
   }
   if (resume && existsSync(PROGRESS)) for (const l of readText(PROGRESS).split("\n")) if (l.trim()) { try { const c = JSON.parse(l); prior.set(slug(c), c); } catch {} }
@@ -227,7 +228,9 @@ export async function runDefectFinding({ ROOT, name, cfg, argv }) {
   if (flag("readjudicate")) {
     const cells = await readjudicate({ OUT, tasks, profile, model: adjudicatorModel, secondShare });
     rmSync(profileDir, { recursive: true, force: true }); rmSync(WS_PARENT, { recursive: true, force: true });
-    writeReport({ OUT, name, runLabel, tasks, arms, results: cells, readerModel, adjudicatorModel, checkerPath, iterations, skillsDir, skillsCommit, stopped: null });
+    // The re-adjudication's adjudicator is the live one; everything else is the run's own record.
+    const stamp = recordedStamp(OUT, { readerModel, adjudicatorModel, checkerPath, skillsDir, skillsCommit });
+    writeReport({ OUT, name, runLabel, tasks, arms, results: cells, iterations, stopped: null, ...stamp.values, adjudicatorModel });
     return;
   }
   let done = 0, stopped = null;
@@ -665,7 +668,32 @@ export function scoreLedger(ledger, key) {
 
 // ---------- report ----------
 
-function writeReport({ OUT, name, runLabel, tasks, arms, results, readerModel, adjudicatorModel, checkerPath, iterations, skillsDir, skillsCommit, stopped }) {
+// What a finished run was made with (reader and adjudicator models, checker, skill set and its commit) is the run's own
+// record, in its metadata.json. A pass that only rebuilds (--report-only) or re-adjudicates (--readjudicate) a run's
+// report reads that record and never stamps today's settings over it: on 2026-12-24 a report-only pass wrote the live
+// skills commit (dce09db) over run-001's 72a2cad. A run with no metadata.json yet (stopped before it wrote one) takes
+// the live settings, and says so. Each setting that differs from the record is reported, not applied.
+export function recordedStamp(OUT, live) {
+  const file = path.join(OUT, "metadata.json");
+  let m = null;
+  if (existsSync(file)) { try { m = JSON.parse(readText(file)); } catch { m = null; } }
+  if (!m) {
+    console.log(`note:     ${file} holds no record; the report is stamped with the live settings`);
+    return { values: { ...live }, recorded: false, differs: [] };
+  }
+  const values = {
+    readerModel: m.models && m.models.reader !== undefined ? m.models.reader : live.readerModel,
+    adjudicatorModel: m.models && m.models.adjudicator !== undefined ? m.models.adjudicator : live.adjudicatorModel,
+    checkerPath: m.checker !== undefined ? m.checker : live.checkerPath,
+    skillsDir: m.skills && m.skills.dir !== undefined ? m.skills.dir : live.skillsDir,
+    skillsCommit: m.skills && m.skills.commit !== undefined ? m.skills.commit : live.skillsCommit,
+  };
+  const differs = Object.keys(values).filter((k) => live[k] !== undefined && live[k] !== null && live[k] !== values[k]);
+  for (const k of differs) console.log(`note:     ${k} is ${JSON.stringify(live[k])} now; the run's record keeps ${JSON.stringify(values[k])}`);
+  return { values, recorded: true, differs };
+}
+
+export function writeReport({ OUT, name, runLabel, tasks, arms, results, readerModel, adjudicatorModel, checkerPath, iterations, skillsDir, skillsCommit, stopped }) {
   const seconds = results.filter((r) => r.second_adjudication);
   const sum = (k) => results.reduce((t, r) => t + (typeof r[k] === "number" ? r[k] : 0), 0);
   const unmetered = (k) => results.filter((r) => r.arm !== "tool-alone" && r[k] == null).length;
