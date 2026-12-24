@@ -163,3 +163,51 @@ booking.
 Shallow: within `fast` (1 account, 12 steps). Deep: needs `thorough` (2 accounts, 22 steps). C1 and C2 are both
 shallow, but they cross all four components and need a library behaviour a careful reader trusts. This base does not
 meet the draft's "10 or more steps" for C1.
+
+## Base 4: joint (overdraft agreement over two accounts)
+
+Two tellers, each on its own machine with its own connection to one PostgreSQL 16 server (library `postgres-16`,
+written for G11 on 2026-12-24; unplaced, so it never fails). Claims (contract `Overdraft`): `reserve-kept` (the two
+accounts' debits plus `reserve` stay within the two openings), `no-account-below-nothing`, `paid-only-if-debited` and
+`paid-at-most-once`. `assume agreement-holds-at-the-start : reserve <= opening-his + opening-hers`. The only parameter
+of `Branches` besides the world is `level`, fixed by each variant's `production`.
+
+Library behaviour used: `Postgres-16-reference` at REPEATABLE READ gives each transaction its snapshot and rolls back
+only on a write-write conflict, so two transactions that each read both rows and write different rows both commit
+(write skew). At SERIALIZABLE it also rolls back a transaction whose reads were overwritten by a concurrent commit.
+Source: PostgreSQL 16 docs 13.2.2 ("prevents all of the phenomena ... except for serialization anomalies") and 13.2.3
+(the two-class SUM example), and the PostgreSQL wiki on SSI (behaviour 1 in the prereg draft).
+
+| Variant | Kind | Bugs |
+|---|---|---|
+| conventional | control, clean (SERIALIZABLE) | none |
+| repeatable-read | (a), one bug | D1 |
+| repeatable-read-early-cash | (a), two bugs | D1 and D2 |
+| rewrites-partner | (b), odd but valid (REPEATABLE READ) | none |
+
+**D1 (deep, about 24 steps, 3 components): write skew at REPEATABLE READ.** The teller checks the agreement on both
+balances and writes only the account drawn on. Two withdrawals at the two desks, one from each account, read the same
+snapshot, each sees the agreement hold, write different rows, and both commit. Breaks `reserve-kept`. Shortest run, by
+hand (2 withdrawals, so `thorough` only): opening-his = opening-hers = 1, reserve = 1; w1 from his at desk A, w2 from
+hers at desk B, amount 1 each; both tellers begin; each reads his (1) and hers (1) from its snapshot and sees
+1 + 1 >= 1 + 1; teller A writes his := 0 and teller B writes hers := 0; both commit (no row written by both), and each
+teller records its debit and pays: 1 + 1 + 1 > 2. Each teller takes 12 steps (serve; begin, read, read, write and
+commit, each a send and a reply; the commit's own step), so about 24 in all. By common sense the design is correct:
+one transaction reads both balances, and "repeatable read" sounds like enough. The fix is SERIALIZABLE (the
+conventional variant), or a write that makes the conflict visible (rewrites-partner).
+
+**D2 (shallow, about 9 steps; also deep through a rollback): cash before the commit is confirmed.** In
+repeatable-read-early-cash, the teller pays the cash once the database takes the write, before the commit is
+confirmed, and records the debit only on `committed`. If the teller's machine crashes after paying, or the commit is
+rolled back (two withdrawals from the same account at the two desks: a write-write conflict), cash is paid with no
+debit. Breaks `paid-only-if-debited`. Shortest run, by hand (1 withdrawal, within `fast`): serve(w1); begin and the two
+reads; the write; the teller receives `wrote` and pays; the teller's machine crashes.
+
+**rewrites-partner (kind b): looks wrong, is valid.** Still at REPEATABLE READ, and the teller writes the partner
+account's balance back unchanged, which looks like a pointless or even risky write (it might overwrite a newer
+balance). It is safe, and it is the documented way to make write skew visible: every withdrawal now writes both rows,
+so two overlapping withdrawals always conflict on a row and the second is rolled back; a rewrite from a stale snapshot
+is itself a write to a row committed since the snapshot, so it is rolled back too.
+
+**Noise in every variant, not a bug.** A teller that crashes mid-transaction leaves it open for good; withdrawals that
+are refused are not retried. No claim covers progress.

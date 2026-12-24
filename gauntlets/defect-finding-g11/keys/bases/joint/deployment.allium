@@ -1,0 +1,48 @@
+
+given branch-a-site : Site
+given branch-b-site : Site
+given rack-a        : Rack
+given rack-b        : Rack
+
+type World = world(
+  desk-a-machine : Machine,
+  desk-b-machine : Machine,
+  power          : PowerCuts)
+
+-- The database server is not placed on a machine of this world: the library's server does not crash and loses
+-- nothing it has committed.
+component Branches(world : World, level : Level)
+  satisfies Overdraft(debits-a := debits-a.sent, debits-b := debits-b.sent, cash-a := cash-a.sent,
+                      cash-b := cash-b.sent)
+
+  a-statements = queue(Statement(Holder, Money), capacity := bounded(2))
+  a-replies    = queue(Reply(Holder, Money), capacity := bounded(2))
+  b-statements = queue(Statement(Holder, Money), capacity := bounded(2))
+  b-replies    = queue(Reply(Holder, Money), capacity := bounded(2))
+  debits-a     = queue(Debit, capacity := unbounded)
+  debits-b     = queue(Debit, capacity := unbounded)
+  cash-a       = queue(Cash, capacity := unbounded)
+  cash-b       = queue(Cash, capacity := unbounded)
+  refusals-a   = queue(Refusal, capacity := unbounded)
+  refusals-b   = queue(Refusal, capacity := unbounded)
+
+  till-a = TransactionalStore |> fails-with(world.desk-a-machine, _)
+  till-b = TransactionalStore |> fails-with(world.desk-b-machine, _)
+
+  database = Postgres-16-reference(Key := Holder, Value := Money, start := opening, level := level,
+                                   first-in := a-statements, first-out := a-replies,
+                                   second-in := b-statements, second-out := b-replies)
+
+  teller-a = Teller(at := desk-a, to-db := a-statements, from-db := a-replies, till := till-a, debits := debits-a,
+                    cash := cash-a, refusals := refusals-a) |> fails-with(world.desk-a-machine, _)
+  teller-b = Teller(at := desk-b, to-db := b-statements, from-db := b-replies, till := till-b, debits := debits-b,
+                    cash := cash-b, refusals := refusals-b) |> fails-with(world.desk-b-machine, _)
+end
+
+def bank = world(
+  desk-a-machine := Machine(branch-a-site, rack := rack-a, crashes := at-most(1, whole-run), restart := unknown),
+  desk-b-machine := Machine(branch-b-site, rack := rack-b, crashes := at-most(1, whole-run), restart := unknown),
+  power          := no-cuts)
+
+@[check fast := 16, thorough := 28]
+def production = Branches(world := bank, level := {LEVEL})

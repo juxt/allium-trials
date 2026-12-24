@@ -1,0 +1,6 @@
+{
+  "id": "task-14",
+  "spec_file": "spec.allium",
+  "libraries": ["log", "network", "postgres-16", "store", "time"],
+  "scopes": ["fast", "thorough"]
+}

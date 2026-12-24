@@ -116,7 +116,7 @@ names the gauntlet library that models the behaviour today, or says what is stil
 
 | # | Behaviour | Source | Library |
 |---|---|---|---|
-| 1 | PostgreSQL REPEATABLE READ allows serialization anomalies (write skew). The docs say business rules "are not likely to work correctly without careful use of explicit locks". SERIALIZABLE rolls one transaction back instead. | [PostgreSQL: Transaction Isolation §13.2.2-3](https://www.postgresql.org/docs/current/transaction-iso.html), [PostgreSQL wiki: SSI](https://wiki.postgresql.org/wiki/SSI) | missing (race-gallery `postgres-9-0`/`9-1` are drafts with placeholders) |
+| 1 | PostgreSQL REPEATABLE READ allows serialization anomalies (write skew). The docs say business rules "are not likely to work correctly without careful use of explicit locks". SERIALIZABLE rolls one transaction back instead. | [PostgreSQL: Transaction Isolation §13.2.2-3](https://www.postgresql.org/docs/current/transaction-iso.html), [PostgreSQL wiki: SSI](https://wiki.postgresql.org/wiki/SSI) | `postgres-16` (written for G11, 2026-12-24): `Postgres-16-reference` at `repeatable-read` or `serializable`, two connections; simplifications stated in its source |
 | 2 | MySQL InnoDB REPEATABLE READ: the snapshot applies to SELECT only. An UPDATE or DELETE acts on the newest committed rows, which the same transaction's SELECT cannot see. | [MySQL 8.0: Consistent Nonlocking Reads](https://dev.mysql.com/doc/refman/8.0/en/innodb-consistent-read.html) | missing |
 | 3 | Kafka consumer groups are at-least-once. After a crash or rebalance, the new owner resumes from the last committed offset and repeats work done after it. A consumer that does not poll within `max.poll.interval.ms` leaves the group, and its later commit fails. | [KafkaConsumer javadoc (3.7)](https://kafka.apache.org/37/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html) | `log`: `OrderedLog.resumes(c, p, o)` |
 | 4 | Kafka consumers read uncommitted transactional records by default (`isolation.level=read_uncommitted`). | [Kafka consumer configs: isolation.level](https://kafka.apache.org/documentation/#consumerconfigs_isolation.level) | missing |
@@ -140,9 +140,11 @@ Kind-(b) designs that these behaviours make valid:
 
 ## First bases
 
-Planted from behaviours the current libraries model: 3 (rebalance redelivery), 7 (disk writes land late and out of
-order), 11 and 15 (lease and clock). Bases that need missing library behaviours (1, 2, 5, 9 and 10) need their library
-components first, each with its source, before a base can use them.
+Planted on 2026-12-23 and 24 (allium-trials 4a33519, 33c727f, 7dc7e6e and the joint base after them): acquiring
+(behaviour 7), payouts (a cache that evicts and loses writes, the library's Redis sources), interest (behaviours 11
+and 12, with Go's `time.Timer.Stop` as source) and joint (behaviour 1, on the new `postgres-16` library). Its write
+skew is the first deep bug that meets "10 steps or more": about 24 steps across three components. The tasks are 214
+to 264 lines, below the 300 to 600 this draft asks for. Behaviours 2, 5, 9 and 10 still need library components.
 
 ## What this draft does not decide
 

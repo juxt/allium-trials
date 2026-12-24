@@ -1,0 +1,232 @@
+-- allium: 4
+-- A couple hold two accounts, `his` and `hers`, under one overdraft agreement: either account may be drawn down to
+-- nothing, as long as the two together keep at least `reserve`. Two branch tellers pay out cash withdrawals from
+-- either account. Each teller has its own connection to the bank's PostgreSQL database and checks the agreement in one
+-- transaction: it reads both balances, and debits the account drawn on only if the agreement still holds after the
+-- withdrawal. The cash is paid once the debit is recorded.
+import postgres-16 refer [Postgres-16-reference, Level, Statement, Reply, repeatable-read, serializable, begin, read,
+                          write, commit, began, value-of, wrote, committed, rolled-back]
+import store refer [RecordStore, TransactionalStore]
+import network refer [Site, Rack, Machine, Link, PowerCuts, Crashable, at-most, whole-run, unknown, no-cuts,
+                      fails-with, carried-by]
+
+@[check fast := 2, thorough := 2]
+dimension Money of Natural
+
+type Holder = his | hers
+type Desk   = desk-a | desk-b
+
+@[check fast := 1, thorough := 2]
+entity Withdrawal
+given account(w : Withdrawal) : Holder
+given desk(w : Withdrawal)    : Desk
+given amount(w : Withdrawal)  : Money
+  |> filter(m -> m > 0, _)
+
+-- What each account holds when the day starts, and what the two must keep together.
+given opening-his  : Money
+given opening-hers : Money
+given reserve      : Money
+
+assume agreement-holds-at-the-start : reserve <= opening-his + opening-hers
+
+def opening(h : Holder) : Money =
+  match h
+    his  -> opening-his
+    hers -> opening-hers
+  end
+
+def nothing : Money = 0
+
+type Debit   = debited(w : Withdrawal, h : Holder, m : Money)
+type Cash    = paid(w : Withdrawal, m : Money)
+type Refusal = refused(w : Withdrawal)
+
+def drawn(h : Sequence(Event(Debit))) : Money =
+  h |> map(d -> d.m, _) |> reduce(nothing, (s, m) -> s + m, _)
+
+def drawn-from(h : Sequence(Event(Debit)), a : Holder) : Money =
+  h |> filter(d -> d.h == a, _) |> map(d -> d.m, _) |> reduce(nothing, (s, m) -> s + m, _)
+
+contract Overdraft(
+  debits-a : Sequence(Event(Debit)),
+  debits-b : Sequence(Event(Debit)),
+  cash-a   : Sequence(Event(Cash)),
+  cash-b   : Sequence(Event(Cash)))
+
+  -- The two accounts together always keep the reserve.
+  guarantee reserve-kept :
+    drawn(debits-a) + drawn(debits-b) + reserve <= opening-his + opening-hers
+
+  -- Neither account is drawn below nothing.
+  guarantee no-account-below-nothing :
+    Holder |> all(a -> drawn-from(debits-a, a) + drawn-from(debits-b, a) <= opening(a), _)
+
+  -- Cash is paid out only for a withdrawal that was debited.
+  guarantee paid-only-if-debited :
+    cash-a |> all(c -> (debits-a |> filter(d -> d.w == c.w, _) |> count) >= 1, _)
+    and cash-b |> all(c -> (debits-b |> filter(d -> d.w == c.w, _) |> count) >= 1, _)
+
+  -- A withdrawal is paid at most once.
+  guarantee paid-at-most-once :
+    Withdrawal |> all(w -> (cash-a |> filter(c -> c.w == w, _) |> count)
+                           + (cash-b |> filter(c -> c.w == w, _) |> count) <= 1, _)
+end
+
+type Phase = free | beginning | reading-his | reading-hers | writing-own | writing-other | committing | closing
+
+def own(h : Holder, his-v : Money, hers-v : Money) : Money =
+  match h
+    his  -> his-v
+    hers -> hers-v
+  end
+
+-- A teller at one desk. It serves one withdrawal at a time, in one transaction: read both balances, check the
+-- agreement, write the new balance of the account drawn on, and commit. To keep the queue moving, it pays the cash
+-- once the database has taken the write, while the commit goes through, and records the debit once the commit is
+-- confirmed. A withdrawal the agreement does not allow, or whose transaction is rolled back, is refused.
+component Teller(
+  at       : Desk,
+  to-db    : Outgoing(Statement(Holder, Money)),
+  from-db  : Incoming(Reply(Holder, Money)),
+  till     : RecordStore,
+  debits   : Outgoing(Debit),
+  cash     : Outgoing(Cash),
+  refusals : Outgoing(Refusal))
+  satisfies Crashable
+
+  state till.phase                    : Phase       := free
+  state till.current                  : Withdrawal? := none
+  state till.his-balance              : Money       := 0
+  state till.hers-balance             : Money       := 0
+  state till.served(w : Withdrawal)   : Boolean     := false
+
+  action serve
+    w -> when phase == free and desk(w) == at and served(w) == false
+         then served(w) := true
+              current := some(w)
+              phase := beginning
+              to-db.send(begin)
+         end
+  end
+
+  on from-db.receive
+    r ->
+      match r
+        began ->
+          match phase
+            beginning -> phase := reading-his
+                         to-db.send(read(his))
+            _         -> ()
+          end
+        value-of(_, v) ->
+          match phase
+            reading-his  -> his-balance := v
+                            phase := reading-hers
+                            to-db.send(read(hers))
+            reading-hers ->
+              hers-balance := v
+              match current
+                some(w) ->
+                  match his-balance + v >= reserve + amount(w) and own(account(w), his-balance, v) >= amount(w)
+                    true  -> phase := writing-own
+                             to-db.send(write(account(w), own(account(w), his-balance, v) - amount(w)))
+                    false -> phase := closing
+                             refusals.send(refused(w))
+                             to-db.send(commit)
+                  end
+                none    -> ()
+              end
+            _            -> ()
+          end
+        wrote(_) ->
+          match phase
+            writing-own -> phase := committing
+                           match current
+                             some(w) -> cash.send(paid(w, amount(w)))
+                             none    -> ()
+                           end
+                           to-db.send(commit)
+            _           -> ()
+          end
+        committed ->
+          match phase
+            committing ->
+              match current
+                some(w) -> debits.send(debited(w, account(w), amount(w)))
+                none    -> ()
+              end
+              phase := free
+              current := none
+            closing    -> phase := free
+                          current := none
+            _          -> ()
+          end
+        rolled-back ->
+          match phase
+            free    -> ()
+            closing -> phase := free
+                       current := none
+            _       ->
+              match current
+                some(w) -> refusals.send(refused(w))
+                none    -> ()
+              end
+              phase := free
+              current := none
+          end
+      end
+  end
+
+  on crash
+    () -> ()
+  end
+end
+
+given branch-a-site : Site
+given branch-b-site : Site
+given rack-a        : Rack
+given rack-b        : Rack
+
+type World = world(
+  desk-a-machine : Machine,
+  desk-b-machine : Machine,
+  power          : PowerCuts)
+
+-- The database server is not placed on a machine of this world: the library's server does not crash and loses
+-- nothing it has committed.
+component Branches(world : World, level : Level)
+  satisfies Overdraft(debits-a := debits-a.sent, debits-b := debits-b.sent, cash-a := cash-a.sent,
+                      cash-b := cash-b.sent)
+
+  a-statements = queue(Statement(Holder, Money), capacity := bounded(2))
+  a-replies    = queue(Reply(Holder, Money), capacity := bounded(2))
+  b-statements = queue(Statement(Holder, Money), capacity := bounded(2))
+  b-replies    = queue(Reply(Holder, Money), capacity := bounded(2))
+  debits-a     = queue(Debit, capacity := unbounded)
+  debits-b     = queue(Debit, capacity := unbounded)
+  cash-a       = queue(Cash, capacity := unbounded)
+  cash-b       = queue(Cash, capacity := unbounded)
+  refusals-a   = queue(Refusal, capacity := unbounded)
+  refusals-b   = queue(Refusal, capacity := unbounded)
+
+  till-a = TransactionalStore |> fails-with(world.desk-a-machine, _)
+  till-b = TransactionalStore |> fails-with(world.desk-b-machine, _)
+
+  database = Postgres-16-reference(Key := Holder, Value := Money, start := opening, level := level,
+                                   first-in := a-statements, first-out := a-replies,
+                                   second-in := b-statements, second-out := b-replies)
+
+  teller-a = Teller(at := desk-a, to-db := a-statements, from-db := a-replies, till := till-a, debits := debits-a,
+                    cash := cash-a, refusals := refusals-a) |> fails-with(world.desk-a-machine, _)
+  teller-b = Teller(at := desk-b, to-db := b-statements, from-db := b-replies, till := till-b, debits := debits-b,
+                    cash := cash-b, refusals := refusals-b) |> fails-with(world.desk-b-machine, _)
+end
+
+def bank = world(
+  desk-a-machine := Machine(branch-a-site, rack := rack-a, crashes := at-most(1, whole-run), restart := unknown),
+  desk-b-machine := Machine(branch-b-site, rack := rack-b, crashes := at-most(1, whole-run), restart := unknown),
+  power          := no-cuts)
+
+@[check fast := 16, thorough := 28]
+def production = Branches(world := bank, level := repeatable-read)

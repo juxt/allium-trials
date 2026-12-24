@@ -1,0 +1,104 @@
+
+def own(h : Holder, his-v : Money, hers-v : Money) : Money =
+  match h
+    his  -> his-v
+    hers -> hers-v
+  end
+
+-- A teller at one desk. It serves one withdrawal at a time, in one transaction: read both balances, check the
+-- agreement, write the new balance of the account drawn on, and commit. Once the commit is confirmed, it records the
+-- debit and pays the cash. A withdrawal the agreement does not allow, or whose transaction is rolled back, is refused.
+component Teller(
+  at       : Desk,
+  to-db    : Outgoing(Statement(Holder, Money)),
+  from-db  : Incoming(Reply(Holder, Money)),
+  till     : RecordStore,
+  debits   : Outgoing(Debit),
+  cash     : Outgoing(Cash),
+  refusals : Outgoing(Refusal))
+  satisfies Crashable
+
+  state till.phase                    : Phase       := free
+  state till.current                  : Withdrawal? := none
+  state till.his-balance              : Money       := 0
+  state till.hers-balance             : Money       := 0
+  state till.served(w : Withdrawal)   : Boolean     := false
+
+  action serve
+    w -> when phase == free and desk(w) == at and served(w) == false
+         then served(w) := true
+              current := some(w)
+              phase := beginning
+              to-db.send(begin)
+         end
+  end
+
+  on from-db.receive
+    r ->
+      match r
+        began ->
+          match phase
+            beginning -> phase := reading-his
+                         to-db.send(read(his))
+            _         -> ()
+          end
+        value-of(_, v) ->
+          match phase
+            reading-his  -> his-balance := v
+                            phase := reading-hers
+                            to-db.send(read(hers))
+            reading-hers ->
+              hers-balance := v
+              match current
+                some(w) ->
+                  match his-balance + v >= reserve + amount(w) and own(account(w), his-balance, v) >= amount(w)
+                    true  -> phase := writing-own
+                             to-db.send(write(account(w), own(account(w), his-balance, v) - amount(w)))
+                    false -> phase := closing
+                             refusals.send(refused(w))
+                             to-db.send(commit)
+                  end
+                none    -> ()
+              end
+            _            -> ()
+          end
+        wrote(_) ->
+          match phase
+            writing-own -> phase := committing
+                           to-db.send(commit)
+            _           -> ()
+          end
+        committed ->
+          match phase
+            committing ->
+              match current
+                some(w) -> debits.send(debited(w, account(w), amount(w)))
+                           cash.send(paid(w, amount(w)))
+                none    -> ()
+              end
+              phase := free
+              current := none
+            closing    -> phase := free
+                          current := none
+            _          -> ()
+          end
+        rolled-back ->
+          match phase
+            free    -> ()
+            closing -> phase := free
+                       current := none
+            _       ->
+              match current
+                some(w) -> refusals.send(refused(w))
+                none    -> ()
+              end
+              phase := free
+              current := none
+          end
+      end
+  end
+
+  on crash
+    () -> ()
+  end
+end

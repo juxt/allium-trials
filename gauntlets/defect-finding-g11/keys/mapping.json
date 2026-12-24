@@ -85,5 +85,34 @@
       "C1 shallow",
       "C2 shallow"
     ]
+  },
+  "task-13": {
+    "base": "joint",
+    "variant": "rewrites-partner",
+    "kind": "b",
+    "bugs": []
+  },
+  "task-14": {
+    "base": "joint",
+    "variant": "repeatable-read-early-cash",
+    "kind": "a",
+    "bugs": [
+      "D1 deep",
+      "D2 shallow"
+    ]
+  },
+  "task-15": {
+    "base": "joint",
+    "variant": "conventional",
+    "kind": "control",
+    "bugs": []
+  },
+  "task-16": {
+    "base": "joint",
+    "variant": "repeatable-read",
+    "kind": "a",
+    "bugs": [
+      "D1 deep"
+    ]
   }
 }
