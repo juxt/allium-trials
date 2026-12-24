@@ -1,0 +1,56 @@
+-- allium: 4
+-- A library check, not a task (no arm sees it): the smallest spec that wires `Sqs-standard-reference` to two
+-- consumers, so the library can be checked to elaborate. It is checked only with `--elaborate-only`. It is not meant
+-- to be correct: the packers do not dedup, and only one packer's shipments are claimed.
+import sqs-standard refer [Sqs-standard-reference]
+
+@[check fast := 1, thorough := 2]
+entity Parcel
+
+type Shipped = shipped(o : Parcel)
+
+contract Shipping(shipments : Sequence(Event(Shipped)))
+  guarantee shipped-at-most-once :
+    Parcel |> all(o -> shipments |> filter(s -> s.o == o, _) |> count <= 1, _)
+end
+
+-- A consumer that ships each order it is handed and then deletes the message.
+component Packer(
+  orders    : Incoming(Parcel),
+  deletes   : Outgoing(Parcel),
+  shipments : Outgoing(Shipped))
+
+  on orders.receive
+    o -> shipments.send(shipped(o))
+         deletes.send(o)
+  end
+end
+
+-- The shop's booking desk, which puts each parcel on the queue.
+component Booker(out : Outgoing(Parcel))
+  action books
+    o -> then out.send(o)
+         end
+  end
+end
+
+component Shop
+  satisfies Shipping(shipments := shipments.sent)
+
+  incoming     = queue(Parcel, capacity := bounded(2))
+  to-first     = queue(Parcel, capacity := bounded(2))
+  to-second    = queue(Parcel, capacity := bounded(2))
+  deletes-a    = queue(Parcel, capacity := bounded(2))
+  deletes-b    = queue(Parcel, capacity := bounded(2))
+  shipments    = queue(Shipped, capacity := unbounded)
+  shipments-b  = queue(Shipped, capacity := unbounded)
+
+  sqs = Sqs-standard-reference(Message := Parcel, sends := incoming, to-first := to-first, to-second := to-second,
+                               deletes-first := deletes-a, deletes-second := deletes-b)
+  a   = Packer(orders := to-first, deletes := deletes-a, shipments := shipments)
+  b   = Packer(orders := to-second, deletes := deletes-b, shipments := shipments-b)
+  desk = Booker(out := incoming)
+end
+
+@[check fast := 8, thorough := 12]
+def production = Shop
