@@ -1,0 +1,8 @@
+-- allium: 4
+component Overdraft
+  entity A
+  observable state balance : Money
+  invariant limit means balance >= -500
+  action monthly_fee
+    ensures balance = old(balance) - 25
+end

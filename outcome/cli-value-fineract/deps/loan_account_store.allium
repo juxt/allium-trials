@@ -1,0 +1,13 @@
+-- allium: 4
+-- LIBRARY SPEC: the relational store backing Fineract loan accounts. Optimistic concurrency plus a
+-- non-negative-balance CHECK. Real gap: Fineract's base entity AbstractPersistableCustom has no @Version,
+-- so an unversioned commit can lose a concurrent update under the default READ COMMITTED isolation.
+-- Obligations on a client that commits a posting:
+contract LoanAccountStore
+  entity Post
+  observable state committed(Post) : bool
+  observable state version_checked(Post) : bool
+  observable state balance_after(Post) : Money
+  guarantee commit_checks_version means committed(p) implies version_checked(p)
+  guarantee balance_non_negative means committed(p) implies balance_after(p) >= 0
+end

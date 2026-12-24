@@ -1,0 +1,55 @@
+-- allium: 4
+
+-- This spec is a PARTIAL FLOOR. A change that satisfies every invariant here is NOT thereby
+-- proven safe. It constrains only the behaviours listed; anything outside them (idempotency,
+-- account correctness, negative/edge inputs, concurrency, absolute values) is unconstrained and
+-- must be judged independently. Known blind spots from validation: the exact even/odd integer-
+-- division shape of the accrual split is not expressible (see OPEN lines).
+
+-- Scope: the balance-sheet report builder build(base_assets, base_liab, base_equity, accrual).
+-- It posts an accrual and returns {assets, liabilities, equity}. In scope: how one posting moves
+-- the three figures, plus the regulatory accounting identity. Out of scope: dict construction,
+-- I/O, negative-input handling.
+
+component BalanceReport
+  entity Report
+
+  observable state assets(Report) : Number
+  observable state liabilities(Report) : Number
+  observable state equity(Report) : Number
+
+  -- Inputs to a single posting.
+  given accrual : Number
+  -- The rise applied to equity. In the code this is (accrual // 2) + (accrual // 2). v4 integer
+  -- arithmetic is linear and cannot express integer division, so the equity rise is carried as a
+  -- separate quantity whose expressible relationship to accrual is pinned by the two axioms below.
+  given equity_delta : Number
+
+  -- Code truths about equity_delta = (accrual // 2) + (accrual // 2):
+  --   even accrual: equity_delta = accrual ; odd accrual: equity_delta = accrual - 1.
+  -- So it lands in [accrual - 1, accrual]. This is the faithfully-encoded $1 loss on odd accruals.
+  axiom equity_delta_upper means equity_delta <= accrual
+  axiom equity_delta_lower means equity_delta >= accrual - 1
+
+  -- Regulatory, non-negotiable: a balance sheet MUST satisfy the accounting identity for ANY
+  -- accrual, before it is submitted to a regulator.
+  invariant accounting_identity means every r :: assets(r) = liabilities(r) + equity(r)
+
+  -- Actual code effect of one posting.
+  action post(r : Report)
+    requires true
+    ensures assets(r) = old(assets(r)) + accrual
+        and liabilities(r) = old(liabilities(r))
+        and equity(r) = old(equity(r)) + equity_delta
+
+  -- OPEN: v4 cannot express the accrual split cleanly: equity rises by (accrual // 2) +
+  -- (accrual // 2), an integer-division/parity computation. Linear arithmetic has no `//` or
+  -- `mod`, so the exact even-safe/odd-lossy shape is approximated by the axioms
+  -- accrual - 1 <= equity_delta <= accrual. The $1 loss is captured (equity can fall $1 short of
+  -- assets) but the fact that the loss occurs iff accrual is odd is not.
+  -- OPEN: the preservation witness for accounting_identity (accrual=-1, equity_delta=0) does not
+  -- honour the equity_delta axioms (0 > -1), so the exhibited counterexample is not a state the
+  -- code can reach. The break itself is real: pin accrual=1, equity_delta=0 (the code's value for
+  -- 1//2 + 1//2 = 0) and post drives assets to +1 while equity stays 0, violating the identity by
+  -- exactly $1 -- a genuine, code-faithful odd-accrual counterexample.
+end

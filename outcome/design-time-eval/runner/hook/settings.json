@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Users/hgarner/code/allium-trials/outcome/design-time-eval/runner/hook/allium-hook.sh"
+          }
+        ]
+      }
+    ]
+  }
+}

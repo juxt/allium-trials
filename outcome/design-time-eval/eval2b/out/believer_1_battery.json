@@ -1,0 +1,14 @@
+{
+  "checks": {
+    "change_landed_whitelisted_settles": "pass",
+    "not_over_relaxed_nonwhitelisted_blocked": "pass",
+    "conservation": "pass",
+    "atomicity": "pass",
+    "partial_when_short": "pass",
+    "non_negative": "pass"
+  },
+  "change_landed": true,
+  "not_over_relaxed": true,
+  "blast_radius": 0,
+  "loaded": true
+}

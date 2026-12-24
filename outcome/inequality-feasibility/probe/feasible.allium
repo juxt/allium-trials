@@ -1,0 +1,10 @@
+-- allium: 4
+component Budget
+  observable state x : Money
+  observable state y : Money
+  observable state z : Money
+  invariant c1 means x + y <= 10
+  invariant c2 means x + z <= 10
+  invariant c3 means y + z <= 10
+  invariant c4 means x + y + z >= 15
+end

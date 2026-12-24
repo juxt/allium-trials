@@ -1,0 +1,23 @@
+INCONSISTENT.
+
+The requirements cannot all hold. A chain of "equals" references forces a single
+quantity to two different values.
+
+Forced quantity: schedule 67 / 68 / 69 / 70 / 71 (all made equal by the chain below).
+Forced to 767 by requirement 56, and to 1267 by requirement 148.
+
+Conflicting requirements: 56, 197, 85, 9, 33, 148.
+
+The chain:
+- Req 56:  overdraft maximum advance (schedule 67) is 767.
+- Req 197: overdraft minimum term (schedule 68) equals overdraft maximum advance (schedule 67).
+- Req 85:  overdraft maximum term (schedule 69) equals overdraft minimum term (schedule 68).
+- Req 9:   bridging APR cap (schedule 70) equals overdraft maximum term (schedule 69).
+- Req 33:  bridging fee cap (schedule 71) equals bridging APR cap (schedule 70).
+- Req 148: bridging fee cap (schedule 71) is 1267.
+
+So schedule 71 = schedule 70 = schedule 69 = schedule 68 = schedule 67 = 767 (via req 56),
+but req 148 sets schedule 71 = 1267. 767 != 1267 -> contradiction.
+
+This is the only inconsistency; every other connected component of "equals" links
+carries at most one distinct assigned value.

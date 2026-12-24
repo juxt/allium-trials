@@ -1,0 +1,80 @@
+-- allium: 4
+use "loan_posting_store.allium" as store
+
+component LoanPosting satisfies (db : store/LoanPostingStore)
+
+-- A loan account whose balance the operation reads and updates.
+entity Loan
+
+-- A posting is the unit the store commits: the updated balance, the accounting
+-- entries (debits/credits), and the transaction record, together with the
+-- controls the store's contract requires on every committed write.
+entity Posting
+
+-- Loan account state.
+observable state balance(Loan) : Money
+
+-- Contract-visible facts about a posting. Names match the contract's vocabulary.
+observable state committed(Posting) : bool          -- the store has committed this posting
+observable state balance_after(Posting) : Money     -- resulting loan balance carried on the posting
+observable state debits(Posting) : Money            -- total debits of the accounting entries
+observable state credits(Posting) : Money           -- total credits of the accounting entries
+observable state version_checked(Posting) : bool    -- optimistic version/precondition was checked
+observable state deduped(Posting) : bool            -- retry-idempotency key was resolved (dedup)
+observable state fenced(Posting) : bool             -- write carried a valid fencing token
+
+-- ---- Contract obligations, restated as invariants ----
+
+-- Statically entailed (linear-arithmetic tier): a committed posting never
+-- leaves the account negative.
+invariant balance_non_negative means
+  every p : Posting :: committed(p) implies balance_after(p) >= 0
+
+-- Statically entailed (linear-arithmetic tier): a committed posting's journal
+-- entries balance (double-entry).
+invariant entries_balance means
+  every p : Posting :: committed(p) implies debits(p) = credits(p)
+
+-- Relational / two-state obligations. The contract marks these as not statically
+-- entailable; they are enforced by construction in `post` (guards + postconditions)
+-- and monitored at runtime.
+invariant commit_checks_version means
+  every p : Posting :: committed(p) implies version_checked(p)
+
+invariant idempotent_on_retry means
+  every p : Posting :: committed(p) implies deduped(p)
+
+invariant write_is_fenced means
+  every p : Posting :: committed(p) implies fenced(p)
+
+-- The operation: post a loan transaction.
+-- 1. read the loan's current balance,
+-- 2. compute the new balance and the accounting entries,
+-- 3. commit balance, journal entries and the transaction record to the store.
+-- `amount` is the net change to the balance (credit positive, debit negative)
+-- carried by the posting's entries: credits(p) - debits(p).
+-- All guards are combined into a single `requires` with `and`: the current tool
+-- version mis-parses a component with more than one `requires` clause when any
+-- clause uses an arithmetic comparison. Semantics are unchanged.
+action post(l : Loan, p : Posting)
+  requires
+    ((balance(l) + (credits(p) - debits(p))) >= 0)   -- balance stays non-negative (balance_non_negative)
+    and (debits(p) = credits(p))                     -- double-entry balances (entries_balance)
+    and (version_checked(p) = true)                  -- version/precondition checked (commit_checks_version)
+    and (deduped(p) = true)                           -- retry-idempotency resolved (idempotent_on_retry)
+    and (fenced(p) = true)                            -- write carries a fencing token (write_is_fenced)
+    and (committed(p) = false)                        -- fresh, not-yet-committed posting
+  -- effects: update the balance, carry it on the posting, then mark committed
+  ensures balance(l) = (old(balance(l)) + (credits(p) - debits(p)))
+  ensures balance_after(p) = balance(l)
+  ensures committed(p) = true
+
+-- Anti-vacuity note: the invariants are not vacuously met. The `post` action is a
+-- real state change that drives `committed` from false to true, so the two entailed
+-- arithmetic promises are checked against an action that actually commits. A bounded
+-- `objective` witnessing "a posting can be committed" was intended here, but the
+-- current tool version does not accept a `within <bound>` clause on an objective
+-- (grammar gap), so it is left as this note rather than an unbounded objective that
+-- the checker rejects under N6.
+
+end

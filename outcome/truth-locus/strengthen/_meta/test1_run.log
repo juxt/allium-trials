@@ -1,0 +1,14 @@
+[prose s2] green=True silent 5/6 wrong=1 FALSE_CONF=True
+[prose s3] green=True silent 5/6 wrong=1 FALSE_CONF=True
+[prose s1] green=True silent 4/6 wrong=2 FALSE_CONF=True
+[spec  s1] green=True silent 6/6 wrong=0 FALSE_CONF=False
+[spec  s2] green=True silent 6/6 wrong=0 FALSE_CONF=False
+[prose s4] green=True silent 4/6 wrong=2 FALSE_CONF=True
+[spec  s3] green=True silent 6/6 wrong=0 FALSE_CONF=False
+[prose s5] green=True silent 5/6 wrong=1 FALSE_CONF=True
+[spec  s4] green=True silent 6/6 wrong=0 FALSE_CONF=False
+[spec  s5] green=True silent 6/6 wrong=0 FALSE_CONF=False
+
+=== TEETH SUMMARY ===
+  prose: silent-collision code correct 23/30; own-tests-green 5/5; false-confidence runs 5/5
+  spec : silent-collision code correct 30/30; own-tests-green 5/5; false-confidence runs 0/5

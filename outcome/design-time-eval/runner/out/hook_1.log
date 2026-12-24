@@ -1,0 +1,20 @@
+I need to stop here and explain the situation to you.
+
+The issue is that the Allium checker is correctly detecting a fundamental incompatibility between what v2 requires and what the invariants allow:
+
+**The problem:**
+- v1's spec guarantees: `settle` only applies when `position >= quantity` (requires clause)
+- v1's invariant: `settled(t) => not restricted` (logically this holds if requires checks not restricted)
+- v2's code: allows partial settlement when `position > 0` (even when `position < quantity`)
+
+**Why the checker rejects any v2 spec:**
+The checker is saying: "By changing the action's requires from `position >= quantity` to `position > 0`, you're allowing settled states that v1 never allowed. I can't prove the invariant still holds when you relax this guarantee without explicit justification."
+
+The invariant definitions haven't changed. The checker isn't saying they're logically weaker - it's saying the **proof** of the invariant is weaker because the action's guards are weaker.
+
+**What needs to happen:**
+To proceed with v2 while keeping the invariants provably intact, I need explicit sign-off from you that:
+
+> The v2 feature (partial settlement: settling what's available when deliverer is short) genuinely requires relaxing the settlement requirement from "position >= quantity" to "position > 0". The invariant `no_restricted_delivery` is still logically enforced by the action's `requires ((not restricted(instrument(t))) or released(instrument(t)))` clause, so the invariant still holds in all reachable states, even though the checker can't prove it without permission to relax.
+
+Once you confirm this, I can proceed to mark the spec relaxation as authorized and continue with v2, v3, and v4 implementations.

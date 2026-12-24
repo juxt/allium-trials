@@ -1,0 +1,66 @@
+-- allium: 4
+component Allocation
+  observable state a0 : Nat
+  observable state a1 : Nat
+  observable state a2 : Nat
+  observable state a3 : Nat
+  observable state a4 : Nat
+  observable state a5 : Nat
+  observable state a6 : Nat
+  observable state d0 : Nat
+  observable state d1 : Nat
+  observable state d2 : Nat
+  observable state d3 : Nat
+  observable state d4 : Nat
+  observable state d5 : Nat
+  observable state d6 : Nat
+  observable state d7 : Nat
+  observable state d8 : Nat
+  observable state d9 : Nat
+  observable state d10 : Nat
+  observable state d11 : Nat
+  observable state d12 : Nat
+  observable state d13 : Nat
+  observable state d14 : Nat
+  observable state d15 : Nat
+  invariant k0001 means 8 * a1 + 9 * a2 + 6 * a3 + 7 * a4 + 4 * a5 + 5 * a6 <= 195
+  invariant k0002 means d3 <= 94
+  invariant k0003 means 3 * a0 + 8 * a1 + 9 * a2 + 7 * a4 + 4 * a5 + 5 * a6 <= 195
+  invariant k0004 means 3 * a0 + 8 * a1 + 9 * a2 + 6 * a3 + 7 * a4 + 4 * a5 + 5 * a6 >= 234
+  invariant k0005 means 2 * d9 <= 148
+  invariant k0006 means 2 * d1 >= 9
+  invariant k0007 means 3 * d2 <= 71
+  invariant k0008 means 3 * d6 <= 62
+  invariant k0009 means 3 * a0 + 8 * a1 + 9 * a2 + 6 * a3 + 4 * a5 + 5 * a6 <= 195
+  invariant k0010 means 3 * d1 <= 76
+  invariant k0011 means 3 * d10 >= 1
+  invariant k0012 means d8 <= 168
+  invariant k0013 means d0 <= 183
+  invariant k0014 means 2 * d14 >= 9
+  invariant k0015 means 3 * a0 + 8 * a1 + 6 * a3 + 7 * a4 + 4 * a5 + 5 * a6 <= 195
+  invariant k0016 means 2 * d4 <= 98
+  invariant k0017 means d7 <= 183
+  invariant k0018 means 3 * d11 >= 1
+  invariant k0019 means 3 * d5 <= 65
+  invariant k0020 means 3 * a0 + 8 * a1 + 9 * a2 + 6 * a3 + 7 * a4 + 5 * a6 <= 195
+  invariant k0021 means 3 * d12 <= 84
+  invariant k0022 means 2 * d8 >= 3
+  invariant k0023 means 3 * d13 >= 3
+  invariant k0024 means 3 * d9 >= 3
+  invariant k0025 means 2 * d2 >= 1
+  invariant k0026 means d6 >= 5
+  invariant k0027 means 3 * d11 <= 92
+  invariant k0028 means 3 * a0 + 9 * a2 + 6 * a3 + 7 * a4 + 4 * a5 + 5 * a6 <= 195
+  invariant k0029 means d7 >= 7
+  invariant k0030 means 2 * d13 <= 105
+  invariant k0031 means 3 * a0 + 8 * a1 + 9 * a2 + 6 * a3 + 7 * a4 + 4 * a5 <= 195
+  invariant k0032 means 2 * d0 >= 3
+  invariant k0033 means 2 * d14 <= 161
+  invariant k0034 means 2 * d3 >= 1
+  invariant k0035 means 2 * d5 >= 5
+  invariant k0036 means 2 * d15 >= 7
+  invariant k0037 means d10 <= 86
+  invariant k0038 means 3 * d12 >= 3
+  invariant k0039 means 3 * d15 <= 193
+  invariant k0040 means d4 >= 9
+end

@@ -1,0 +1,8 @@
+-- allium: 4
+component Overdraft
+  observable state min_balance : Int
+  observable state overdraft_buffer : Int
+  invariant buffer_rule means overdraft_buffer = 2 * min_balance
+  action change_min_balance(new : Int)
+    ensures min_balance = new
+end

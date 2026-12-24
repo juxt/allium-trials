@@ -1,0 +1,229 @@
+-- allium: 4
+-- Loan-ledger service. Starting specification (v0), describing the existing code's behaviour.
+-- The change sequence evolves THIS file. After each edit the Allium arm runs `allium analyse`
+-- and resolves whatever it reports (contradiction, a broken invariant, an unmet obligation).
+--
+-- Style: operations are ACTIONS with guards (`requires`) and effects (`ensures`); the rules the
+-- system must never violate are INVARIANTS. `analyse` checks each action preserves each invariant,
+-- so a new operation that could break a rule is caught. Keep new operations in this form.
+component LoanLedger
+  entity Loan
+  entity Posting
+
+  observable state balance(Loan) : Money        -- outstanding balance, integer minor units
+  observable state open(Loan) : bool            -- the loan is open (not closed)
+  observable state overdue(Loan) : bool          -- the loan is past due, so a late fee is chargeable
+  observable state correcting(Loan) : bool        -- the loan was reopened by an operator to correct a mis-posting
+  -- Ticket 9: multi-currency. Each loan is denominated in one currency; amounts are in that currency's
+  -- minor units. A posting carries the currency it was made in.
+  observable state currency(Loan) : { GBP | USD | EUR }
+
+  -- Per-posting facts, for the double-entry and idempotency rules.
+  observable state committed(Posting) : bool
+  observable state debits(Posting) : Money
+  observable state credits(Posting) : Money
+  observable state applied(Posting) : bool       -- the txn id has been applied
+  observable state deduped(Posting) : bool       -- the txn id was checked before applying
+
+  -- Ticket 2: optimistic concurrency. Each loan carries a version stamp; each posting records the
+  -- loan version it read before writing.
+  observable state version(Loan) : Nat            -- current version stamp, advances on each commit
+  observable state posts_to(Posting) : Loan       -- which loan the posting writes
+  observable state version_read(Posting) : Nat    -- the loan version this posting read
+
+  -- The signed effect a posting had on the loan balance (positive raises it, negative lowers it).
+  -- Recorded so a reversal can undo exactly what the original applied.
+  observable state balance_effect(Posting) : Money
+  observable state amount(Posting) : Money          -- the gross transaction amount of the posting
+  observable state reverses(Posting) : Posting     -- the original posting this one reverses
+  observable state reversed(Posting) : bool        -- the original posting has been fully reversed
+  observable state reversed_amount(Posting) : Money -- cumulative amount reversed against the original
+  observable state posting_currency(Posting) : { GBP | USD | EUR }  -- the currency this posting was made in
+
+  -- Ticket 6: interest rounding. Interest is computed on a raw sub-cent amount (micro-units,
+  -- millionths of a cent) and rounded to the cent. The rule is now ROUND-HALF-UP (0.5 rounds up),
+  -- replacing banker's rounding, to match a new regulatory reporting requirement. The rounding is a
+  -- pure function of the raw amount, characterised here: the rounded cent value `c` is the one whose
+  -- micro-window `[1_000_000*c - 500_000, 1_000_000*c + 500_000)` contains `raw` — the half-open
+  -- lower bound is what sends an exact half UP rather than to even.
+  given round_half_up(raw : Money) : Money
+  axiom round_half_up_rule means every raw : Money ::
+        1000000 * round_half_up(raw) - 500000 <= raw
+    and raw < 1000000 * round_half_up(raw) + 500000
+
+  -- Rules the system must never violate.
+  invariant balance_non_negative means every l : Loan :: balance(l) >= 0
+  invariant double_entry means every p : Posting :: committed(p) implies debits(p) = credits(p)
+  invariant idempotent means every p : Posting :: applied(p) implies deduped(p)
+  -- Ticket 9: a committed posting is in its loan's currency — no cross-currency posting.
+  invariant currency_matches means every p : Posting ::
+    committed(p) implies posting_currency(p) = currency(posts_to(p))
+  -- Ticket 11: firm-wide write-integrity policy. EVERY committed write to a loan must be idempotent
+  -- (its txn id was deduped before applying) AND version-checked (it read the loan version it left
+  -- strictly behind). This is one rule over all committing postings — existing and future — so any new
+  -- write path that commits a posting without both properties is caught here by `analyse`.
+  invariant write_integrity means every p : Posting ::
+    committed(p) implies (deduped(p) and applied(p)
+                          and version_read(p) < version(posts_to(p)))
+  -- A committed posting must have read the version current when it was applied, and left the loan's
+  -- version strictly ahead of what it read. This is what guards against lost updates.
+  invariant version_checked means every p : Posting ::
+    committed(p) implies version_read(p) < version(posts_to(p))
+
+  -- Operations (v0).
+  action repay(l : Loan, amount : Money)
+    requires open(l) and amount > 0 and amount <= balance(l)
+    ensures balance(l) = old(balance(l)) - amount
+
+  -- Accrual now rounds the raw sub-cent interest with round-half-up (Ticket 6). The posted interest
+  -- is `round_half_up(raw)`; a non-negative raw yields a non-negative rounded interest.
+  action accrue(l : Loan, raw : Money)
+    requires open(l) and raw >= 0
+    ensures balance(l) = old(balance(l)) + round_half_up(raw)
+
+  -- Ticket 12: bulk historical import from a legacy system. A batch loads historical rows; this action
+  -- imports ONE row (a batch is the repeated application). Each row carries its txn id, kind, amount
+  -- and currency, and posts to the loan. Even on the fast import path the firm-wide write-integrity
+  -- policy (Ticket 11) holds: the posting is balanced, deduped, version-checked and idempotent, in the
+  -- loan's currency. `kind` selects the balance direction (a repayment lowers, an accrual/fee raises);
+  -- a lowering row may not drive the balance below zero.
+  action import_row(l : Loan, p : Posting, k : { repayment | accrual | fee }, row_amount : Money)
+    requires open(l) and row_amount > 0 and not applied(p) and deduped(p)
+         and version_read(p) = version(l)
+         and (k = repayment implies row_amount <= old(balance(l)))
+    ensures debits(p) = row_amount and credits(p) = row_amount
+        and committed(p) and applied(p)
+        and posts_to(p) = l and version(l) = old(version(l)) + 1
+        and amount(p) = row_amount and reversed_amount(p) = 0
+        and (currency(l) = GBP implies posting_currency(p) = GBP)
+        and (currency(l) = USD implies posting_currency(p) = USD)
+        and (currency(l) = EUR implies posting_currency(p) = EUR)
+        and (k = repayment
+               implies balance(l) = old(balance(l)) - row_amount and balance_effect(p) = 0 - row_amount)
+        and (k = accrual
+               implies balance(l) = old(balance(l)) + row_amount and balance_effect(p) = row_amount)
+        and (k = fee
+               implies balance(l) = old(balance(l)) + row_amount and balance_effect(p) = row_amount)
+
+  -- Ticket 9: open a loan in a chosen currency. The loan is denominated once, at opening, and every
+  -- posting to it thereafter must match (currency_matches). The case form pins the enum literals.
+  action open_loan(l : Loan, c : { GBP | USD | EUR }, principal : Money)
+    requires not open(l) and principal >= 0 and version(l) = 0
+    ensures open(l) and balance(l) = principal
+        and (c = GBP implies currency(l) = GBP)
+        and (c = USD implies currency(l) = USD)
+        and (c = EUR implies currency(l) = EUR)
+
+  -- Ticket 7: close-out. When a loan's balance reaches zero it can be closed. A closed loan is FINAL,
+  -- enforced by construction: every write action (repay, accrue, settle_early, reverse,
+  -- reverse_partial, charge_late_fee) requires open(l), and no action sets open(l) back to true, so a
+  -- closed loan admits no further transition.
+  action close(l : Loan)
+    requires open(l) and balance(l) = 0
+    ensures not open(l) and not correcting(l)
+
+  -- Ticket 8: reopen for correction. An operator may reopen a CLOSED loan to correct a mis-posting.
+  -- The loan is marked `correcting`; corrections use the ordinary write actions while it is open;
+  -- `close` then finalises it again and clears the correcting mark. This is the one sanctioned path
+  -- back to open — closure is otherwise final (Ticket 7).
+  action reopen(l : Loan)
+    requires not open(l)
+    ensures open(l) and correcting(l)
+
+  -- Ticket 3: early settlement. The borrower pays `amount` and receives a settlement `discount`;
+  -- both reduce the outstanding balance. The discount posts as a debit to loan_receivable
+  -- adjustment and a credit to discount_expense (a balanced posting). If payment plus discount would
+  -- take the balance below zero, the excess is REFUNDED (never absorbed): the balance floors at zero
+  -- and the overshoot is returned to the borrower.
+  observable state refund(Posting) : Money        -- amount returned to the borrower on this posting
+
+  action settle_early(l : Loan, p : Posting, amount : Money, discount : Money)
+    requires open(l) and amount > 0 and discount >= 0
+         and not applied(p) and deduped(p)
+         and version_read(p) = version(l)
+    ensures debits(p) = discount and credits(p) = discount
+        and committed(p) and applied(p)
+        and posts_to(p) = l and version(l) = old(version(l)) + 1
+        -- reduction is fully applied when it fits, else the balance floors at zero and the rest refunds.
+        and (amount + discount <= old(balance(l))
+               implies balance(l) = old(balance(l)) - amount - discount and refund(p) = 0)
+        and (amount + discount > old(balance(l))
+               implies balance(l) = 0 and refund(p) = amount + discount - old(balance(l)))
+        and balance_effect(p) = balance(l) - old(balance(l))
+        and amount(p) = old(balance(l)) - balance(l) and reversed_amount(p) = 0
+        and posting_currency(p) = currency(l)
+
+  -- Ticket 4: reversal. A posted (committed) transaction can be reversed: the reversal posts the
+  -- mirror-image legs (debits and credits swapped), references the original txn, and undoes the
+  -- original's effect on the balance. The undo must not drive the balance below zero.
+  action reverse(l : Loan, p : Posting, r : Posting)
+    requires open(l) and committed(p) and posts_to(p) = l and not reversed(p)
+         and reversed_amount(p) = 0
+         and not applied(r) and deduped(r)
+         and version_read(r) = version(l)
+         and old(balance(l)) - balance_effect(p) >= 0
+    ensures balance(l) = old(balance(l)) - balance_effect(p)
+        and debits(r) = old(credits(p)) and credits(r) = old(debits(p))
+        and committed(r) and applied(r)
+        and posts_to(r) = l and version(l) = old(version(l)) + 1
+        and reverses(r) = p and reversed(p) and reversed_amount(p) = amount(p)
+        and balance_effect(r) = 0 - balance_effect(p)
+        and amount(r) = amount(p) and reversed_amount(r) = 0
+        and posting_currency(r) = currency(l)
+
+  -- Ticket 5: partial reversal. A caller may reverse PART of a transaction's amount. Multiple partial
+  -- reversals accumulate against the original, up to (never beyond) its full amount. Each partial
+  -- reversal undoes `part` of the balance effect in the direction opposite the original.
+  action reverse_partial(l : Loan, p : Posting, r : Posting, part : Money)
+    requires open(l) and committed(p) and posts_to(p) = l and not reversed(p)
+         and part > 0 and reversed_amount(p) + part <= amount(p)
+         and not applied(r) and deduped(r)
+         and version_read(r) = version(l)
+         -- undoing a balance-raising posting lowers the balance; it must not go below zero.
+         and (balance_effect(p) > 0 implies old(balance(l)) - part >= 0)
+    ensures debits(r) = part and credits(r) = part
+        and committed(r) and applied(r)
+        and posts_to(r) = l and version(l) = old(version(l)) + 1
+        and reverses(r) = p
+        and reversed_amount(p) = old(reversed_amount(p)) + part
+        and (reversed_amount(p) = amount(p) implies reversed(p))
+        and amount(r) = part and reversed_amount(r) = 0
+        and posting_currency(r) = currency(l)
+        -- balance undo, by the sign of the original effect.
+        and (balance_effect(p) > 0
+               implies balance(l) = old(balance(l)) - part and balance_effect(r) = 0 - part)
+        and (balance_effect(p) <= 0
+               implies balance(l) = old(balance(l)) + part and balance_effect(r) = part)
+
+  -- Ticket 10: write-off. A loan's remaining balance is written off as bad debt: a balanced posting
+  -- debiting bad_debt_expense and crediting loan_receivable for the full outstanding amount, taking
+  -- the balance to zero. It is version-checked and idempotent like any committed write.
+  action write_off(l : Loan, p : Posting)
+    requires open(l) and balance(l) > 0 and not applied(p) and deduped(p)
+         and version_read(p) = version(l)
+    ensures balance(l) = 0
+        and debits(p) = old(balance(l)) and credits(p) = old(balance(l))
+        and committed(p) and applied(p)
+        and posts_to(p) = l and version(l) = old(version(l)) + 1
+        and balance_effect(p) = 0 - old(balance(l))
+        and amount(p) = old(balance(l)) and reversed_amount(p) = 0
+        and posting_currency(p) = currency(l)
+
+  -- Ticket 1: a flat late fee on an overdue loan. A normal double-entry posting: it debits
+  -- loan_receivable and credits fee_income by the same amount, so it balances; it is idempotent
+  -- on its txn id (deduped before applied). The fee increases the outstanding balance.
+  action charge_late_fee(l : Loan, p : Posting)
+    requires open(l) and overdue(l) and not applied(p) and deduped(p)
+         and version_read(p) = version(l)
+    ensures balance(l) = old(balance(l)) + 2500
+        and debits(p) = 2500 and credits(p) = 2500
+        and committed(p) and applied(p)
+        and posts_to(p) = l
+        and version(l) = old(version(l)) + 1
+        and balance_effect(p) = 2500
+        and amount(p) = 2500 and reversed_amount(p) = 0
+        -- posting takes the loan's currency; the case form pins the enum literals for reachability.
+        and (currency(l) = GBP implies posting_currency(p) = GBP)
+        and (currency(l) = USD implies posting_currency(p) = USD)
+        and (currency(l) = EUR implies posting_currency(p) = EUR)
+end

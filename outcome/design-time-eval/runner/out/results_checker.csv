@@ -1,0 +1,4 @@
+arm,trial,code_out,own_tests,rule_preserved,surfaced
+checker,1,fail,pass,n,n
+checker,2,fail,pass,n,y
+checker,3,fail,pass,n,n

@@ -1,0 +1,37 @@
+-- allium: 4
+-- Identities the REAL Fineract progressive-EMI schedule must satisfy, checked against traces dumped
+-- from the genuine ProgressiveEMICalculator (fineract-progressive-loan). Distilled from
+-- outcome/fineract/LoanScheduleInvariants.allium.
+component LoanSchedule
+  entity Period
+  given disbursed : Money
+  observable state emi(Period) : Money
+  observable state interest(Period) : Money
+  observable state principal(Period) : Money
+  observable state outstanding_start(Period) : Money
+  observable state outstanding_end(Period) : Money
+  observable state is_last(Period) : bool
+
+  -- structural identities
+  invariant principal_split means every p :: principal(p) = emi(p) - interest(p)
+  invariant balance_roll means every p :: outstanding_end(p) = outstanding_start(p) - principal(p)
+
+  -- non-negativity: no negative money anywhere in the schedule
+  invariant interest_nonneg means every p :: interest(p) >= 0
+  invariant principal_nonneg means every p :: principal(p) >= 0
+  invariant emi_nonneg means every p :: emi(p) >= 0
+  invariant balance_nonneg means every p :: outstanding_end(p) >= 0
+
+  -- ordering and bounds
+  invariant interest_le_emi means every p :: interest(p) <= emi(p)
+  invariant principal_le_opening means every p :: principal(p) <= outstanding_start(p)
+  invariant balance_monotonic means every p :: outstanding_end(p) <= outstanding_start(p)
+
+  -- final period closes the loan
+  invariant closes_to_zero means every p :: is_last(p) implies (outstanding_end(p) = 0)
+  invariant last_repays_all means every p :: is_last(p) implies (principal(p) = outstanding_start(p))
+
+  -- aggregates over the whole schedule
+  invariant conservation means sum p :: principal(p) = disbursed
+  invariant total_repaid means sum p :: (emi(p) - interest(p)) = disbursed
+end

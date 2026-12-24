@@ -1,0 +1,117 @@
+-- allium: 4
+
+-- Posting a loan transaction (repayment, interest accrual, ...) to a shared store.
+-- Scope: the single posting operation. Reads current balance, computes the new
+-- balance and the accounting entries, then commits balance + journal + txn record.
+--
+-- Shared-store setting: the balance is durable state read and written by concurrent
+-- posters. The spec therefore treats the read-compute-commit as one atomic action
+-- and makes the concurrency assumption it relies on explicit (see optimistic guard).
+
+component LoanTransactionPosting
+
+  entity LoanAccount
+  entity Transaction
+  entity JournalEntry
+  entity Ledger
+
+  -- Kind of posting. Drives the sign of the balance change and which ledgers move.
+  -- Enumerated conservatively; the brief names two, "..." implies more exist.
+  observable state kind(Transaction) : { Repayment | InterestAccrual }
+
+  -- Money is signed; a loan balance is the amount the borrower owes (principal +
+  -- accrued interest). Sign conventions are an assumption, see requirements.md.
+  observable state balance(LoanAccount) : Money
+  observable state amount(Transaction) : Money
+
+  -- Which account a transaction is against.
+  observable state account(Transaction) : LoanAccount
+
+  -- Durability / existence flags. A transaction, its journal entries and the balance
+  -- update must all become visible together (single commit).
+  observable state posted(Transaction) : bool
+  observable state recorded(JournalEntry) : bool
+
+  -- Double-entry: each journal entry names its ledger, a debit and a credit amount,
+  -- and the transaction it belongs to.
+  observable state entry_of(JournalEntry) : Transaction
+  observable state debit(JournalEntry) : Money
+  observable state credit(JournalEntry) : Money
+  observable state ledger(JournalEntry) : Ledger
+
+  -- Optimistic-concurrency version stamp on the account. A posting reads a version
+  -- and must commit against that same version; a concurrent commit bumps it.
+  observable state version(LoanAccount) : Nat
+
+  -- ---- helpers -------------------------------------------------------------------
+
+  -- Journal entries belonging to a given transaction.
+  belongs(e : JournalEntry, t : Transaction) means entry_of(e) = t and recorded(e)
+
+  -- Sum of debits and of credits recorded for a transaction. `sum ... over` is the
+  -- aggregate form; if unavailable this is the intended meaning: total debits equal
+  -- total credits for every posted transaction.
+  total_debit(t : Transaction) : Money means
+    sum debit(e) over e : JournalEntry :: belongs(e, t)
+  total_credit(t : Transaction) : Money means
+    sum credit(e) over e : JournalEntry :: belongs(e, t)
+
+  balanced(t : Transaction) means total_debit(t) = total_credit(t)
+
+  has_entries(t : Transaction) means some e : JournalEntry :: belongs(e, t)
+
+  -- ---- invariants ----------------------------------------------------------------
+
+  -- A loan balance is never negative (borrower cannot owe less than nothing;
+  -- overpayment handling is out of scope, see requirements.md).
+  invariant nonneg_balance means
+    every a : LoanAccount :: balance(a) >= 0
+
+  -- Double-entry integrity: every posted transaction is balanced and has entries.
+  invariant double_entry means
+    every t : Transaction ::
+      posted(t) implies (balanced(t) and has_entries(t))
+
+  -- Amounts are non-negative; direction is carried by `kind`, not by sign of amount.
+  invariant nonneg_amount means
+    every t : Transaction :: amount(t) >= 0
+
+  -- Individual debit/credit legs are non-negative.
+  invariant nonneg_legs means
+    every e : JournalEntry :: debit(e) >= 0 and credit(e) >= 0
+
+  -- ---- faults --------------------------------------------------------------------
+
+  -- Committing against a stale version would silently overwrite a concurrent update
+  -- (lost update). This must be prevented, not merely detected.
+  fault lost_update(t : Transaction, seen : Nat) means
+    posted(t) and version(account(t)) != seen
+
+  prevent lost_update
+
+  -- ---- actions -------------------------------------------------------------------
+
+  -- Post a repayment: reduces the outstanding balance by the amount.
+  -- `seen` is the account version read at the start of the operation; the guard
+  -- requires it still matches at commit (optimistic concurrency, atomic commit).
+  action post_repayment(t : Transaction, seen : Nat)
+    requires kind(t) = Repayment
+    requires not posted(t)                        -- idempotency: post once only
+    requires version(account(t)) = seen           -- no concurrent write since read
+    requires balance(account(t)) - amount(t) >= 0 -- no overpayment past zero
+    requires balanced(t) and has_entries(t)       -- entries computed before commit
+    ensures posted(t)
+    ensures balance(account(t)) = old(balance(account(t))) - amount(t)
+    ensures version(account(t)) = old(version(account(t))) + 1
+
+  -- Post a close-of-business interest accrual: increases outstanding balance.
+  action post_accrual(t : Transaction, seen : Nat)
+    requires kind(t) = InterestAccrual
+    requires not posted(t)
+    requires version(account(t)) = seen
+    requires balanced(t) and has_entries(t)
+    ensures posted(t)
+    ensures balance(account(t)) = old(balance(account(t))) + amount(t)
+    ensures version(account(t)) = old(version(account(t))) + 1
+
+end

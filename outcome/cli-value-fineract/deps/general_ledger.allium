@@ -1,0 +1,12 @@
+-- allium: 4
+-- LIBRARY SPEC: the general ledger. Every posted transaction must obey double-entry: its debit legs and
+-- credit legs sum equal. Real gap: the loan posting path (createJournalEntriesForLoan) never calls
+-- checkDebitAndCreditAmounts, which guards ONLY the manual journal-entry REST path, so an unbalanced
+-- loan-generated posting is silent. debits(t)/credits(t) are the per-transaction leg totals.
+contract GeneralLedger
+  entity Txn
+  observable state committed(Txn) : bool
+  observable state debits(Txn) : Money
+  observable state credits(Txn) : Money
+  guarantee entries_balance means committed(t) implies debits(t) = credits(t)
+end

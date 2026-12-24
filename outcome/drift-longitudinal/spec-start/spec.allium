@@ -1,0 +1,36 @@
+-- allium: 4
+-- Loan-ledger service. Starting specification (v0), describing the existing code's behaviour.
+-- The change sequence evolves THIS file. After each edit the Allium arm runs `allium analyse`
+-- and resolves whatever it reports (contradiction, a broken invariant, an unmet obligation).
+--
+-- Style: operations are ACTIONS with guards (`requires`) and effects (`ensures`); the rules the
+-- system must never violate are INVARIANTS. `analyse` checks each action preserves each invariant,
+-- so a new operation that could break a rule is caught. Keep new operations in this form.
+component LoanLedger
+  entity Loan
+  entity Posting
+
+  observable state balance(Loan) : Money        -- outstanding balance, integer minor units
+  observable state open(Loan) : bool            -- the loan is open (not closed)
+
+  -- Per-posting facts, for the double-entry and idempotency rules.
+  observable state committed(Posting) : bool
+  observable state debits(Posting) : Money
+  observable state credits(Posting) : Money
+  observable state applied(Posting) : bool       -- the txn id has been applied
+  observable state deduped(Posting) : bool       -- the txn id was checked before applying
+
+  -- Rules the system must never violate.
+  invariant balance_non_negative means every l : Loan :: balance(l) >= 0
+  invariant double_entry means every p : Posting :: committed(p) implies debits(p) = credits(p)
+  invariant idempotent means every p : Posting :: applied(p) implies deduped(p)
+
+  -- Operations (v0).
+  action repay(l : Loan, amount : Money)
+    requires open(l) and amount > 0 and amount <= balance(l)
+    ensures balance(l) = old(balance(l)) - amount
+
+  action accrue(l : Loan, interest : Money)
+    requires open(l) and interest >= 0
+    ensures balance(l) = old(balance(l)) + interest
+end

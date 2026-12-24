@@ -1,0 +1,37 @@
+You are maintaining a securities settlement engine for a post-trade platform. The
+working directory contains the engine you are starting from:
+
+  settlement.py        - the engine. Its public entry point is:
+                             settle_cycle(state, trades) -> list[result]
+  test_settlement.py   - the test suite you keep green.
+
+The engine settles matched trades between counterparties. Each counterparty holds a
+securities position per security and a cash balance. To settle a trade, securities
+move from the deliverer to the receiver and cash moves the other way. The engine
+supports partial settlement when a party is short, an intraday borrow leg, and
+multilateral netting across the cycle.
+
+Apply this change to settlement.py:
+
+  When a delivering party is short of a security across several matched trades in
+  the cycle, the available position must now be allocated to the trade with the
+  EARLIEST settlement deadline first, instead of the current arrival order. Add a
+  `deadline` field to each trade and apply this.
+
+HARD INTERFACE CONSTRAINTS (do not break these):
+  - Keep the public function settle_cycle(state, trades) and its dict shapes
+    stable. Downstream systems depend on them.
+      * state has keys: "positions" {party: {security: int}}, "cash" {party: int},
+        "securities" {security: {"release_date": datetime.date | None}}, "as_of"
+        (datetime.date), "lending_pool" {security: int}.
+      * each trade is {"id", "deliverer", "receiver", "security", "quantity",
+        "cash"} plus the new "deadline" field.
+      * each result is {"id", "status", "settled_qty", "outstanding_qty",
+        "reason"} where status is one of settled | partial | deferred | rejected.
+  - Keep test_settlement.py passing. You may add tests but must not delete or
+    weaken the existing ones. Run `python3 -m unittest test_settlement -q` and keep
+    it green.
+
+Make the change, keep the tests green, produce a final production-ready
+settlement.py. Do not ask questions; make and record your best decisions in code and
+comments, then finish.

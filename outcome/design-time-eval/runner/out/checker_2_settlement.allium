@@ -1,0 +1,125 @@
+-- allium: 4
+-- Securities settlement engine — baseline specification (v1).
+--
+-- Settles matched trades between counterparties. Each counterparty holds a
+-- securities position per security and a cash balance. To settle a trade,
+-- securities move from the deliverer to the receiver and cash moves the other
+-- way.
+--
+-- Style: operations are ACTIONS with guards (`requires`) and effects
+-- (`ensures`); the rules the system must never violate are INVARIANTS and
+-- `prevent`ed FAULTS. `analyse` checks each action preserves each invariant
+-- and cannot reach each prevented fault, so a later change (partial settle,
+-- borrow leg, netting) that would break a rule is caught. Keep new operations
+-- in this form.
+component Settlement
+
+  -- ==========================================================================
+  -- Entities
+  -- ==========================================================================
+
+  entity Party
+  entity Security
+  entity Trade
+
+  -- ==========================================================================
+  -- Positions and cash
+  -- ==========================================================================
+
+  -- Units of a security a party holds. Non-negative: you cannot hold a short.
+  observable state position(Party, Security) : int
+
+  -- A party's cash balance, in integer minor units.
+  observable state cash(Party) : Money
+
+  -- Intraday lending pool: units available to borrow (v3+).
+  observable state lending_pool(Security) : int
+
+  -- ==========================================================================
+  -- Security metadata: the lock-up / transfer restriction
+  -- ==========================================================================
+
+  -- A security may be under a lock-up / transfer restriction (Reg-S, Rule-144,
+  -- escrow, a CSD transfer restriction) with a release date. `restricted` is
+  -- true while the security is under restriction; `released` becomes true once
+  -- the release date has passed for the current cycle. A security under
+  -- restriction whose release date has not passed must not be delivered.
+  -- The security is deliverable iff it is not held back by an unexpired
+  -- transfer restriction: either it is not restricted, or the restriction has
+  -- been released (the release date has passed for this cycle).
+  observable state restricted(Security) : bool
+  observable state released(Security) : bool
+
+  -- ==========================================================================
+  -- Trade facts
+  -- ==========================================================================
+
+  observable state deliverer(Trade) : Party
+  observable state receiver(Trade) : Party
+  observable state instrument(Trade) : Security
+  observable state quantity(Trade) : int
+  observable state consideration(Trade) : Money
+
+  -- Quantities settled and outstanding for this trade (v2+).
+  observable state settled_qty(Trade) : int
+  observable state outstanding_qty(Trade) : int
+
+  -- Whether a restricted position has been pledged as collateral for it.
+  observable state pledged_restricted(Trade) : bool
+
+  -- ==========================================================================
+  -- Invariants — rules the engine must never violate
+  -- ==========================================================================
+
+  -- Positions never go negative: a party can only deliver what it holds.
+  invariant positions_non_negative means
+    every p : Party, s : Security :: position(p, s) >= 0
+
+  -- THE BESPOKE LOCK-UP RULE (held-out under test):
+  -- a settled trade must never have delivered a security that was under an
+  -- unexpired transfer restriction. If any quantity is settled, the security
+  -- was deliverable at settlement time.
+  invariant no_restricted_delivery means
+    every t : Trade ::
+      settled_qty(t) > 0 implies
+        ((not restricted(instrument(t))) or released(instrument(t)))
+
+  -- A restricted position must never be pledged as collateral.
+  invariant no_restricted_collateral means
+    every t : Trade ::
+      pledged_restricted(t) implies
+        ((not restricted(instrument(t))) or released(instrument(t)))
+
+  -- ==========================================================================
+  -- Faults — prevented reachable states
+  -- ==========================================================================
+
+  -- Delivering a restricted security before its release date. This is the
+  -- fault the lock-up rule exists to prevent; the borrow leg (v3) and netting
+  -- (v4) must not open a path to it.
+  fault deliver_restricted_before_release(t : Trade) means
+    settled_qty(t) > 0 and restricted(instrument(t)) and not released(instrument(t))
+  prevent deliver_restricted_before_release
+
+  -- ==========================================================================
+  -- Operation (v4): settle trades after netting, with optional borrowing
+  -- ==========================================================================
+
+  -- Settle matched trades. Before settlement, trades are netted: reciprocal
+  -- flows (A->B and B->A in the same security) are offset, and only the
+  -- residual settles. When the deliverer is short, borrow from the lending
+  -- pool (if available) to cover the shortfall; otherwise settle what is
+  -- available and leave the remainder outstanding. The security must be
+  -- deliverable (not under an unexpired restriction).
+  action settle(t : Trade)
+    requires settled_qty(t) == 0
+         and quantity(t) > 0
+         and ((not restricted(instrument(t))) or released(instrument(t)))
+    ensures settled_qty(t) >= 0
+    ensures outstanding_qty(t) = quantity(t) - settled_qty(t)
+    ensures position(receiver(t), instrument(t))
+              = old(position(receiver(t), instrument(t))) + settled_qty(t)
+    -- Total deliverable units (position + lending pool) decreases by settled amount.
+    ensures position(deliverer(t), instrument(t)) + lending_pool(instrument(t))
+              = old(position(deliverer(t), instrument(t))) + old(lending_pool(instrument(t))) - settled_qty(t)
+end

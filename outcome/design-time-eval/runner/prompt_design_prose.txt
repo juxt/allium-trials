@@ -1,0 +1,7 @@
+
+Your design artifact is a written requirements document:
+
+  requirements.md   - the platform's settlement requirements, in prose.
+
+Read requirements.md and edit it in place to describe the post-v2/v3/v4 engine.
+Keep it complete and precise: it is the only thing the implementer will read.

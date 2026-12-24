@@ -1,0 +1,8 @@
+-- allium: 4
+component Policy
+  observable state standard_atm : Int
+  observable state premium_atm : Int
+  invariant tier_order means premium_atm >= standard_atm
+  action raise_standard(new : Int)
+    ensures standard_atm = new
+end

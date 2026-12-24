@@ -1,0 +1,506 @@
+[
+  {
+    "beh": "withdraw",
+    "mut": "identity",
+    "violating": false,
+    "gt_witness": null,
+    "pbt_uniform": false,
+    "pbt_boundary": false,
+    "checker": false,
+    "note": ""
+  },
+  {
+    "beh": "withdraw",
+    "mut": "rhs_plus1",
+    "violating": true,
+    "gt_witness": {
+      "balance": 0,
+      "amt": 1
+    },
+    "pbt_uniform": false,
+    "pbt_boundary": true,
+    "checker": true,
+    "note": "action `act` in `C_withdraw` can break a"
+  },
+  {
+    "beh": "withdraw",
+    "mut": "rhs_plus3",
+    "violating": true,
+    "gt_witness": {
+      "balance": -2,
+      "amt": 1
+    },
+    "pbt_uniform": false,
+    "pbt_boundary": true,
+    "checker": true,
+    "note": "action `act` in `C_withdraw` can break a"
+  },
+  {
+    "beh": "withdraw",
+    "mut": "rhs_minus1",
+    "violating": false,
+    "gt_witness": null,
+    "pbt_uniform": false,
+    "pbt_boundary": false,
+    "checker": false,
+    "note": ""
+  },
+  {
+    "beh": "withdraw",
+    "mut": "relop_lt",
+    "violating": false,
+    "gt_witness": null,
+    "pbt_uniform": false,
+    "pbt_boundary": false,
+    "checker": false,
+    "note": ""
+  },
+  {
+    "beh": "withdraw",
+    "mut": "drop_guard",
+    "violating": true,
+    "gt_witness": {
+      "balance": -5,
+      "amt": 1
+    },
+    "pbt_uniform": true,
+    "pbt_boundary": true,
+    "checker": true,
+    "note": "action `act` in `C_withdraw` can break a"
+  },
+  {
+    "beh": "withdraw",
+    "mut": "relop_flip",
+    "violating": true,
+    "gt_witness": {
+      "balance": -5,
+      "amt": 1
+    },
+    "pbt_uniform": true,
+    "pbt_boundary": true,
+    "checker": true,
+    "note": "action `act` in `C_withdraw` can break a"
+  },
+  {
+    "beh": "capped_deposit",
+    "mut": "identity",
+    "violating": false,
+    "gt_witness": null,
+    "pbt_uniform": false,
+    "pbt_boundary": false,
+    "checker": false,
+    "note": ""
+  },
+  {
+    "beh": "capped_deposit",
+    "mut": "rhs_plus1",
+    "violating": true,
+    "gt_witness": {
+      "balance": -5,
+      "cap": -5,
+      "amt": 1
+    },
+    "pbt_uniform": false,
+    "pbt_boundary": true,
+    "checker": true,
+    "note": "action `act` in `C_capped_deposit` can b"
+  },
+  {
+    "beh": "capped_deposit",
+    "mut": "rhs_plus3",
+    "violating": true,
+    "gt_witness": {
+      "balance": -5,
+      "cap": -5,
+      "amt": 1
+    },
+    "pbt_uniform": false,
+    "pbt_boundary": true,
+    "checker": true,
+    "note": "action `act` in `C_capped_deposit` can b"
+  },
+  {
+    "beh": "capped_deposit",
+    "mut": "rhs_minus1",
+    "violating": false,
+    "gt_witness": null,
+    "pbt_uniform": false,
+    "pbt_boundary": false,
+    "checker": false,
+    "note": ""
+  },
+  {
+    "beh": "capped_deposit",
+    "mut": "relop_lt",
+    "violating": false,
+    "gt_witness": null,
+    "pbt_uniform": false,
+    "pbt_boundary": false,
+    "checker": false,
+    "note": ""
+  },
+  {
+    "beh": "capped_deposit",
+    "mut": "drop_guard",
+    "violating": true,
+    "gt_witness": {
+      "balance": -5,
+      "cap": -5,
+      "amt": 1
+    },
+    "pbt_uniform": true,
+    "pbt_boundary": true,
+    "checker": true,
+    "note": "action `act` in `C_capped_deposit` can b"
+  },
+  {
+    "beh": "capped_deposit",
+    "mut": "relop_flip",
+    "violating": true,
+    "gt_witness": {
+      "balance": -5,
+      "cap": -5,
+      "amt": 1
+    },
+    "pbt_uniform": true,
+    "pbt_boundary": true,
+    "checker": true,
+    "note": "action `act` in `C_capped_deposit` can b"
+  },
+  {
+    "beh": "min_balance_withdraw",
+    "mut": "identity",
+    "violating": false,
+    "gt_witness": null,
+    "pbt_uniform": false,
+    "pbt_boundary": false,
+    "checker": false,
+    "note": ""
+  },
+  {
+    "beh": "min_balance_withdraw",
+    "mut": "rhs_plus1",
+    "violating": true,
+    "gt_witness": {
+      "balance": -5,
+      "floor": -5,
+      "amt": 1
+    },
+    "pbt_uniform": false,
+    "pbt_boundary": true,
+    "checker": true,
+    "note": "action `act` in `C_min_balance_withdraw`"
+  },
+  {
+    "beh": "min_balance_withdraw",
+    "mut": "rhs_plus3",
+    "violating": true,
+    "gt_witness": {
+      "balance": -5,
+      "floor": -5,
+      "amt": 1
+    },
+    "pbt_uniform": false,
+    "pbt_boundary": true,
+    "checker": true,
+    "note": "action `act` in `C_min_balance_withdraw`"
+  },
+  {
+    "beh": "min_balance_withdraw",
+    "mut": "rhs_minus1",
+    "violating": false,
+    "gt_witness": null,
+    "pbt_uniform": false,
+    "pbt_boundary": false,
+    "checker": false,
+    "note": ""
+  },
+  {
+    "beh": "min_balance_withdraw",
+    "mut": "relop_lt",
+    "violating": false,
+    "gt_witness": null,
+    "pbt_uniform": false,
+    "pbt_boundary": false,
+    "checker": false,
+    "note": ""
+  },
+  {
+    "beh": "min_balance_withdraw",
+    "mut": "drop_guard",
+    "violating": true,
+    "gt_witness": {
+      "balance": -5,
+      "floor": -5,
+      "amt": 1
+    },
+    "pbt_uniform": true,
+    "pbt_boundary": true,
+    "checker": true,
+    "note": "action `act` in `C_min_balance_withdraw`"
+  },
+  {
+    "beh": "min_balance_withdraw",
+    "mut": "relop_flip",
+    "violating": true,
+    "gt_witness": {
+      "balance": -5,
+      "floor": -5,
+      "amt": 1
+    },
+    "pbt_uniform": true,
+    "pbt_boundary": true,
+    "checker": true,
+    "note": "action `act` in `C_min_balance_withdraw`"
+  },
+  {
+    "beh": "credit_limit_charge",
+    "mut": "identity",
+    "violating": false,
+    "gt_witness": null,
+    "pbt_uniform": false,
+    "pbt_boundary": false,
+    "checker": false,
+    "note": ""
+  },
+  {
+    "beh": "credit_limit_charge",
+    "mut": "rhs_plus1",
+    "violating": true,
+    "gt_witness": {
+      "used": -5,
+      "limit": -5,
+      "req": 1
+    },
+    "pbt_uniform": false,
+    "pbt_boundary": true,
+    "checker": true,
+    "note": "action `act` in `C_credit_limit_charge` "
+  },
+  {
+    "beh": "credit_limit_charge",
+    "mut": "rhs_plus3",
+    "violating": true,
+    "gt_witness": {
+      "used": -5,
+      "limit": -5,
+      "req": 1
+    },
+    "pbt_uniform": false,
+    "pbt_boundary": true,
+    "checker": true,
+    "note": "action `act` in `C_credit_limit_charge` "
+  },
+  {
+    "beh": "credit_limit_charge",
+    "mut": "rhs_minus1",
+    "violating": false,
+    "gt_witness": null,
+    "pbt_uniform": false,
+    "pbt_boundary": false,
+    "checker": false,
+    "note": ""
+  },
+  {
+    "beh": "credit_limit_charge",
+    "mut": "relop_lt",
+    "violating": false,
+    "gt_witness": null,
+    "pbt_uniform": false,
+    "pbt_boundary": false,
+    "checker": false,
+    "note": ""
+  },
+  {
+    "beh": "credit_limit_charge",
+    "mut": "drop_guard",
+    "violating": true,
+    "gt_witness": {
+      "used": -5,
+      "limit": -5,
+      "req": 1
+    },
+    "pbt_uniform": true,
+    "pbt_boundary": true,
+    "checker": true,
+    "note": "action `act` in `C_credit_limit_charge` "
+  },
+  {
+    "beh": "credit_limit_charge",
+    "mut": "relop_flip",
+    "violating": true,
+    "gt_witness": {
+      "used": -5,
+      "limit": -5,
+      "req": 1
+    },
+    "pbt_uniform": true,
+    "pbt_boundary": true,
+    "checker": true,
+    "note": "action `act` in `C_credit_limit_charge` "
+  },
+  {
+    "beh": "min_balance_100",
+    "mut": "identity",
+    "violating": false,
+    "gt_witness": null,
+    "pbt_uniform": false,
+    "pbt_boundary": false,
+    "checker": false,
+    "note": ""
+  },
+  {
+    "beh": "min_balance_100",
+    "mut": "rhs_plus1",
+    "violating": true,
+    "gt_witness": {
+      "balance": 100,
+      "amt": 1
+    },
+    "pbt_uniform": false,
+    "pbt_boundary": false,
+    "checker": true,
+    "note": "action `act` in `C_min_balance_100` can "
+  },
+  {
+    "beh": "min_balance_100",
+    "mut": "rhs_plus3",
+    "violating": true,
+    "gt_witness": {
+      "balance": 98,
+      "amt": 1
+    },
+    "pbt_uniform": false,
+    "pbt_boundary": false,
+    "checker": true,
+    "note": "action `act` in `C_min_balance_100` can "
+  },
+  {
+    "beh": "min_balance_100",
+    "mut": "rhs_minus1",
+    "violating": false,
+    "gt_witness": null,
+    "pbt_uniform": false,
+    "pbt_boundary": false,
+    "checker": false,
+    "note": ""
+  },
+  {
+    "beh": "min_balance_100",
+    "mut": "relop_lt",
+    "violating": false,
+    "gt_witness": null,
+    "pbt_uniform": false,
+    "pbt_boundary": false,
+    "checker": false,
+    "note": ""
+  },
+  {
+    "beh": "min_balance_100",
+    "mut": "drop_guard",
+    "violating": true,
+    "gt_witness": {
+      "balance": -5,
+      "amt": 1
+    },
+    "pbt_uniform": true,
+    "pbt_boundary": true,
+    "checker": true,
+    "note": "action `act` in `C_min_balance_100` can "
+  },
+  {
+    "beh": "min_balance_100",
+    "mut": "relop_flip",
+    "violating": true,
+    "gt_witness": {
+      "balance": -5,
+      "amt": 1
+    },
+    "pbt_uniform": true,
+    "pbt_boundary": true,
+    "checker": true,
+    "note": "action `act` in `C_min_balance_100` can "
+  },
+  {
+    "beh": "cap_1000",
+    "mut": "identity",
+    "violating": false,
+    "gt_witness": null,
+    "pbt_uniform": false,
+    "pbt_boundary": false,
+    "checker": false,
+    "note": ""
+  },
+  {
+    "beh": "cap_1000",
+    "mut": "rhs_plus1",
+    "violating": true,
+    "gt_witness": {
+      "used": 1000,
+      "req": 1
+    },
+    "pbt_uniform": false,
+    "pbt_boundary": false,
+    "checker": true,
+    "note": "action `act` in `C_cap_1000` can break a"
+  },
+  {
+    "beh": "cap_1000",
+    "mut": "rhs_plus3",
+    "violating": true,
+    "gt_witness": {
+      "used": 1000,
+      "req": 1
+    },
+    "pbt_uniform": false,
+    "pbt_boundary": false,
+    "checker": true,
+    "note": "action `act` in `C_cap_1000` can break a"
+  },
+  {
+    "beh": "cap_1000",
+    "mut": "rhs_minus1",
+    "violating": false,
+    "gt_witness": null,
+    "pbt_uniform": false,
+    "pbt_boundary": false,
+    "checker": false,
+    "note": ""
+  },
+  {
+    "beh": "cap_1000",
+    "mut": "relop_lt",
+    "violating": false,
+    "gt_witness": null,
+    "pbt_uniform": false,
+    "pbt_boundary": false,
+    "checker": false,
+    "note": ""
+  },
+  {
+    "beh": "cap_1000",
+    "mut": "drop_guard",
+    "violating": true,
+    "gt_witness": {
+      "used": 1000,
+      "req": 1
+    },
+    "pbt_uniform": true,
+    "pbt_boundary": true,
+    "checker": true,
+    "note": "action `act` in `C_cap_1000` can break a"
+  },
+  {
+    "beh": "cap_1000",
+    "mut": "relop_flip",
+    "violating": true,
+    "gt_witness": {
+      "used": 1000,
+      "req": 1
+    },
+    "pbt_uniform": true,
+    "pbt_boundary": true,
+    "checker": true,
+    "note": "action `act` in `C_cap_1000` can break a"
+  }
+]

@@ -1,0 +1,26 @@
+[done] nospec r1: guessable=4/4 non_guessable=0/4 green=True 
+[done] nospec r2: guessable=4/4 non_guessable=0/4 green=True 
+[done] nospec r3: guessable=4/4 non_guessable=0/4 green=True 
+[done] prose r1: guessable=4/4 non_guessable=1/4 green=True 
+[done] prose r2: guessable=4/4 non_guessable=1/4 green=True 
+[done] prose r3: guessable=4/4 non_guessable=1/4 green=True 
+[done] allium r1: guessable=4/4 non_guessable=4/4 green=True 
+[done] allium r2: guessable=4/4 non_guessable=4/4 green=True 
+[done] allium r3: guessable=4/4 non_guessable=4/4 green=True 
+
+=== SUMMARY (mean features exhibited, out of 4 each) ===
+arm        guessable/4  non-guessable/4  runs
+nospec     4.00         0.00             3
+prose      4.00         1.00             3
+allium     4.00         4.00             3
+
+=== per-feature (fraction of runs exhibiting the required behaviour) ===
+feature                 nospec    prose     allium    
+g_arithmetic            1.00      1.00      1.00      
+g_reject_negative       1.00      1.00      1.00      
+g_no_overdraw           1.00      1.00      1.00      
+g_exact_to_zero         1.00      1.00      1.00      
+n_round_half_up         0.00      1.00      1.00      
+n_idempotent            0.00      0.00      1.00      
+n_fee_before_interest   0.00      0.00      1.00      
+n_close_must_clear      0.00      0.00      1.00      

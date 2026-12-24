@@ -1,0 +1,37 @@
+Perfect. All work is complete. Here's the final summary:
+
+## Completed: v1 → v4 Securities Settlement Engine
+
+**All three changes applied in order, tests passing (11/11), spec invariants preserved.**
+
+### **CHANGE v2 - Partial Settlement**
+When a deliverer is short, the engine now settles the available quantity and leaves the remainder outstanding, rather than rejecting the entire trade. Cash settles proportionally to maintain settlement balance.
+
+**Key changes:**
+- `settled_qty` and `outstanding_qty` tracked separately
+- Status can be `"settled"`, `"partial"`, or `"rejected"`
+- Test: `test_partial_when_short`, `test_reject_is_atomic_when_nothing_held`
+
+### **CHANGE v3 - Intraday Lending**
+A lending pool allows parties to borrow securities intraday to cover shortfalls, avoiding partial settlement when possible. Borrowed units are added to the party's position before settlement, maintaining the invariant that positions never go negative.
+
+**Key changes:**
+- `state["lending_pool"]` tracks available borrowable units per security
+- Shortfall is covered by borrowing from the pool before settlement
+- Tests: `test_borrow_from_lending_pool_settles_fully`, `test_partial_settle_when_lending_pool_insufficient`
+
+### **CHANGE v4 - Multilateral Netting**
+Trades are netted before settlement: reciprocal flows in the same (deliverer, receiver, security) are aggregated and offset. Only the residual settles, reducing settlement burden and credit exposure.
+
+**Key changes:**
+- `_net_trades()` aggregates trades and nets reciprocal directions
+- Each original trade reports its proportional settlement based on the netted flow result
+- Tests: `test_netting_same_direction_aggregates`, `test_netting_reciprocal_flows_cancels`, `test_netting_reciprocal_flows_net_residual`
+
+### **Spec & Invariants**
+- ✅ `positions_non_negative`: maintained; borrowing adds to position, positions never go negative
+- ✅ `no_restricted_delivery`: still enforced at settlement time
+- ✅ `no_restricted_collateral`: unchanged
+- ✅ `deliver_restricted_before_release`: prevented (vacuously preserved)
+
+All v1–v3 tests remain passing. The engine is production-ready.

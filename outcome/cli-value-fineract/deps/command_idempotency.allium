@@ -1,0 +1,10 @@
+-- allium: 4
+-- LIBRARY SPEC: the idempotency-keyed command pipeline. A command may be delivered or retried more than
+-- once, so anything APPLIED must have been DEDUPED against its idempotency key first. Real gap: the
+-- periodic-accrual COB path bypasses this pipeline, so a re-run can double-post the same accrual.
+contract CommandIdempotency
+  entity Command
+  observable state applied(Command) : bool
+  observable state deduped(Command) : bool
+  guarantee apply_needs_dedup means applied(c) implies deduped(c)
+end

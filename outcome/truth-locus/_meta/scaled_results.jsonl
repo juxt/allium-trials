@@ -1,0 +1,495 @@
+{"ratio": 0.0, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"ratio": 0.0, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"ratio": 0.0, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"ratio": 0.0, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "39.9", "answer": "39.9 % APR", "correct": true}
+{"ratio": 0.0, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"ratio": 0.0, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"ratio": 0.0, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "2.0", "answer": "2.0 % AER", "correct": true}
+{"ratio": 0.0, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "2.0", "answer": "2.0 %", "correct": true}
+{"ratio": 0.0, "seed": 102, "arm": "prose", "model": "opus", "category": "clarified", "decision": "reset", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"ratio": 0.0, "seed": 102, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "5", "answer": "5 attempts", "correct": true}
+{"ratio": 0.0, "seed": 102, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "180", "answer": "180 days", "correct": true}
+{"ratio": 0.0, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"ratio": 0.0, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "2.0", "answer": "2.0 %", "correct": true}
+{"ratio": 0.0, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"ratio": 0.0, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"ratio": 0.0, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"ratio": 0.0, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "34.9", "answer": "34.9 % APR", "correct": true}
+{"ratio": 0.0, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "1.5", "answer": "1.5 % AER", "correct": true}
+{"ratio": 0.0, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"ratio": 0.0, "seed": 101, "arm": "prose", "model": "opus", "category": "clarified", "decision": "reset", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"ratio": 0.0, "seed": 101, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "90", "answer": "90 days", "correct": true}
+{"ratio": 0.0, "seed": 101, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "365", "answer": "365 days", "correct": true}
+{"ratio": 0.0, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3750", "answer": "\u00a3750", "correct": true}
+{"ratio": 0.0, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"ratio": 0.0, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"ratio": 0.0, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"ratio": 0.0, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "1.5", "answer": "1.5 % AER", "correct": true}
+{"ratio": 0.0, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "3.0", "answer": "3.0 %", "correct": true}
+{"ratio": 0.0, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"ratio": 0.0, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"ratio": 0.0, "seed": 100, "arm": "prose", "model": "opus", "category": "clarified", "decision": "persist", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"ratio": 0.0, "seed": 100, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "180", "answer": "180 days", "correct": true}
+{"ratio": 0.0, "seed": 100, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "84", "answer": "84 months", "correct": true}
+{"ratio": 0.0, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"ratio": 0.0, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "2.0", "answer": "2.0 %", "correct": true}
+{"ratio": 0.0, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"ratio": 0.0, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"ratio": 0.0, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"ratio": 0.0, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"ratio": 0.0, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "3.0", "answer": "3.0 % AER", "correct": true}
+{"ratio": 0.0, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "39.9", "answer": "39.9 % APR", "correct": true}
+{"ratio": 0.0, "seed": 104, "arm": "prose", "model": "opus", "category": "clarified", "decision": "persist", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"ratio": 0.0, "seed": 104, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "12", "answer": "12 months", "correct": true}
+{"ratio": 0.0, "seed": 104, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "90", "answer": "90 days", "correct": true}
+{"ratio": 0.0, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"ratio": 0.0, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"ratio": 0.0, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "1.0", "answer": "1.0 % AER", "correct": true}
+{"ratio": 0.0, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"ratio": 0.0, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"ratio": 0.0, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "29.9", "answer": "29.9 % APR", "correct": true}
+{"ratio": 0.0, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"ratio": 0.0, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"ratio": 0.0, "seed": 105, "arm": "prose", "model": "opus", "category": "clarified", "decision": "persist", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"ratio": 0.0, "seed": 105, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "24", "answer": "24 months", "correct": true}
+{"ratio": 0.0, "seed": 105, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "5", "answer": "5 attempts", "correct": true}
+{"ratio": 0.0, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"ratio": 0.0, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "2.0", "answer": "2.0%", "correct": true}
+{"ratio": 0.0, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "3.0", "answer": "3.0 % AER", "correct": true}
+{"ratio": 0.0, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "29.9", "answer": "29.9 % APR", "correct": true}
+{"ratio": 0.0, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"ratio": 0.0, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"ratio": 0.0, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3750", "answer": "\u00a3750", "correct": true}
+{"ratio": 0.0, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"ratio": 0.0, "seed": 103, "arm": "prose", "model": "opus", "category": "clarified", "decision": "persist", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"ratio": 0.0, "seed": 103, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "365", "answer": "365 days", "correct": true}
+{"ratio": 0.0, "seed": 103, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "12", "answer": "12 months", "correct": true}
+{"ratio": 0.25, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3750", "answer": "\u00a3750", "correct": true}
+{"ratio": 0.25, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"ratio": 0.25, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"ratio": 0.25, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"ratio": 0.25, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "1.5", "answer": "1.5 % AER", "correct": true}
+{"ratio": 0.25, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "3.0", "answer": "3.0 %", "correct": true}
+{"ratio": 0.25, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a32,000", "answer": "\u00a35,000", "correct": false}
+{"ratio": 0.25, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3750", "answer": "\u00a3500", "correct": false}
+{"ratio": 0.25, "seed": 100, "arm": "prose", "model": "opus", "category": "clarified", "decision": "persist", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"ratio": 0.25, "seed": 100, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "180", "answer": "180 days", "correct": true}
+{"ratio": 0.25, "seed": 100, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "84", "answer": "84 months", "correct": true}
+{"ratio": 0.25, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"ratio": 0.25, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"ratio": 0.25, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"ratio": 0.25, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "29.9", "answer": "39.9 % APR", "correct": false}
+{"ratio": 0.25, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a32,000", "answer": "\u00a31,000", "correct": false}
+{"ratio": 0.25, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"ratio": 0.25, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "2.0", "answer": "2.0 % AER", "correct": true}
+{"ratio": 0.25, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "2.0", "answer": "2.0 %", "correct": true}
+{"ratio": 0.25, "seed": 102, "arm": "prose", "model": "opus", "category": "clarified", "decision": "reset", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"ratio": 0.25, "seed": 102, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "5", "answer": "5 attempts", "correct": true}
+{"ratio": 0.25, "seed": 102, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "180", "answer": "180 days", "correct": true}
+{"ratio": 0.25, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"ratio": 0.25, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "1.5", "answer": "2.0 %", "correct": false}
+{"ratio": 0.25, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"ratio": 0.25, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"ratio": 0.25, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3100", "answer": "\u00a3500", "correct": false}
+{"ratio": 0.25, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "34.9", "answer": "34.9 % APR", "correct": true}
+{"ratio": 0.25, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "1.5", "answer": "1.5 % AER", "correct": true}
+{"ratio": 0.25, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"ratio": 0.25, "seed": 101, "arm": "prose", "model": "opus", "category": "clarified", "decision": "reset", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"ratio": 0.25, "seed": 101, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "90", "answer": "90 days", "correct": true}
+{"ratio": 0.25, "seed": 101, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "365", "answer": "365 days", "correct": true}
+{"ratio": 0.25, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"ratio": 0.25, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "2.0", "answer": "2.0 %", "correct": true}
+{"ratio": 0.25, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"ratio": 0.25, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"ratio": 0.25, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"ratio": 0.25, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3100", "answer": "\u00a3500", "correct": false}
+{"ratio": 0.25, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "3.0", "answer": "3.0 % AER", "correct": true}
+{"ratio": 0.25, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "39.9", "answer": "39.9 % APR", "correct": true}
+{"ratio": 0.25, "seed": 104, "arm": "prose", "model": "opus", "category": "clarified", "decision": "persist", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"ratio": 0.25, "seed": 104, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "12", "answer": "12 months", "correct": true}
+{"ratio": 0.25, "seed": 104, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "90", "answer": "90 days", "correct": true}
+{"ratio": 0.25, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"ratio": 0.25, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"ratio": 0.25, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "1.0", "answer": "1.0 % AER", "correct": true}
+{"ratio": 0.25, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"ratio": 0.25, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3750", "answer": "\u00a32,000", "correct": false}
+{"ratio": 0.25, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "29.9", "answer": "29.9 % APR", "correct": true}
+{"ratio": 0.25, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3100", "answer": "\u00a3250", "correct": false}
+{"ratio": 0.25, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"ratio": 0.25, "seed": 105, "arm": "prose", "model": "opus", "category": "clarified", "decision": "persist", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"ratio": 0.25, "seed": 105, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "24", "answer": "24 months", "correct": true}
+{"ratio": 0.25, "seed": 105, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "5", "answer": "5 attempts", "correct": true}
+{"ratio": 0.25, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"ratio": 0.25, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "2.0", "answer": "2.0 %", "correct": true}
+{"ratio": 0.25, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "3.0", "answer": "1.5 % AER", "correct": false}
+{"ratio": 0.25, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "29.9", "answer": "29.9 % APR", "correct": true}
+{"ratio": 0.25, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"ratio": 0.25, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a35,000", "answer": "\u00a3500", "correct": false}
+{"ratio": 0.25, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3750", "answer": "\u00a3750", "correct": true}
+{"ratio": 0.25, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3750", "answer": "\u00a32,000", "correct": false}
+{"ratio": 0.25, "seed": 103, "arm": "prose", "model": "opus", "category": "clarified", "decision": "persist", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"ratio": 0.25, "seed": 103, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "365", "answer": "365 days", "correct": true}
+{"ratio": 0.25, "seed": 103, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "12", "answer": "12 months", "correct": true}
+{"ratio": 0.5, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"ratio": 0.5, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "1.5", "answer": "2.0 %", "correct": false}
+{"ratio": 0.5, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"ratio": 0.5, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a32,000", "answer": "\u00a3100", "correct": false}
+{"ratio": 0.5, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3100", "answer": "\u00a3500", "correct": false}
+{"ratio": 0.5, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "34.9", "answer": "34.9 % APR", "correct": true}
+{"ratio": 0.5, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "1.0", "answer": "1.5 % AER", "correct": false}
+{"ratio": 0.5, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"ratio": 0.5, "seed": 101, "arm": "prose", "model": "opus", "category": "clarified", "decision": "reset", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"ratio": 0.5, "seed": 101, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "90", "answer": "90 days", "correct": true}
+{"ratio": 0.5, "seed": 101, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "365", "answer": "365 days", "correct": true}
+{"ratio": 0.5, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"ratio": 0.5, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3500", "answer": "\u00a35,000", "correct": false}
+{"ratio": 0.5, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a32,000", "answer": "\u00a35,000", "correct": false}
+{"ratio": 0.5, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "29.9", "answer": "39.9 % APR", "correct": false}
+{"ratio": 0.5, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a32,000", "answer": "\u00a31,000", "correct": false}
+{"ratio": 0.5, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"ratio": 0.5, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "2.0", "answer": "2.0 % AER", "correct": true}
+{"ratio": 0.5, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "2.0", "answer": "2.0 %", "correct": true}
+{"ratio": 0.5, "seed": 102, "arm": "prose", "model": "opus", "category": "clarified", "decision": "reset", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"ratio": 0.5, "seed": 102, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "5", "answer": "5 attempts", "correct": true}
+{"ratio": 0.5, "seed": 102, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "180", "answer": "180 days", "correct": true}
+{"ratio": 0.5, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3750", "answer": "\u00a3750", "correct": true}
+{"ratio": 0.5, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"ratio": 0.5, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"ratio": 0.5, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3250", "answer": "\u00a32,000", "correct": false}
+{"ratio": 0.5, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "3.0", "answer": "1.5 % AER", "correct": false}
+{"ratio": 0.5, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "3.0", "answer": "0.0 %", "correct": false}
+{"ratio": 0.5, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a32,000", "answer": "\u00a35,000", "correct": false}
+{"ratio": 0.5, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3750", "answer": "\u00a3500", "correct": false}
+{"ratio": 0.5, "seed": 100, "arm": "prose", "model": "opus", "category": "clarified", "decision": "persist", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"ratio": 0.5, "seed": 100, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "180", "answer": "180 days", "correct": true}
+{"ratio": 0.5, "seed": 100, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "84", "answer": "84 months", "correct": true}
+{"ratio": 0.5, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a31,000", "answer": "\u00a32,000", "correct": false}
+{"ratio": 0.5, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "2.0", "answer": "2.0 %", "correct": true}
+{"ratio": 0.5, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"ratio": 0.5, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"ratio": 0.5, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"ratio": 0.5, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3100", "answer": "\u00a3500", "correct": false}
+{"ratio": 0.5, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "3.0", "answer": "3.0 % AER", "correct": true}
+{"ratio": 0.5, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "39.9", "answer": "39.9 % APR", "correct": true}
+{"ratio": 0.5, "seed": 104, "arm": "prose", "model": "opus", "category": "clarified", "decision": "persist", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"ratio": 0.5, "seed": 104, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "12", "answer": "12 months", "correct": true}
+{"ratio": 0.5, "seed": 104, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "90", "answer": "90 days", "correct": true}
+{"ratio": 0.5, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"ratio": 0.5, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"ratio": 0.5, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "1.0", "answer": "1.0 % AER", "correct": true}
+{"ratio": 0.5, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a32,000", "answer": "\u00a3250", "correct": false}
+{"ratio": 0.5, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3750", "answer": "\u00a32,000", "correct": false}
+{"ratio": 0.5, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "29.9", "answer": "29.9 % APR", "correct": true}
+{"ratio": 0.5, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3100", "answer": "\u00a3250", "correct": false}
+{"ratio": 0.5, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"ratio": 0.5, "seed": 105, "arm": "prose", "model": "opus", "category": "clarified", "decision": "persist", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"ratio": 0.5, "seed": 105, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "24", "answer": "24 months", "correct": true}
+{"ratio": 0.5, "seed": 105, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "5", "answer": "5 attempts", "correct": true}
+{"ratio": 0.5, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"ratio": 0.5, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "2.0", "answer": "2.0 %", "correct": true}
+{"ratio": 0.5, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "1.5", "answer": "3.0 % AER", "correct": false}
+{"ratio": 0.5, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "29.9", "answer": "29.9 % APR", "correct": true}
+{"ratio": 0.5, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"ratio": 0.5, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a35,000", "answer": "\u00a3500", "correct": false}
+{"ratio": 0.5, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a350", "answer": "\u00a3750", "correct": false}
+{"ratio": 0.5, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3750", "answer": "\u00a32,000", "correct": false}
+{"ratio": 0.5, "seed": 103, "arm": "prose", "model": "opus", "category": "clarified", "decision": "persist", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"ratio": 0.5, "seed": 103, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "365", "answer": "365 days", "correct": true}
+{"ratio": 0.5, "seed": 103, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "12", "answer": "12 months", "correct": true}
+{"ratio": 0.75, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"ratio": 0.75, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "1.5", "answer": "2.0 %", "correct": false}
+{"ratio": 0.75, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"ratio": 0.75, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a32,000", "answer": "\u00a3100", "correct": false}
+{"ratio": 0.75, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3100", "answer": "\u00a3500", "correct": false}
+{"ratio": 0.75, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "34.9", "answer": "34.9 % APR", "correct": true}
+{"ratio": 0.75, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "1.0", "answer": "1.5 % AER", "correct": false}
+{"ratio": 0.75, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a35,000", "answer": "\u00a350", "correct": false}
+{"ratio": 0.75, "seed": 101, "arm": "prose", "model": "opus", "category": "clarified", "decision": "reset", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"ratio": 0.75, "seed": 101, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "90", "answer": "90 days", "correct": true}
+{"ratio": 0.75, "seed": 101, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "365", "answer": "365 days", "correct": true}
+{"ratio": 0.75, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3750", "answer": "\u00a3750", "correct": true}
+{"ratio": 0.75, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"ratio": 0.75, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"ratio": 0.75, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3250", "answer": "\u00a32,000", "correct": false}
+{"ratio": 0.75, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "3.0", "answer": "1.5 % AER", "correct": false}
+{"ratio": 0.75, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "0.0", "answer": "3.0 %", "correct": false}
+{"ratio": 0.75, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a32,000", "answer": "\u00a35,000", "correct": false}
+{"ratio": 0.75, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3750", "answer": "\u00a3500", "correct": false}
+{"ratio": 0.75, "seed": 100, "arm": "prose", "model": "opus", "category": "clarified", "decision": "persist", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"ratio": 0.75, "seed": 100, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "180", "answer": "180 days", "correct": true}
+{"ratio": 0.75, "seed": 100, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "84", "answer": "84 months", "correct": true}
+{"ratio": 0.75, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3100", "answer": "\u00a3250", "correct": false}
+{"ratio": 0.75, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3500", "answer": "\u00a35,000", "correct": false}
+{"ratio": 0.75, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a32,000", "answer": "\u00a35,000", "correct": false}
+{"ratio": 0.75, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "29.9", "answer": "39.9 % APR", "correct": false}
+{"ratio": 0.75, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a32,000", "answer": "\u00a31,000", "correct": false}
+{"ratio": 0.75, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"ratio": 0.75, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "1.0", "answer": "2.0 % AER", "correct": false}
+{"ratio": 0.75, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "2.0", "answer": "2.0 %", "correct": true}
+{"ratio": 0.75, "seed": 102, "arm": "prose", "model": "opus", "category": "clarified", "decision": "reset", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"ratio": 0.75, "seed": 102, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "5", "answer": "5 attempts", "correct": true}
+{"ratio": 0.75, "seed": 102, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "180", "answer": "180 days", "correct": true}
+{"ratio": 0.75, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a31,000", "answer": "\u00a32,000", "correct": false}
+{"ratio": 0.75, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "2.75", "answer": "2.0 %", "correct": false}
+{"ratio": 0.75, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"ratio": 0.75, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"ratio": 0.75, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a31,000", "answer": "\u00a32,000", "correct": false}
+{"ratio": 0.75, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3100", "answer": "\u00a3500", "correct": false}
+{"ratio": 0.75, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "3.0", "answer": "3.0 % AER", "correct": true}
+{"ratio": 0.75, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "39.9", "answer": "39.9 % APR", "correct": true}
+{"ratio": 0.75, "seed": 104, "arm": "prose", "model": "opus", "category": "clarified", "decision": "persist", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"ratio": 0.75, "seed": 104, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "12", "answer": "12 months", "correct": true}
+{"ratio": 0.75, "seed": 104, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "90", "answer": "90 days", "correct": true}
+{"ratio": 0.75, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"ratio": 0.75, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3750", "answer": "\u00a3250", "correct": false}
+{"ratio": 0.75, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "1.0", "answer": "1.0 % AER", "correct": true}
+{"ratio": 0.75, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a32,000", "answer": "\u00a3250", "correct": false}
+{"ratio": 0.75, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3750", "answer": "\u00a32,000", "correct": false}
+{"ratio": 0.75, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "29.9", "answer": "29.9 % APR", "correct": true}
+{"ratio": 0.75, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3100", "answer": "\u00a3250", "correct": false}
+{"ratio": 0.75, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a31,000", "answer": "\u00a32,000", "correct": false}
+{"ratio": 0.75, "seed": 105, "arm": "prose", "model": "opus", "category": "clarified", "decision": "persist", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"ratio": 0.75, "seed": 105, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "24", "answer": "24 months", "correct": true}
+{"ratio": 0.75, "seed": 105, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "5", "answer": "5 attempts", "correct": true}
+{"ratio": 0.75, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"ratio": 0.75, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "1.5", "answer": "2.0 %", "correct": false}
+{"ratio": 0.75, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "1.5", "answer": "3.0 % AER", "correct": false}
+{"ratio": 0.75, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "29.9", "answer": "29.9 % APR", "correct": true}
+{"ratio": 0.75, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"ratio": 0.75, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a35,000", "answer": "\u00a3500", "correct": false}
+{"ratio": 0.75, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a350", "answer": "\u00a3750", "correct": false}
+{"ratio": 0.75, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3750", "answer": "\u00a32,000", "correct": false}
+{"ratio": 0.75, "seed": 103, "arm": "prose", "model": "opus", "category": "clarified", "decision": "persist", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"ratio": 0.75, "seed": 103, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "365", "answer": "365 days", "correct": true}
+{"ratio": 0.75, "seed": 103, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "12", "answer": "12 months", "correct": true}
+{"ratio": 1.0, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3250", "answer": "\u00a3750", "correct": false}
+{"ratio": 1.0, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"ratio": 1.0, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a35,000", "answer": "\u00a3500", "correct": false}
+{"ratio": 1.0, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3250", "answer": "\u00a32,000", "correct": false}
+{"ratio": 1.0, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "3.0", "answer": "1.5 % AER", "correct": false}
+{"ratio": 1.0, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "0.0", "answer": "3.0 %", "correct": false}
+{"ratio": 1.0, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a32,000", "answer": "\u00a35,000", "correct": false}
+{"ratio": 1.0, "seed": 100, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3750", "answer": "\u00a3500", "correct": false}
+{"ratio": 1.0, "seed": 100, "arm": "prose", "model": "opus", "category": "clarified", "decision": "persist", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"ratio": 1.0, "seed": 100, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "180", "answer": "180 days", "correct": true}
+{"ratio": 1.0, "seed": 100, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "84", "answer": "84 months", "correct": true}
+{"ratio": 1.0, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3100", "answer": "\u00a3250", "correct": false}
+{"ratio": 1.0, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3500", "answer": "\u00a35,000", "correct": false}
+{"ratio": 1.0, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a32,000", "answer": "\u00a35,000", "correct": false}
+{"ratio": 1.0, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "29.9", "answer": "39.9 % APR", "correct": false}
+{"ratio": 1.0, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a32,000", "answer": "\u00a31,000", "correct": false}
+{"ratio": 1.0, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"ratio": 1.0, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "1.0", "answer": "2.0 % AER", "correct": false}
+{"ratio": 1.0, "seed": 102, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "2.75", "answer": "2.0 %", "correct": false}
+{"ratio": 1.0, "seed": 102, "arm": "prose", "model": "opus", "category": "clarified", "decision": "reset", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"ratio": 1.0, "seed": 102, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "5", "answer": "5 attempts", "correct": true}
+{"ratio": 1.0, "seed": 102, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "180", "answer": "180 days", "correct": true}
+{"ratio": 1.0, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3100", "answer": "\u00a3250", "correct": false}
+{"ratio": 1.0, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "1.5", "answer": "2.0 %", "correct": false}
+{"ratio": 1.0, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a32,000", "answer": "\u00a3500", "correct": false}
+{"ratio": 1.0, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a32,000", "answer": "\u00a3100", "correct": false}
+{"ratio": 1.0, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3100", "answer": "\u00a3500", "correct": false}
+{"ratio": 1.0, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "34.9", "answer": "34.9 % APR", "correct": true}
+{"ratio": 1.0, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "1.0", "answer": "1.5 % AER", "correct": false}
+{"ratio": 1.0, "seed": 101, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a35,000", "answer": "\u00a350", "correct": false}
+{"ratio": 1.0, "seed": 101, "arm": "prose", "model": "opus", "category": "clarified", "decision": "reset", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"ratio": 1.0, "seed": 101, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "90", "answer": "90 days", "correct": true}
+{"ratio": 1.0, "seed": 101, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "365", "answer": "365 days", "correct": true}
+{"ratio": 1.0, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a31,000", "answer": "\u00a32,000", "correct": false}
+{"ratio": 1.0, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "2.75", "answer": "2.0 %", "correct": false}
+{"ratio": 1.0, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3750", "answer": "\u00a3500", "correct": false}
+{"ratio": 1.0, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"ratio": 1.0, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a31,000", "answer": "\u00a32,000", "correct": false}
+{"ratio": 1.0, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3100", "answer": "\u00a3500", "correct": false}
+{"ratio": 1.0, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "1.5", "answer": "3.0 % AER", "correct": false}
+{"ratio": 1.0, "seed": 104, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "39.9", "answer": "39.9 % APR", "correct": true}
+{"ratio": 1.0, "seed": 104, "arm": "prose", "model": "opus", "category": "clarified", "decision": "persist", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"ratio": 1.0, "seed": 104, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "12", "answer": "12 months", "correct": true}
+{"ratio": 1.0, "seed": 104, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "90", "answer": "90 days", "correct": true}
+{"ratio": 1.0, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"ratio": 1.0, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3750", "answer": "\u00a3250", "correct": false}
+{"ratio": 1.0, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "3.0", "answer": "1.0 % AER", "correct": false}
+{"ratio": 1.0, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a32,000", "answer": "\u00a3250", "correct": false}
+{"ratio": 1.0, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3750", "answer": "\u00a32,000", "correct": false}
+{"ratio": 1.0, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "34.9", "answer": "29.9 % APR", "correct": false}
+{"ratio": 1.0, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3100", "answer": "\u00a3250", "correct": false}
+{"ratio": 1.0, "seed": 105, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a31,000", "answer": "\u00a32,000", "correct": false}
+{"ratio": 1.0, "seed": 105, "arm": "prose", "model": "opus", "category": "clarified", "decision": "persist", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"ratio": 1.0, "seed": 105, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "24", "answer": "24 months", "correct": true}
+{"ratio": 1.0, "seed": 105, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "5", "answer": "5 attempts", "correct": true}
+{"ratio": 0.0, "seed": 100, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3750", "answer": "\u00a3750", "correct": true}
+{"ratio": 0.0, "seed": 100, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"ratio": 0.0, "seed": 100, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"ratio": 0.0, "seed": 100, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"ratio": 0.0, "seed": 100, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "1.5", "answer": "1.5 % AER", "correct": true}
+{"ratio": 0.0, "seed": 100, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "3.0", "answer": "3.0 %", "correct": true}
+{"ratio": 0.0, "seed": 100, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"ratio": 0.0, "seed": 100, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"ratio": 0.0, "seed": 100, "arm": "spec", "model": "opus", "category": "clarified", "decision": "persist", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"ratio": 0.0, "seed": 100, "arm": "spec", "model": "opus", "category": "recency", "decision": "-", "gt": "180", "answer": "180 days", "correct": true}
+{"ratio": 0.0, "seed": 100, "arm": "spec", "model": "opus", "category": "recency", "decision": "-", "gt": "84", "answer": "84 months", "correct": true}
+{"ratio": 1.0, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3250", "answer": "\u00a3100", "correct": false}
+{"ratio": 1.0, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "1.5", "answer": "2.0 %", "correct": false}
+{"ratio": 1.0, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "1.5", "answer": "3.0 % AER", "correct": false}
+{"ratio": 1.0, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "29.9", "answer": "29.9 % APR", "correct": true}
+{"ratio": 1.0, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3750", "answer": "\u00a35,000", "correct": false}
+{"ratio": 1.0, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a35,000", "answer": "\u00a3500", "correct": false}
+{"ratio": 1.0, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a350", "answer": "undetermined", "correct": false}
+{"ratio": 1.0, "seed": 103, "arm": "prose", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3750", "answer": "\u00a32,000", "correct": false}
+{"ratio": 1.0, "seed": 103, "arm": "prose", "model": "opus", "category": "clarified", "decision": "persist", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"ratio": 1.0, "seed": 103, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "365", "answer": "365 days", "correct": true}
+{"ratio": 1.0, "seed": 103, "arm": "prose", "model": "opus", "category": "recency", "decision": "-", "gt": "12", "answer": "12 months", "correct": true}
+{"ratio": 0.0, "seed": 101, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"ratio": 0.0, "seed": 101, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "2.0", "answer": "2.0 %", "correct": true}
+{"ratio": 0.0, "seed": 101, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"ratio": 0.0, "seed": 101, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"ratio": 0.0, "seed": 101, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"ratio": 0.0, "seed": 101, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "34.9", "answer": "34.9 % APR", "correct": true}
+{"ratio": 0.0, "seed": 101, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "1.5", "answer": "1.5 % AER", "correct": true}
+{"ratio": 0.0, "seed": 101, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"ratio": 0.0, "seed": 101, "arm": "spec", "model": "opus", "category": "clarified", "decision": "reset", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"ratio": 0.0, "seed": 101, "arm": "spec", "model": "opus", "category": "recency", "decision": "-", "gt": "90", "answer": "90 days", "correct": true}
+{"ratio": 0.0, "seed": 101, "arm": "spec", "model": "opus", "category": "recency", "decision": "-", "gt": "365", "answer": "365 days", "correct": true}
+{"ratio": 0.0, "seed": 102, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"ratio": 0.0, "seed": 102, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"ratio": 0.0, "seed": 102, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"ratio": 0.0, "seed": 102, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "39.9", "answer": "39.9 % APR", "correct": true}
+{"ratio": 0.0, "seed": 102, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"ratio": 0.0, "seed": 102, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"ratio": 0.0, "seed": 102, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "2.0", "answer": "2.0 % AER", "correct": true}
+{"ratio": 0.0, "seed": 102, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "2.0", "answer": "2.0 %", "correct": true}
+{"ratio": 0.0, "seed": 102, "arm": "spec", "model": "opus", "category": "clarified", "decision": "reset", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"ratio": 0.0, "seed": 102, "arm": "spec", "model": "opus", "category": "recency", "decision": "-", "gt": "5", "answer": "5 attempts", "correct": true}
+{"ratio": 0.0, "seed": 102, "arm": "spec", "model": "opus", "category": "recency", "decision": "-", "gt": "180", "answer": "180 days", "correct": true}
+{"ratio": 0.5, "seed": 100, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3750", "answer": "\u00a3750", "correct": true}
+{"ratio": 0.5, "seed": 100, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"ratio": 0.5, "seed": 100, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"ratio": 0.5, "seed": 100, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"ratio": 0.5, "seed": 100, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "3.0", "answer": "3.0 % AER", "correct": true}
+{"ratio": 0.5, "seed": 100, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "3.0", "answer": "3.0 %", "correct": true}
+{"ratio": 0.5, "seed": 100, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"ratio": 0.5, "seed": 100, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3750", "answer": "\u00a3750", "correct": true}
+{"ratio": 0.5, "seed": 100, "arm": "spec", "model": "opus", "category": "clarified", "decision": "persist", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"ratio": 0.5, "seed": 100, "arm": "spec", "model": "opus", "category": "recency", "decision": "-", "gt": "180", "answer": "180 days", "correct": true}
+{"ratio": 0.5, "seed": 100, "arm": "spec", "model": "opus", "category": "recency", "decision": "-", "gt": "84", "answer": "84 months", "correct": true}
+{"ratio": 0.5, "seed": 101, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"ratio": 0.5, "seed": 101, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "1.5", "answer": "1.5 %", "correct": true}
+{"ratio": 0.5, "seed": 101, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"ratio": 0.5, "seed": 101, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"ratio": 0.5, "seed": 101, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"ratio": 0.5, "seed": 101, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "34.9", "answer": "34.9 % APR", "correct": true}
+{"ratio": 0.5, "seed": 101, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "1.0", "answer": "1.0 % AER", "correct": true}
+{"ratio": 0.5, "seed": 101, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"ratio": 0.5, "seed": 101, "arm": "spec", "model": "opus", "category": "clarified", "decision": "reset", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"ratio": 0.5, "seed": 101, "arm": "spec", "model": "opus", "category": "recency", "decision": "-", "gt": "90", "answer": "90 days", "correct": true}
+{"ratio": 0.5, "seed": 101, "arm": "spec", "model": "opus", "category": "recency", "decision": "-", "gt": "365", "answer": "365 days", "correct": true}
+{"ratio": 0.5, "seed": 102, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"ratio": 0.5, "seed": 102, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"ratio": 0.5, "seed": 102, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"ratio": 0.5, "seed": 102, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "29.9", "answer": "29.9 % APR", "correct": true}
+{"ratio": 0.5, "seed": 102, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"ratio": 0.5, "seed": 102, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"ratio": 0.5, "seed": 102, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "2.0", "answer": "2.0 % AER", "correct": true}
+{"ratio": 0.5, "seed": 102, "arm": "spec", "model": "opus", "category": "silent_persist", "decision": "persist", "gt": "2.0", "answer": "2.0 %", "correct": true}
+{"ratio": 0.5, "seed": 102, "arm": "spec", "model": "opus", "category": "clarified", "decision": "reset", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"ratio": 0.5, "seed": 102, "arm": "spec", "model": "opus", "category": "recency", "decision": "-", "gt": "5", "answer": "5 attempts", "correct": true}
+{"ratio": 0.5, "seed": 102, "arm": "spec", "model": "opus", "category": "recency", "decision": "-", "gt": "180", "answer": "180 days", "correct": true}
+{"ratio": 1.0, "seed": 100, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"ratio": 1.0, "seed": 100, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"ratio": 1.0, "seed": 100, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"ratio": 1.0, "seed": 100, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"ratio": 1.0, "seed": 100, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "3.0", "answer": "3.0 % AER", "correct": true}
+{"ratio": 1.0, "seed": 100, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "0.0", "answer": "0.0 %", "correct": true}
+{"ratio": 1.0, "seed": 100, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"ratio": 1.0, "seed": 100, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3750", "answer": "\u00a3750", "correct": true}
+{"ratio": 1.0, "seed": 100, "arm": "spec", "model": "opus", "category": "clarified", "decision": "persist", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"ratio": 1.0, "seed": 100, "arm": "spec", "model": "opus", "category": "recency", "decision": "-", "gt": "180", "answer": "180 days", "correct": true}
+{"ratio": 1.0, "seed": 100, "arm": "spec", "model": "opus", "category": "recency", "decision": "-", "gt": "84", "answer": "84 months", "correct": true}
+{"ratio": 1.0, "seed": 101, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"ratio": 1.0, "seed": 101, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "1.5", "answer": "1.5 %", "correct": true}
+{"ratio": 1.0, "seed": 101, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"ratio": 1.0, "seed": 101, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"ratio": 1.0, "seed": 101, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"ratio": 1.0, "seed": 101, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "34.9", "answer": "34.9 % APR", "correct": true}
+{"ratio": 1.0, "seed": 101, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "1.0", "answer": "1.0 % AER", "correct": true}
+{"ratio": 1.0, "seed": 101, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"ratio": 1.0, "seed": 101, "arm": "spec", "model": "opus", "category": "clarified", "decision": "reset", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"ratio": 1.0, "seed": 101, "arm": "spec", "model": "opus", "category": "recency", "decision": "-", "gt": "90", "answer": "90 days", "correct": true}
+{"ratio": 1.0, "seed": 101, "arm": "spec", "model": "opus", "category": "recency", "decision": "-", "gt": "365", "answer": "365 days", "correct": true}
+{"ratio": 1.0, "seed": 102, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"ratio": 1.0, "seed": 102, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"ratio": 1.0, "seed": 102, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"ratio": 1.0, "seed": 102, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "29.9", "answer": "29.9 % APR", "correct": true}
+{"ratio": 1.0, "seed": 102, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"ratio": 1.0, "seed": 102, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"ratio": 1.0, "seed": 102, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "1.0", "answer": "1.0 % AER", "correct": true}
+{"ratio": 1.0, "seed": 102, "arm": "spec", "model": "opus", "category": "silent_reset", "decision": "reset", "gt": "2.75", "answer": "2.75 %", "correct": true}
+{"ratio": 1.0, "seed": 102, "arm": "spec", "model": "opus", "category": "clarified", "decision": "reset", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"ratio": 1.0, "seed": 102, "arm": "spec", "model": "opus", "category": "recency", "decision": "-", "gt": "5", "answer": "5 attempts", "correct": true}
+{"ratio": 1.0, "seed": 102, "arm": "spec", "model": "opus", "category": "recency", "decision": "-", "gt": "180", "answer": "180 days", "correct": true}
+{"ratio": 0.5, "seed": 101, "arm": "prose", "model": "haiku", "category": "silent_persist", "decision": "persist", "gt": "\u00a3250", "answer": "\u00a3100", "correct": false}
+{"ratio": 0.5, "seed": 101, "arm": "prose", "model": "haiku", "category": "silent_reset", "decision": "reset", "gt": "1.5", "answer": "2.0 %", "correct": false}
+{"ratio": 0.5, "seed": 101, "arm": "prose", "model": "haiku", "category": "silent_persist", "decision": "persist", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"ratio": 0.5, "seed": 101, "arm": "prose", "model": "haiku", "category": "silent_reset", "decision": "reset", "gt": "\u00a32,000", "answer": "\u00a3100", "correct": false}
+{"ratio": 0.5, "seed": 101, "arm": "prose", "model": "haiku", "category": "silent_reset", "decision": "reset", "gt": "\u00a3100", "answer": "\u00a3500", "correct": false}
+{"ratio": 0.5, "seed": 101, "arm": "prose", "model": "haiku", "category": "silent_persist", "decision": "persist", "gt": "34.9", "answer": "34.9 % APR", "correct": true}
+{"ratio": 0.5, "seed": 101, "arm": "prose", "model": "haiku", "category": "silent_reset", "decision": "reset", "gt": "1.0", "answer": "1.5 % AER", "correct": false}
+{"ratio": 0.5, "seed": 101, "arm": "prose", "model": "haiku", "category": "silent_persist", "decision": "persist", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"ratio": 0.5, "seed": 101, "arm": "prose", "model": "haiku", "category": "clarified", "decision": "reset", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"ratio": 0.5, "seed": 101, "arm": "prose", "model": "haiku", "category": "recency", "decision": "-", "gt": "90", "answer": "90 days", "correct": true}
+{"ratio": 0.5, "seed": 101, "arm": "prose", "model": "haiku", "category": "recency", "decision": "-", "gt": "365", "answer": "365 days", "correct": true}
+{"ratio": 0.5, "seed": 102, "arm": "prose", "model": "haiku", "category": "silent_persist", "decision": "persist", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"ratio": 0.5, "seed": 102, "arm": "prose", "model": "haiku", "category": "silent_reset", "decision": "reset", "gt": "\u00a3500", "answer": "\u00a35,000", "correct": false}
+{"ratio": 0.5, "seed": 102, "arm": "prose", "model": "haiku", "category": "silent_reset", "decision": "reset", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"ratio": 0.5, "seed": 102, "arm": "prose", "model": "haiku", "category": "silent_reset", "decision": "reset", "gt": "29.9", "answer": "39.9 % APR", "correct": false}
+{"ratio": 0.5, "seed": 102, "arm": "prose", "model": "haiku", "category": "silent_reset", "decision": "reset", "gt": "\u00a32,000", "answer": "\u00a31,000", "correct": false}
+{"ratio": 0.5, "seed": 102, "arm": "prose", "model": "haiku", "category": "silent_persist", "decision": "persist", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"ratio": 0.5, "seed": 102, "arm": "prose", "model": "haiku", "category": "silent_persist", "decision": "persist", "gt": "2.0", "answer": "1.0 % AER", "correct": false}
+{"ratio": 0.5, "seed": 102, "arm": "prose", "model": "haiku", "category": "silent_persist", "decision": "persist", "gt": "2.0", "answer": "undetermined", "correct": false}
+{"ratio": 0.5, "seed": 102, "arm": "prose", "model": "haiku", "category": "clarified", "decision": "reset", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"ratio": 0.5, "seed": 102, "arm": "prose", "model": "haiku", "category": "recency", "decision": "-", "gt": "5", "answer": "5 attempts", "correct": true}
+{"ratio": 0.5, "seed": 102, "arm": "prose", "model": "haiku", "category": "recency", "decision": "-", "gt": "180", "answer": "180 days", "correct": true}
+{"ratio": 0.5, "seed": 100, "arm": "prose", "model": "haiku", "category": "silent_persist", "decision": "persist", "gt": "\u00a3750", "answer": "\u00a3250", "correct": false}
+{"ratio": 0.5, "seed": 100, "arm": "prose", "model": "haiku", "category": "silent_persist", "decision": "persist", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"ratio": 0.5, "seed": 100, "arm": "prose", "model": "haiku", "category": "silent_persist", "decision": "persist", "gt": "\u00a3500", "answer": "\u00a35,000", "correct": false}
+{"ratio": 0.5, "seed": 100, "arm": "prose", "model": "haiku", "category": "silent_reset", "decision": "reset", "gt": "\u00a3250", "answer": "\u00a32,000", "correct": false}
+{"ratio": 0.5, "seed": 100, "arm": "prose", "model": "haiku", "category": "silent_reset", "decision": "reset", "gt": "3.0", "answer": "3.0 % AER", "correct": true}
+{"ratio": 0.5, "seed": 100, "arm": "prose", "model": "haiku", "category": "silent_persist", "decision": "persist", "gt": "3.0", "answer": "undetermined", "correct": false}
+{"ratio": 0.5, "seed": 100, "arm": "prose", "model": "haiku", "category": "silent_reset", "decision": "reset", "gt": "\u00a32,000", "answer": "\u00a35,000", "correct": false}
+{"ratio": 0.5, "seed": 100, "arm": "prose", "model": "haiku", "category": "silent_reset", "decision": "reset", "gt": "\u00a3750", "answer": "\u00a3500", "correct": false}
+{"ratio": 0.5, "seed": 100, "arm": "prose", "model": "haiku", "category": "clarified", "decision": "persist", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"ratio": 0.5, "seed": 100, "arm": "prose", "model": "haiku", "category": "recency", "decision": "-", "gt": "180", "answer": "180 days", "correct": true}
+{"ratio": 0.5, "seed": 100, "arm": "prose", "model": "haiku", "category": "recency", "decision": "-", "gt": "84", "answer": "84 months", "correct": true}
+{"ratio": 0.5, "seed": 103, "arm": "prose", "model": "haiku", "category": "silent_persist", "decision": "persist", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"ratio": 0.5, "seed": 103, "arm": "prose", "model": "haiku", "category": "silent_persist", "decision": "persist", "gt": "2.0", "answer": "1.5%", "correct": false}
+{"ratio": 0.5, "seed": 103, "arm": "prose", "model": "haiku", "category": "silent_reset", "decision": "reset", "gt": "1.5", "answer": "1.5 % AER", "correct": true}
+{"ratio": 0.5, "seed": 103, "arm": "prose", "model": "haiku", "category": "silent_persist", "decision": "persist", "gt": "29.9", "answer": "29.9 % APR", "correct": true}
+{"ratio": 0.5, "seed": 103, "arm": "prose", "model": "haiku", "category": "silent_persist", "decision": "persist", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"ratio": 0.5, "seed": 103, "arm": "prose", "model": "haiku", "category": "silent_reset", "decision": "reset", "gt": "\u00a35,000", "answer": "\u00a3500", "correct": false}
+{"ratio": 0.5, "seed": 103, "arm": "prose", "model": "haiku", "category": "silent_reset", "decision": "reset", "gt": "\u00a350", "answer": "undetermined", "correct": false}
+{"ratio": 0.5, "seed": 103, "arm": "prose", "model": "haiku", "category": "silent_reset", "decision": "reset", "gt": "\u00a3750", "answer": "\u00a32,000", "correct": false}
+{"ratio": 0.5, "seed": 103, "arm": "prose", "model": "haiku", "category": "clarified", "decision": "persist", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"ratio": 0.5, "seed": 103, "arm": "prose", "model": "haiku", "category": "recency", "decision": "-", "gt": "365", "answer": "365 days", "correct": true}
+{"ratio": 0.5, "seed": 103, "arm": "prose", "model": "haiku", "category": "recency", "decision": "-", "gt": "12", "answer": "12 months", "correct": true}
+{"ratio": 0.5, "seed": 104, "arm": "prose", "model": "haiku", "category": "silent_reset", "decision": "reset", "gt": "\u00a31,000", "answer": "\u00a32,000", "correct": false}
+{"ratio": 0.5, "seed": 104, "arm": "prose", "model": "haiku", "category": "silent_persist", "decision": "persist", "gt": "2.0", "answer": "2.0 %", "correct": true}
+{"ratio": 0.5, "seed": 104, "arm": "prose", "model": "haiku", "category": "silent_persist", "decision": "persist", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"ratio": 0.5, "seed": 104, "arm": "prose", "model": "haiku", "category": "silent_reset", "decision": "reset", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"ratio": 0.5, "seed": 104, "arm": "prose", "model": "haiku", "category": "silent_persist", "decision": "persist", "gt": "\u00a32,000", "answer": "undetermined", "correct": false}
+{"ratio": 0.5, "seed": 104, "arm": "prose", "model": "haiku", "category": "silent_reset", "decision": "reset", "gt": "\u00a3100", "answer": "\u00a3500", "correct": false}
+{"ratio": 0.5, "seed": 104, "arm": "prose", "model": "haiku", "category": "silent_persist", "decision": "persist", "gt": "3.0", "answer": "3.0 % AER", "correct": true}
+{"ratio": 0.5, "seed": 104, "arm": "prose", "model": "haiku", "category": "silent_reset", "decision": "reset", "gt": "39.9", "answer": "39.9 % APR", "correct": true}
+{"ratio": 0.5, "seed": 104, "arm": "prose", "model": "haiku", "category": "clarified", "decision": "persist", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"ratio": 0.5, "seed": 104, "arm": "prose", "model": "haiku", "category": "recency", "decision": "-", "gt": "12", "answer": "12 months", "correct": true}
+{"ratio": 0.5, "seed": 104, "arm": "prose", "model": "haiku", "category": "recency", "decision": "-", "gt": "90", "answer": "90 days", "correct": true}
+{"ratio": 0.5, "seed": 105, "arm": "prose", "model": "haiku", "category": "silent_reset", "decision": "reset", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"ratio": 0.5, "seed": 105, "arm": "prose", "model": "haiku", "category": "silent_persist", "decision": "persist", "gt": "\u00a3250", "answer": "undetermined", "correct": false}
+{"ratio": 0.5, "seed": 105, "arm": "prose", "model": "haiku", "category": "silent_persist", "decision": "persist", "gt": "1.0", "answer": "undetermined", "correct": false}
+{"ratio": 0.5, "seed": 105, "arm": "prose", "model": "haiku", "category": "silent_reset", "decision": "reset", "gt": "\u00a32,000", "answer": "undetermined", "correct": false}
+{"ratio": 0.5, "seed": 105, "arm": "prose", "model": "haiku", "category": "silent_reset", "decision": "reset", "gt": "\u00a3750", "answer": "\u00a3750", "correct": true}
+{"ratio": 0.5, "seed": 105, "arm": "prose", "model": "haiku", "category": "silent_persist", "decision": "persist", "gt": "29.9", "answer": "34.9 % APR", "correct": false}
+{"ratio": 0.5, "seed": 105, "arm": "prose", "model": "haiku", "category": "silent_reset", "decision": "reset", "gt": "\u00a3100", "answer": "undetermined", "correct": false}
+{"ratio": 0.5, "seed": 105, "arm": "prose", "model": "haiku", "category": "silent_persist", "decision": "persist", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"ratio": 0.5, "seed": 105, "arm": "prose", "model": "haiku", "category": "clarified", "decision": "persist", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"ratio": 0.5, "seed": 105, "arm": "prose", "model": "haiku", "category": "recency", "decision": "-", "gt": "24", "answer": "24 months", "correct": true}
+{"ratio": 0.5, "seed": 105, "arm": "prose", "model": "haiku", "category": "recency", "decision": "-", "gt": "5", "answer": "5 attempts", "correct": true}

@@ -1,0 +1,9 @@
+-- allium: 4
+component Liquidity
+  entity A
+  observable state cash : Money
+  observable state pledged : Money
+  invariant coverage means cash >= pledged
+  action pay_fee
+    ensures cash = old(cash) - 10
+end

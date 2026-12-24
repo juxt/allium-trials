@@ -1,0 +1,7 @@
+-- allium: 4
+component Savings
+  entity A
+  observable state balance(A) : Int
+  observable state minreq(A) : Int
+  invariant available means every a :: balance(a) >= minreq(a)
+end

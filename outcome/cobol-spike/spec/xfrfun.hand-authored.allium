@@ -1,0 +1,30 @@
+-- allium: 4
+-- Distilled from IBM Bank-of-Z  XFRFUN.cbl  (funds transfer, CICS/DB2).
+-- Captures the checkable money-movement core plus the load-bearing behaviours that reverse-
+-- engineering surfaced but that live nowhere in any document.
+component FundsTransfer
+  observable state from_balance : Int          -- ACTUAL-BALANCE of the debited account
+  observable state to_balance   : Int          -- ACTUAL-BALANCE of the credited account
+  given opening_total : Int                     -- from_balance + to_balance before the transfer
+
+  -- CONSERVATION: a transfer moves money between two accounts; it must never create or destroy it.
+  -- This is the one property the whole program exists to keep, and the one a botched rollback or a
+  -- lost update under load will break.
+  invariant conserved means from_balance + to_balance = opening_total
+
+  -- A transfer debits FROM and credits TO by the same amount, atomically (XFRFUN: both DB2 UPDATEs
+  -- and the PROCTRAN writes are one unit of work, rolled back together on any failure).
+  action transfer(amount : Int)
+    requires amount > 0
+    ensures from_balance = old(from_balance) - amount and to_balance = old(to_balance) + amount
+
+  -- NOTE (XFRFUN header ~L20): "No checking is made on overdraft limits" -> there is deliberately NO
+  --   floor invariant; from_balance may go negative. A load-bearing rule to re-confirm before any
+  --   modernisation, not to discover in production.
+  -- NOTE (XFRFUN ~L377): the two account rows are updated lower-account-number-first, a global lock
+  --   order that avoids the FROM/TO deadlock. It is safe only while the bank has ONE sort code
+  --   (SORTCODE.cpy = 987654); multi-sort-code breaks it.
+  -- NOTE (UADT010 vs UADF010): the TO-account update retries on DB2 deadlock (up to 6); the
+  --   FROM-account update does NOT. Resilience to a transient deadlock therefore depends on the
+  --   parties' relative account numbers.
+end

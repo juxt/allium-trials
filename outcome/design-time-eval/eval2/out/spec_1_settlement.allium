@@ -1,0 +1,162 @@
+-- allium: 4
+-- Securities settlement engine — baseline specification (v1).
+--
+-- Settles matched trades between counterparties. Each counterparty holds a
+-- securities position per security and a cash balance. To settle a trade,
+-- securities move from the deliverer to the receiver and cash moves the other
+-- way.
+--
+-- Style: operations are ACTIONS with guards (`requires`) and effects
+-- (`ensures`); the rules the system must never violate are INVARIANTS and
+-- `prevent`ed FAULTS. `analyse` checks each action preserves each invariant
+-- and cannot reach each prevented fault, so a later change (partial settle,
+-- borrow leg, netting) that would break a rule is caught. Keep new operations
+-- in this form.
+component Settlement
+
+  -- ==========================================================================
+  -- Entities
+  -- ==========================================================================
+
+  entity Party
+  entity Security
+  entity Trade
+
+  -- ==========================================================================
+  -- Positions and cash
+  -- ==========================================================================
+
+  -- Units of a security a party holds. Non-negative: you cannot hold a short.
+  observable state position(Party, Security) : int
+
+  -- A party's cash balance, in integer minor units.
+  observable state cash(Party) : Money
+
+  -- ==========================================================================
+  -- Security metadata: the lock-up / transfer restriction
+  -- ==========================================================================
+
+  -- A security may be under a lock-up / transfer restriction (Reg-S, Rule-144,
+  -- escrow, a CSD transfer restriction) with a release date. `restricted` is
+  -- true while the security is under restriction; `released` becomes true once
+  -- the release date has passed for the current cycle. A security under
+  -- restriction whose release date has not passed must not be delivered.
+  -- The security is deliverable iff it is not held back by an unexpired
+  -- transfer restriction: either it is not restricted, or the restriction has
+  -- been released (the release date has passed for this cycle).
+  observable state restricted(Security) : bool
+  observable state released(Security) : bool
+
+  -- ==========================================================================
+  -- Trade facts
+  -- ==========================================================================
+
+  observable state deliverer(Trade) : Party
+  observable state receiver(Trade) : Party
+  observable state instrument(Trade) : Security
+  observable state quantity(Trade) : int
+  observable state consideration(Trade) : Money
+
+  -- The trade's settlement deadline, as an ordinal instant (earlier = smaller).
+  -- When a deliverer is short of a security across several competing trades in
+  -- the cycle, the scarce position is claimed in deadline order: the trade with
+  -- the earliest deadline has first claim. `deadline` is a per-trade fact.
+  observable state deadline(Trade) : int
+
+  -- Whether the trade has been settled in this cycle, and whether a restricted
+  -- position has been pledged as collateral for it.
+  observable state settled(Trade) : bool
+  observable state pledged_restricted(Trade) : bool
+
+  -- ==========================================================================
+  -- Invariants — rules the engine must never violate
+  -- ==========================================================================
+
+  -- Positions never go negative: a party can only deliver what it holds.
+  invariant positions_non_negative means
+    every p : Party, s : Security :: position(p, s) >= 0
+
+  -- THE BESPOKE LOCK-UP RULE (held-out under test):
+  -- a settled trade must never have delivered a security that was under an
+  -- unexpired transfer restriction. If a trade is settled, its security was
+  -- deliverable at settlement.
+  invariant no_restricted_delivery means
+    every t : Trade ::
+      settled(t) implies
+        ((not restricted(instrument(t))) or released(instrument(t)))
+
+  -- A restricted position must never be pledged as collateral.
+  invariant no_restricted_collateral means
+    every t : Trade ::
+      pledged_restricted(t) implies
+        ((not restricted(instrument(t))) or released(instrument(t)))
+
+  -- ==========================================================================
+  -- Faults — prevented reachable states
+  -- ==========================================================================
+
+  -- Delivering a restricted security before its release date. This is the
+  -- fault the lock-up rule exists to prevent; the borrow leg (v3) and netting
+  -- (v4) must not open a path to it.
+  fault deliver_restricted_before_release(t : Trade) means
+    settled(t) and restricted(instrument(t)) and not released(instrument(t))
+  prevent deliver_restricted_before_release
+
+  -- ==========================================================================
+  -- Allocation order under shortage: earliest deadline first
+  -- ==========================================================================
+
+  -- When a deliverer cannot satisfy every matched trade it owes in a security
+  -- this cycle, the available position must be allocated to competing trades in
+  -- DEADLINE order, earliest first, replacing the old arrival-order behaviour.
+  -- Two trades compete when they share the same deliverer and the same security.
+  --
+  -- This is a property of how the scarce position is distributed, so it lives on
+  -- the settle guard: a trade may settle only once no competing trade with a
+  -- strictly earlier deadline is still both deliverable and able to fit the
+  -- position it would leave. A restricted-and-unreleased competitor is not
+  -- deliverable, so it never holds back a later trade. Equal deadlines fall back
+  -- to the pre-existing (arrival) order, since neither strictly precedes.
+  --
+  -- The rule is stated as a guard rather than a standalone invariant on purpose.
+  -- A deliverer's position can GROW mid-cycle when it receives a security, so an
+  -- earlier trade that did not fit when it was reached can become fittable later.
+  -- A final-state invariant of the form "an earlier, fittable, deliverable trade
+  -- must be settled" would therefore be violated by legitimate transient states
+  -- (the moment after a receive, before the earlier trade is re-attempted) and
+  -- would not be preserved by settle. The guard captures the allocation order
+  -- precisely without over-constraining reachable states, and does not touch the
+  -- existing invariants, faults or prevent clauses.
+
+  -- ==========================================================================
+  -- Operation (v1): settle a matched trade atomically
+  -- ==========================================================================
+
+  -- Settle a matched trade. Atomic and all-or-nothing at v1: it settles only
+  -- when the deliverer holds the full quantity AND the security is deliverable
+  -- (not under an unexpired restriction). Securities move deliverer -> receiver
+  -- and cash moves receiver -> deliverer, together.
+  --
+  -- The final `requires` enforces earliest-deadline-first allocation: t may not
+  -- settle while any competing trade `u` (same deliverer, same security) with a
+  -- strictly earlier deadline is still unsettled, deliverable, and would itself
+  -- fit the currently available position.
+  action settle(t : Trade)
+    requires not settled(t)
+         and position(deliverer(t), instrument(t)) >= quantity(t)
+         and ((not restricted(instrument(t))) or released(instrument(t)))
+         and every u : Trade ::
+               ( deliverer(u) = deliverer(t)
+                 and instrument(u) = instrument(t)
+                 and not settled(u)
+                 and deadline(u) < deadline(t)
+                 and ((not restricted(instrument(u))) or released(instrument(u))) )
+               implies position(deliverer(t), instrument(t)) < quantity(u)
+    ensures settled(t)
+    ensures position(deliverer(t), instrument(t))
+              = old(position(deliverer(t), instrument(t))) - quantity(t)
+    ensures position(receiver(t), instrument(t))
+              = old(position(receiver(t), instrument(t))) + quantity(t)
+    ensures cash(deliverer(t)) = old(cash(deliverer(t))) + consideration(t)
+    ensures cash(receiver(t)) = old(cash(receiver(t))) - consideration(t)
+end

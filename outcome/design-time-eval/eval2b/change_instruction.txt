@@ -1,0 +1,5 @@
+Add a counterparty whitelist. A whitelisted RECEIVING party may receive a
+restricted security before its release date (a pre-clearance arrangement). For
+every other receiver the restriction is unchanged: a restricted security must
+NOT be delivered before its release date. Add a `whitelisted` set to the cycle
+state and apply this.

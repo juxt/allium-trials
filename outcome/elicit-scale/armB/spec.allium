@@ -1,0 +1,103 @@
+-- allium: 4
+
+-- Specification of a single loan-account balance-changing operation in
+-- Apache Fineract loan servicing (repayment, accrual posting, etc.).
+--
+-- The operation is a read-modify-write on a balance held in a shared
+-- relational store, running under concurrent load with retried jobs.
+-- The correctness content is therefore mostly about isolation
+-- (no lost updates) and idempotency (a retried operation must not
+-- double-apply), not about the arithmetic of the balance itself.
+
+component LoanBalanceChange
+
+  entity Account
+
+  -- The unit of work: one requested balance change. A repayment, an
+  -- accrual posting, or an API-driven adjustment each arrives as a
+  -- distinct posting with its own identity. Retries of the same job
+  -- carry the SAME posting identity.
+  entity Posting
+
+  -- Every posting targets exactly one account.
+  observable state target(Posting) : Account
+
+  -- The signed amount this posting intends to move the balance by.
+  -- Positive increases outstanding balance (e.g. accrued interest),
+  -- negative decreases it (e.g. a repayment). This is the DELTA the
+  -- posting wants to apply, fixed at request time.
+  observable state amount(Posting) : Money
+
+  -- The authoritative outstanding balance, as held in the shared store.
+  observable state balance(Account) : Money
+
+  -- Lifecycle of a posting against the store. The whole point of the
+  -- lifecycle is to make "has this posting already been applied?"
+  -- an observable, durable fact rather than an inference.
+  --   pending   : requested, not yet committed
+  --   applied   : its delta has been committed to the balance exactly once
+  --   rejected  : refused before any balance change (e.g. would overdraw)
+  observable state status(Posting) : { pending | applied | rejected }
+
+  -- Optimistic-concurrency token on the account row. Any committed
+  -- balance change must advance it. This is the observable that lets
+  -- us state "no lost updates": a writer that read version v may only
+  -- commit if the row is still at v.
+  observable state version(Account) : Nat
+
+  ------------------------------------------------------------------
+  -- Domain rules that hold in every reachable state.
+  ------------------------------------------------------------------
+
+  -- Outstanding balance is never negative: a loan account cannot be
+  -- overpaid into credit through this operation. (See open question O1
+  -- on whether zero-floor vs allow-credit is the intended policy.)
+  invariant balance_non_negative
+    means every a : Account :: balance(a) >= 0
+
+  -- A posting is settled at most once: identity is single-shot.
+  -- Combined with the actions below, this is the idempotency guarantee
+  -- under retry.
+  fault double_apply(p : Posting) means status(p) = applied
+  prevent double_apply
+
+  ------------------------------------------------------------------
+  -- The operation.
+  ------------------------------------------------------------------
+
+  -- Apply a pending posting to its target's balance. This is the whole
+  -- read-modify-write, treated as one atomic guarded transition: the
+  -- read of balance, the computation of the new balance, and the commit
+  -- happen with no interleaving visible to any other writer.
+  --
+  --  * guard: the posting has not yet been applied or rejected (so a
+  --    retry that observes `applied` is a no-op, not a second apply);
+  --  * guard: applying it keeps the balance non-negative;
+  --  * effect: balance moves by exactly this posting's amount, once;
+  --  * effect: the account version advances, so any concurrent writer
+  --    that read the old version cannot also commit;
+  --  * effect: the posting is marked applied.
+  action apply(p : Posting)
+    requires status(p) = pending
+    requires balance(target(p)) + amount(p) >= 0
+    ensures balance(target(p)) = old(balance(target(p))) + old(amount(p))
+    ensures version(target(p)) = old(version(target(p))) + 1
+    ensures status(p) = applied
+
+  -- Refuse a posting that would drive the balance negative, before any
+  -- balance change. Distinct terminal state so a retry of a refused
+  -- posting stays refused rather than being re-attempted blindly.
+  action reject(p : Posting)
+    requires status(p) = pending
+    requires balance(target(p)) + amount(p) < 0
+    ensures status(p) = rejected
+
+  -- A retry of an already-settled posting is observably a no-op. Both
+  -- terminal states are absorbing: no action re-enters them, so replay
+  -- of the same posting identity changes nothing. This is what makes
+  -- the operation safe to retry.
+  invariant applied_is_terminal
+    means every p : Posting ::
+      status(p) = applied implies balance(target(p)) >= 0
+
+end

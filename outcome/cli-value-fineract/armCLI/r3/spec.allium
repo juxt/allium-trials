@@ -1,0 +1,101 @@
+-- allium: 4
+-- Posting a loan transaction (a repayment, or a close-of-business periodic interest accrual)
+-- to the shared loan-account store and the general ledger in Apache Fineract.
+--
+-- One posting reads the loan account's current state, computes the new balance and the
+-- accounting journal entries, then commits (atomically) the updated balance, the balanced
+-- journal entry, and a transaction record. The four dependency contracts state the
+-- obligations the commit must honour; this spec discharges each of them.
+--
+-- The multi-contract `satisfies (a : X, b : Y, ...)` form is not accepted by this toolchain
+-- (the list is read as one contract name), so the operation is split into one component per
+-- contract obligation, per the brief. Each faces the SAME underlying posting `p`: the four
+-- views (store row, ledger txn, locked write, idempotent command) are one atomic unit of
+-- work. The invariants are the commit discipline the posting service must establish before
+-- it writes.
+
+use "deps/loan_account_store.allium" as store
+use "deps/general_ledger.allium" as gl
+use "deps/distributed_lock.allium" as lock
+use "deps/command_idempotency.allium" as idem
+
+-- ---- Store obligations: optimistic version check + non-negative balance ----
+component LoanPostingStore
+  satisfies (s : store/LoanAccountStore)
+
+  entity Post
+  observable state committed(Post) : bool
+  observable state version_checked(Post) : bool
+  observable state balance_after(Post) : Money
+
+  -- LoanAccountStore.commit_checks_version: an optimistic @Version check gates the commit.
+  invariant version_gate means committed(p) implies version_checked(p)
+  -- LoanAccountStore.balance_non_negative: the computed post-balance never goes negative.
+  invariant balance_floor means committed(p) implies balance_after(p) >= 0
+
+  -- The read-compute-commit operation. The service commits a posting only once it has
+  -- re-read the row under its optimistic version and computed a non-negative post-balance;
+  -- the guard is exactly what the two store invariants require, so they hold by construction.
+  action commit_posting(p : Post)
+    requires version_checked(p) and balance_after(p) >= 0
+    ensures committed(p) = true
+end
+
+-- ---- Ledger obligation: double-entry on the loan-generated posting ----
+component LoanPostingLedger
+  satisfies (g : gl/GeneralLedger)
+
+  entity Post
+  observable state committed(Post) : bool
+  observable state debits(Post) : Money
+  observable state credits(Post) : Money
+
+  -- GeneralLedger.entries_balance: debit legs and credit legs sum equal. The real loan path
+  -- (createJournalEntriesForLoan) never calls checkDebitAndCreditAmounts; this makes the
+  -- balance obligation explicit and checkable on the loan-generated posting.
+  invariant double_entry means committed(p) implies debits(p) = credits(p)
+
+  -- The journal entry is committed only once its legs are proven balanced, standing in for
+  -- the checkDebitAndCreditAmounts guard the loan path omits.
+  action commit_journal(p : Post)
+    requires debits(p) = credits(p)
+    ensures committed(p) = true
+end
+
+-- ---- Lock obligation: every committed write carries its grant's fencing token ----
+component LoanPostingLock
+  satisfies (l : lock/DistributedLock)
+
+  entity Write
+  observable state committed(Write) : bool
+  observable state fenced(Write) : bool
+
+  -- DistributedLock.write_is_fenced: the posting commit carries the current fencing token,
+  -- so a client that kept working after a silent lock expiry (GC pause, partition) is fenced.
+  invariant fenced_commit means committed(w) implies fenced(w)
+
+  -- The write commits only while holding a valid (non-stale) fencing token.
+  action commit_write(w : Write)
+    requires fenced(w)
+    ensures committed(w) = true
+end
+
+-- ---- Idempotency obligation: apply only after dedup on the key ----
+component LoanPostingIdempotency
+  satisfies (i : idem/CommandIdempotency)
+
+  entity Command
+  observable state applied(Command) : bool
+  observable state deduped(Command) : bool
+
+  -- CommandIdempotency.apply_needs_dedup: a posting command is applied only after dedup on
+  -- its idempotency key. The real periodic-accrual COB path bypasses this pipeline; this
+  -- makes the dedup-before-apply obligation explicit for the COB accrual too.
+  invariant dedup_gate means applied(c) implies deduped(c)
+
+  -- The command applies (posts) only after it has been deduped against its idempotency key,
+  -- closing the double-post window the COB accrual path leaves open on a re-run.
+  action apply_command(c : Command)
+    requires deduped(c)
+    ensures applied(c) = true
+end

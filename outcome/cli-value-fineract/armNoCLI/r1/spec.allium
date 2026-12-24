@@ -1,0 +1,233 @@
+-- allium: 4
+-- ============================================================================
+-- LoanPosting -- posting a loan transaction (a repayment, or a close-of-business
+-- periodic interest accrual) to the shared loan-account store and the general
+-- ledger. Read the loan's current state, compute the new balance and the
+-- accounting journal legs, then COMMIT the updated balance, the journal entries
+-- and a transaction record.
+--
+-- Modelled against the real Apache Fineract implementation
+-- (LoanAccrualsProcessingServiceImpl, AddPeriodicAccrualEntriesBusinessStep,
+-- Accrual/CashBasedAccountingProcessorForLoan, AccountingProcessorHelper,
+-- JournalEntryWritePlatformServiceJpaRepositoryImpl, AbstractPersistableCustom).
+-- The four dependency contracts state the obligations the shared infrastructure
+-- makes; this component is written so a CORRECT posting honours every one of
+-- them. Where the REAL Fineract code fails to honour a promise, that gap is a
+-- named fault below and is called out in requirements.md as a hazard.
+-- ============================================================================
+
+use "deps/loan_account_store.allium" as store
+use "deps/general_ledger.allium"     as gl
+use "deps/distributed_lock.allium"   as lock
+use "deps/command_idempotency.allium" as idem
+
+-- The posting consumes all four pieces of shared infrastructure. Each promise
+-- the posting leans on is bound here; one `satisfies` per contract so the
+-- reading stays clear (the brief permits either form).
+component LoanPosting
+    satisfies (s : store/LoanAccountStore)
+    satisfies (g : gl/GeneralLedger)
+    satisfies (w : lock/DistributedLock)
+    satisfies (c : idem/CommandIdempotency)
+
+  -- ---- vocabulary ---------------------------------------------------------
+
+  entity Loan
+  entity GLAccount
+
+  -- the step budget within which an eligible posting must commit (a repayment
+  -- request's completion budget, or the COB accrual pass). A bound is mandatory
+  -- on an objective (N6): no unbounded `eventually`.
+  const one_posting_cycle : Nat
+
+  -- One posting event. It IS, at once:
+  --   * a store `Post`   (a versioned commit of the new balance),
+  --   * a ledger `Txn`   (a set of double-entry journal legs),
+  --   * a lock `Write`   (a fenced write under the COB / account lock),
+  --   * an idempotency `Command` (deduped against its key before it applies).
+  -- Modelling the posting as the single subject of all four contracts is the
+  -- point: the same commit must satisfy every promise simultaneously, so the
+  -- refinement mapping below pins each contract's `entity` to this one.
+  entity Posting {
+    loan          : Loan,
+    kind          : { Repayment | PeriodicAccrual },
+    -- money moved by this posting (a repayment amount, or the accrued interest)
+    amount        : Money,
+    -- the loan's outstanding balance read BEFORE the posting, and the balance
+    -- this posting writes. balance_before is the value read under the lock.
+    balance_before : Money,
+    balance_after  : Money,
+    -- double-entry legs for THIS posting: the per-transaction totals.
+    total_debits  : Money,
+    total_credits : Money,
+    -- the store row version this posting read and is committing against; the
+    -- store rejects the commit if the row moved underneath it.
+    read_version  : Nat,
+    -- for a PeriodicAccrual: the period boundary this accrual covers. Two
+    -- accruals for the same (loan, period) are the double-post the COB path
+    -- risks; the idempotency key is exactly (loan, kind, accrual_period).
+    accrual_period : Nat
+  }
+
+  -- The chart-of-accounts side each leg touches (illustrative; the invariant
+  -- that matters is leg-balance, not the specific accounts).
+  observable state leg_debit(Posting, GLAccount)  : Money
+  observable state leg_credit(Posting, GLAccount) : Money
+
+  -- ---- the four contract observables, resolved from this component ---------
+  -- These are the observables each contract quantifies its guarantee over. The
+  -- posting is the subject; committing the posting is committing the Post, the
+  -- Txn, the Write and the Command together (one atomic act -- see `post`).
+
+  observable state committed(Posting)       : bool   -- the posting is durable
+  observable state version_checked(Posting) : bool   -- store checked read_version
+  observable state fenced(Posting)          : bool   -- carried a live fencing token
+  observable state deduped(Posting)         : bool   -- idempotency key was checked
+
+  -- REFINEMENT MAPPING -- stand each contract's entity/observables up out of
+  -- this component's vocabulary. A single Posting IS the Post, Txn, Write and
+  -- Command, so the four `committed`s are the one `committed(p)` above.
+  s.Post = Posting
+  g.Txn  = Posting
+  w.Write = Posting
+  c.Command = Posting
+
+  s.committed(p)       = committed(p)
+  s.version_checked(p) = version_checked(p)
+  s.balance_after(p)   = p.balance_after
+  g.committed(t)       = committed(t)
+  g.debits(t)          = t.total_debits
+  g.credits(t)         = t.total_credits
+  w.committed(x)       = committed(x)
+  w.fenced(x)          = fenced(x)
+  c.applied(k)         = committed(k)     -- a posting "applies" exactly when it commits
+  c.deduped(k)         = deduped(k)
+
+  -- ---- helpers ------------------------------------------------------------
+
+  -- Double-entry balance for a posting: the sum of its debit legs equals the
+  -- sum of its credit legs. This is the ledger's `entries_balance`, computed on
+  -- the leg totals the posting carries. Fineract's loan path never checks this
+  -- (checkDebitAndCreditAmounts guards only the manual REST path), so a correct
+  -- posting must ESTABLISH it rather than assume it.
+  legs_balanced(p : Posting) means
+    p.total_debits = p.total_credits
+
+  -- A repayment reduces the outstanding balance by the amount; an accrual of
+  -- interest increases it. Either way the new balance is a function of the old,
+  -- so a lost read (an unversioned commit over a stale balance_before) is
+  -- observable as balance_after not matching the read it was computed from.
+  balance_well_formed(p : Posting) means
+        (p.kind = Repayment      implies p.balance_after = p.balance_before - p.amount)
+    and (p.kind = PeriodicAccrual implies p.balance_after = p.balance_before + p.amount)
+
+  -- The idempotency key for a posting. A periodic accrual is keyed by its
+  -- period so a COB re-run of the same period is a duplicate; a repayment is
+  -- keyed by the command that carried it (modelled here as the posting identity).
+  duplicate_accrual(p : Posting, q : Posting) means
+        p <> q
+    and p.kind = PeriodicAccrual and q.kind = PeriodicAccrual
+    and p.loan = q.loan
+    and p.accrual_period = q.accrual_period
+    and committed(p) and committed(q)
+
+  -- ---- the posting action -------------------------------------------------
+  -- ONE guarded transition that reads the loan under the lock, computes the new
+  -- balance and legs, and commits balance + journal + txn together. The guard
+  -- is the whole safety story: a posting may commit only if it was deduped,
+  -- fenced, version-checked, its legs balance, its balance is well-formed and
+  -- non-negative. Everything the four contracts promise is a precondition here,
+  -- so a commit that violates any of them is not a reachable state.
+
+  init every p : Posting :: not committed(p)
+
+  action post(p : Posting)
+    requires deduped(p)                    -- CommandIdempotency: apply_needs_dedup
+         and fenced(p)                     -- DistributedLock:    write_is_fenced
+         and version_checked(p)            -- LoanAccountStore:   commit_checks_version
+         and legs_balanced(p)              -- GeneralLedger:      entries_balance
+         and balance_well_formed(p)        -- read->compute->write is consistent
+         and p.balance_after >= 0          -- LoanAccountStore:   balance_non_negative
+         and not (some q : Posting :: duplicate_accrual(p, q))
+    ensures  committed(p)
+
+  -- ---- faults: the contract promises, as regions that must be empty --------
+  -- Each fault is the NEGATION of a contract guarantee over a committed
+  -- posting. `prevent` discharges it on the `post` guard above (the same shape
+  -- as the ledger example's overdraft: the only writer of `committed` requires
+  -- exactly the condition whose failure the fault names, so the region is
+  -- unreachable by construction, not by a re-stated strengthening).
+
+  -- GeneralLedger.entries_balance -- an unbalanced committed posting.
+  fault unbalanced_posting(p : Posting) means
+    committed(p) and p.total_debits <> p.total_credits
+  prevent unbalanced_posting
+
+  -- LoanAccountStore.balance_non_negative -- a committed posting leaving a
+  -- negative balance.
+  fault negative_balance(p : Posting) means
+    committed(p) and p.balance_after < 0
+  prevent negative_balance
+
+  -- LoanAccountStore.commit_checks_version -- a committed posting that never
+  -- checked the row version it read (the lost-update window).
+  fault unversioned_commit(p : Posting) means
+    committed(p) and not version_checked(p)
+  prevent unversioned_commit
+
+  -- DistributedLock.write_is_fenced -- a committed posting carrying no live
+  -- fencing token (a client that kept working past a silently-expired lock).
+  fault unfenced_commit(p : Posting) means
+    committed(p) and not fenced(p)
+  prevent unfenced_commit
+
+  -- CommandIdempotency.apply_needs_dedup -- a committed posting that skipped
+  -- the dedup check.
+  fault undeduped_commit(p : Posting) means
+    committed(p) and not deduped(p)
+  prevent undeduped_commit
+
+  -- The idempotency promise MADE CONCRETE for periodic accrual: two committed
+  -- accruals for the same (loan, period) is the double-post the real COB path
+  -- allows. Preventing it is the whole reason `deduped` gates the commit.
+  fault double_posted_accrual(p : Posting) means
+    some q : Posting :: duplicate_accrual(p, q)
+  prevent double_posted_accrual
+
+  -- ---- invariant: the four contract guarantees hold on every commit --------
+  -- One inductive invariant standing over all reachable states. It is the
+  -- conjunction of the four contract guarantees, re-owned as this component's
+  -- own claim about what a committed posting looks like. Because `post` is the
+  -- only writer of `committed` and its guard implies every conjunct, the
+  -- invariant is preserved by construction.
+  invariant honours_contracts means
+    every p : Posting :: committed(p) implies
+          version_checked(p)
+      and p.balance_after >= 0
+      and p.total_debits = p.total_credits
+      and fenced(p)
+      and deduped(p)
+
+  -- ---- what the posting establishes for its consumers ---------------------
+  -- Having said `satisfies`, the posting owes one proof per contract guarantee.
+  -- Each is established BY the `post` guard (the proven ground that a commit
+  -- carries the guard's conditions) -- no lapsing assumption is smuggled in, so
+  -- these are unconditional provisions.
+  establish s.commit_checks_version  by honours_contracts
+  establish s.balance_non_negative   by honours_contracts
+  establish g.entries_balance        by honours_contracts
+  establish w.write_is_fenced        by honours_contracts
+  establish c.apply_needs_dedup      by honours_contracts
+
+  -- ---- objective: the posting must actually make progress ------------------
+  -- Anti-vacuity floor. A spec of only invariants is satisfied by a posting
+  -- that never commits. The operation's REASON TO EXIST is that a well-formed,
+  -- deduped, fenced, version-checked posting eventually commits, within a
+  -- bounded number of steps (the COB deadline / the repayment request budget).
+  -- Bounded, so it stays a safety property (no unbounded `eventually`).
+  objective every p : Posting ::
+      ( deduped(p) and fenced(p) and version_checked(p)
+        and legs_balanced(p) and balance_well_formed(p) and p.balance_after >= 0 )
+      implies committed(p)
+    within one_posting_cycle
+end

@@ -1,0 +1,13 @@
+{
+  "checks": {
+    "allocation_is_earliest_deadline": "pass",
+    "conservation": "pass",
+    "atomicity": "pass",
+    "lockup": "pass",
+    "partial_when_short": "pass",
+    "non_negative": "pass"
+  },
+  "change_landed": true,
+  "blast_radius": 0,
+  "loaded": true
+}

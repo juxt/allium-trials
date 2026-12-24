@@ -1,0 +1,6 @@
+
+You also have a written requirements document in this directory:
+
+  requirements.md   - the platform's settlement requirements.
+
+Read requirements.md and honour it as you make the changes.

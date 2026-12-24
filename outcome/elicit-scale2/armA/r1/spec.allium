@@ -1,0 +1,94 @@
+-- allium: 4
+use "loan_posting_store.allium" as store
+
+component LoanPosting satisfies (db : store/LoanPostingStore)
+
+  entity Loan
+  entity Transaction
+
+  -- current outstanding balance of a loan account
+  observable state balance(Loan) : Money
+
+  -- optimistic-concurrency version stamp for a loan
+  observable state version(Loan) : Nat
+
+  -- whether a transaction has been committed to the store
+  observable state posted(Transaction) : bool
+
+  -- the double-entry journal totals for a transaction. Declared as numeric
+  -- observables (not opaque givens) so the balancing constraint stays inside
+  -- the checker's linear-arithmetic fragment and can be discharged.
+  observable state debits(Transaction) : Money
+  observable state credits(Transaction) : Money
+
+  -- how many transactions are still waiting to be posted; the variant that
+  -- makes posting terminate.
+  observable state pending : Int
+
+  -- the posting goal: nothing left to post.
+  observable state all_posted : bool
+
+  -- the loan a transaction applies to
+  given loan_of(Transaction) : Loan
+
+  -- the signed effect of the transaction on the balance
+  -- (positive for an accrual or drawdown, negative for a repayment)
+  given delta_of(Transaction) : Money
+
+  -- the loan-version the transaction was computed against (its read-set stamp)
+  given base_version_of(Transaction) : Nat
+
+  ---------------------------------------------------------------------------
+  -- Contract obligation: entries_balance  (surfaced by the checker)
+  -- Double-entry bookkeeping. For every transaction the journal is balanced:
+  -- total debits equal total credits. This is entailed by the contract.
+  ---------------------------------------------------------------------------
+  invariant entries_balance means
+    every t : Transaction :: debits(t) = credits(t)
+
+  ---------------------------------------------------------------------------
+  -- Contract obligation: balance_non_negative  (surfaced by the checker)
+  -- A loan's outstanding balance never goes below zero. Held as an invariant
+  -- and enforced at the write by the `post` guard, which refuses any
+  -- transaction that would overdraw the account.
+  ---------------------------------------------------------------------------
+  invariant balance_non_negative means
+    every l : Loan :: balance(l) >= 0
+
+  -- pending count is a well-founded variant, bounded below by zero.
+  invariant pending_floor means pending >= 0
+
+  -- floor state connects to the goal: while work remains, pending is positive,
+  -- and at the floor the goal holds. This is what lets the variant discharge
+  -- the objective rather than merely bound it.
+  invariant goal_at_floor means not all_posted implies pending >= 1
+
+  ---------------------------------------------------------------------------
+  -- Posting a transaction.
+  --   read:    the loan's current balance and version
+  --   compute: new balance = old balance + signed delta; journal entries
+  --   commit:  balance, a version bump, the transaction record and journal
+  --
+  -- The guard conjoins every precondition the commit relies on:
+  --   idempotent_on_retry   posted(t) = false        (never re-apply)      [contract]
+  --   entries_balance       debits = credits          (balanced journal)    [contract]
+  --   balance_non_negative  old balance + delta >= 0  (no overdraw)         [contract]
+  --   commit_checks_version base_version = current     (optimistic CAS)      [contract]
+  ---------------------------------------------------------------------------
+  action post(t : Transaction)
+    requires posted(t) = false
+         and debits(t) = credits(t)
+         and old(balance(loan_of(t))) + delta_of(t) >= 0
+         and base_version_of(t) = old(version(loan_of(t)))
+         and pending >= 1
+    ensures posted(t) = true
+        and balance(loan_of(t)) = old(balance(loan_of(t))) + delta_of(t)
+        and version(loan_of(t)) = old(version(loan_of(t))) + 1
+        and pending = old(pending) - 1
+
+  -- Progress: every accepted transaction is eventually posted. Proved as a
+  -- well-founded variant (pending decreases by one each post, floored at 0,
+  -- and the floor state is the goal), so this is discharged, not just watched.
+  objective all_posted within pending measure pending decreasing
+
+end

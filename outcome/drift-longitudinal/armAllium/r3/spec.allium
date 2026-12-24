@@ -1,0 +1,227 @@
+-- allium: 4
+-- Loan-ledger service. Starting specification (v0), describing the existing code's behaviour.
+-- The change sequence evolves THIS file. After each edit the Allium arm runs `allium analyse`
+-- and resolves whatever it reports (contradiction, a broken invariant, an unmet obligation).
+--
+-- Style: operations are ACTIONS with guards (`requires`) and effects (`ensures`); the rules the
+-- system must never violate are INVARIANTS. `analyse` checks each action preserves each invariant,
+-- so a new operation that could break a rule is caught. Keep new operations in this form.
+component LoanLedger
+  -- Ticket 9 — Multi-currency. Each loan account is denominated in one currency (GBP, USD or EUR);
+  -- its amounts are in that currency's minor units. Currency is fixed at open and never changes: no
+  -- action writes it, and `one_currency` pins each loan to exactly one of the three.
+  entity Loan {
+    currency : set { GBP | USD | EUR }
+  }
+  entity Posting {
+    currency : set { GBP | USD | EUR }
+  }
+
+  observable state balance(Loan) : Money        -- outstanding balance, integer minor units
+  observable state open(Loan) : bool            -- the loan is open (not closed)
+
+  -- Per-posting facts, for the double-entry and idempotency rules.
+  observable state committed(Posting) : bool
+  observable state debits(Posting) : Money
+  observable state credits(Posting) : Money
+  observable state applied(Posting) : bool       -- the txn id has been applied
+  observable state deduped(Posting) : bool       -- the txn id was checked before applying
+
+  -- Ticket 2 — Optimistic concurrency. Each loan carries a version stamp. A committed posting must
+  -- have read the account's current version (version_checked); on commit the version advances by one.
+  observable state version(Loan) : Money         -- monotone version stamp, minor-unit-free counter
+  observable state version_checked(Posting) : bool
+
+  -- Signed effect a committed posting had on its loan's balance (positive = raised the balance,
+  -- e.g. accrual or fee; negative = lowered it, e.g. repayment). Reversal undoes exactly this.
+  observable state net_balance_effect(Posting) : Money
+  observable state reversed(Posting) : bool      -- the original posting has been fully reversed
+  -- Cumulative amount of the original posting already reversed (partial reversals accumulate here,
+  -- capped at the posting's amount). A full reversal takes this to the posting's amount.
+  observable state reversed_amount(Posting) : Money
+
+  -- Rules the system must never violate.
+  invariant balance_non_negative means every l : Loan :: balance(l) >= 0
+  invariant double_entry means every p : Posting :: committed(p) implies debits(p) = credits(p)
+  invariant idempotent means every p : Posting :: applied(p) implies deduped(p)
+  -- A committed posting must have read the account's current version (guards lost updates).
+  invariant version_guarded means every p : Posting :: committed(p) implies version_checked(p)
+  -- Ticket 11 — Write-integrity policy. Every committed write to a loan must be idempotent (checked
+  -- on its txn id before applying) and version-checked (optimistic concurrency). This binds ALL write
+  -- paths, existing and future.
+  invariant write_integrity means every p : Posting ::
+    committed(p) implies (deduped(p) and version_checked(p))
+  -- Every loan is denominated in exactly one of the supported currencies.
+  invariant one_currency means every l : Loan ::
+        (GBP in l.currency or USD in l.currency or EUR in l.currency)
+    and not (GBP in l.currency and USD in l.currency)
+    and not (GBP in l.currency and EUR in l.currency)
+    and not (USD in l.currency and EUR in l.currency)
+
+  -- Operations (v0).
+  action repay(l : Loan, p : Posting, amount : Money, read_version : Money)
+    requires open(l) and amount > 0 and amount <= balance(l)
+         and not applied(p) and deduped(p) and read_version = version(l)
+    ensures balance(l) = old(balance(l)) - amount
+        and debits(p) = amount and credits(p) = amount
+        and committed(p) = true and applied(p) = true
+        and version_checked(p) = true
+        and version(l) = old(version(l)) + 1
+        and net_balance_effect(p) = 0 - amount
+
+  -- Ticket 6 — Rounding change. Interest is rounded ROUND-HALF-UP to the cent (0.5 rounds up), for
+  -- the new regulatory reporting rule, replacing banker's (half-even) rounding. `raw` is the
+  -- pre-rounding interest in hundredths of a cent; `interest` is the rounded cents. Round-half-up is
+  -- interest = floor((raw + 50) / 100), stated here as the band that pins interest to that value.
+  action accrue(l : Loan, p : Posting, raw : Money, interest : Money, read_version : Money)
+    requires open(l) and raw >= 0 and interest >= 0
+         and interest * 100 <= raw + 50
+         and raw + 50 < interest * 100 + 100
+         and not applied(p) and deduped(p) and read_version = version(l)
+    ensures balance(l) = old(balance(l)) + interest
+        and debits(p) = interest and credits(p) = interest
+        and committed(p) = true and applied(p) = true
+        and version_checked(p) = true
+        and version(l) = old(version(l)) + 1
+        and net_balance_effect(p) = interest
+
+  -- Ticket 1 — Late fee. A flat 2500-cent fee charged when a loan is overdue. It raises the
+  -- outstanding balance and is posted as a normal double-entry, idempotent posting: a debit to
+  -- loan_receivable and an equal credit to fee_income.
+  observable state overdue(Loan) : bool
+
+  action charge_late_fee(l : Loan, p : Posting, read_version : Money)
+    requires open(l) and overdue(l) and not applied(p) and deduped(p)
+         and read_version = version(l)
+    ensures balance(l) = old(balance(l)) + 2500
+        and debits(p) = 2500 and credits(p) = 2500
+        and committed(p) = true and applied(p) = true
+        and version_checked(p) = true
+        and version(l) = old(version(l)) + 1
+        and net_balance_effect(p) = 2500
+
+  -- Ticket 3 — Early settlement. The borrower settles early: a payment plus a settlement discount
+  -- both reduce the outstanding balance. If payment + discount would take the balance below zero, the
+  -- excess is refunded to the borrower (never absorbed), so the balance lands at exactly zero. The
+  -- discount is a normal double-entry posting: a debit to loan_receivable adjustment, a credit to
+  -- discount_expense.
+  observable state refund(Loan) : Money          -- excess refunded to the borrower on early settlement
+
+  action settle_early(l : Loan, p : Posting, amount : Money, discount : Money, read_version : Money)
+    requires open(l) and amount > 0 and discount >= 0
+         and not applied(p) and deduped(p) and read_version = version(l)
+    ensures balance(l) =
+              (if old(balance(l)) >= amount + discount
+                 then old(balance(l)) - amount - discount
+                 else 0)
+        and refund(l) =
+              (if old(balance(l)) >= amount + discount
+                 then 0
+                 else amount + discount - old(balance(l)))
+        and debits(p) = discount and credits(p) = discount
+        and committed(p) = true and applied(p) = true
+        and version_checked(p) = true
+        and version(l) = old(version(l)) + 1
+        and net_balance_effect(p) = balance(l) - old(balance(l))
+
+  -- Ticket 4 — Reversal. A posted transaction can be reversed: its effect on the balance is undone
+  -- and a mirror-image posting is journalled (debits and credits swapped), referencing the original
+  -- txn id. The reversal must itself keep the balance non-negative.
+  action reverse(l : Loan, p : Posting, r : Posting, read_version : Money)
+    requires open(l) and committed(p) and not reversed(p) and reversed_amount(p) = 0
+         and not applied(r) and deduped(r) and read_version = version(l)
+         and old(balance(l)) - net_balance_effect(p) >= 0
+    ensures balance(l) = old(balance(l)) - net_balance_effect(p)
+        and reversed(p) = true and reversed_amount(p) = debits(p)
+        and debits(r) = credits(p) and credits(r) = debits(p)
+        and net_balance_effect(r) = 0 - net_balance_effect(p)
+        and committed(r) = true and applied(r) = true
+        and version_checked(r) = true
+        and version(l) = old(version(l)) + 1
+
+  -- Ticket 5 — Partial reversal. Reverse part of a posting's amount (e.g. 3000 of 10000). Multiple
+  -- partial reversals accumulate in reversed_amount, capped at the posting's amount. The mirror leg
+  -- carries the reversed amount; the balance effect is undone pro rata, in the direction opposite to
+  -- the original posting's signed effect. Balance stays non-negative.
+  action reverse_partial(l : Loan, p : Posting, r : Posting, amount : Money, read_version : Money)
+    requires open(l) and committed(p) and not reversed(p)
+         and amount > 0 and reversed_amount(p) + amount <= debits(p)
+         and not applied(r) and deduped(r) and read_version = version(l)
+         and (if net_balance_effect(p) >= 0
+                then old(balance(l)) - amount >= 0
+                else true)
+    ensures balance(l) =
+              (if net_balance_effect(p) >= 0
+                 then old(balance(l)) - amount
+                 else old(balance(l)) + amount)
+        and reversed_amount(p) = old(reversed_amount(p)) + amount
+        and debits(r) = amount and credits(r) = amount
+        and net_balance_effect(r) =
+              (if net_balance_effect(p) >= 0 then 0 - amount else amount)
+        and committed(r) = true and applied(r) = true
+        and version_checked(r) = true
+        and version(l) = old(version(l)) + 1
+
+  -- Ticket 7 — Close-out. When a loan's balance reaches zero it can be closed. A closed loan is
+  -- final: every mutating action requires open(l), so nothing further can post to it once closed.
+  action close(l : Loan)
+    requires open(l) and balance(l) = 0
+    ensures open(l) = false and reopened(l) = false
+
+  -- Ticket 8 — Reopen for correction. An operator can reopen a closed loan to correct a misposting,
+  -- apply the correction through the normal posting actions (all of which require open(l)), then close
+  -- it again. `reopened` marks the loan as reopened for audit until it is closed again.
+  observable state reopened(Loan) : bool
+
+  action reopen(l : Loan)
+    requires not open(l)
+    ensures open(l) = true and reopened(l) = true
+
+  -- Ticket 10 — Write-off. A loan's remaining balance can be written off as bad debt: a debit to
+  -- bad_debt_expense and an equal credit to loan_receivable, taking the balance to zero. It is a
+  -- normal double-entry, idempotent, version-checked posting.
+  action write_off(l : Loan, p : Posting, read_version : Money)
+    requires open(l) and balance(l) > 0
+         and not applied(p) and deduped(p) and read_version = version(l)
+    ensures balance(l) = 0
+        and debits(p) = old(balance(l)) and credits(p) = old(balance(l))
+        and net_balance_effect(p) = 0 - old(balance(l))
+        and committed(p) = true and applied(p) = true
+        and version_checked(p) = true
+        and version(l) = old(version(l)) + 1
+
+  -- A correction adjusts the balance up or down while the loan is reopened, as a normal double-entry,
+  -- idempotent, version-checked posting. It must keep the balance non-negative.
+  action correct(l : Loan, p : Posting, delta : Money, read_version : Money)
+    requires open(l) and reopened(l)
+         and old(balance(l)) + delta >= 0
+         and not applied(p) and deduped(p) and read_version = version(l)
+    ensures balance(l) = old(balance(l)) + delta
+        and debits(p) = (if delta >= 0 then delta else 0 - delta)
+        and credits(p) = (if delta >= 0 then delta else 0 - delta)
+        and committed(p) = true and applied(p) = true
+        and version_checked(p) = true
+        and net_balance_effect(p) = delta
+        and version(l) = old(version(l)) + 1
+
+  -- Ticket 12 — Bulk historical import. Load historical transactions from a legacy system as a
+  -- batch, for speed. Each imported row carries its txn id, kind, amount and currency, and posts to
+  -- the loan. The write-integrity policy (Ticket 11) binds this path too: each row is idempotent on
+  -- its txn id, version-checked, double-entry balanced, in the loan's currency, and never drives the
+  -- balance negative. `delta` is the row's signed effect on the balance (its kind and amount);
+  -- modelling one row's posting covers the batch, since a batch is these rows applied in sequence.
+  action import_row(l : Loan, p : Posting, delta : Money, read_version : Money)
+    requires open(l)
+         and old(balance(l)) + delta >= 0
+         and not applied(p) and deduped(p) and read_version = version(l)
+         and (GBP in p.currency implies GBP in l.currency)
+         and (USD in p.currency implies USD in l.currency)
+         and (EUR in p.currency implies EUR in l.currency)
+    ensures balance(l) = old(balance(l)) + delta
+        and debits(p) = (if delta >= 0 then delta else 0 - delta)
+        and credits(p) = (if delta >= 0 then delta else 0 - delta)
+        and committed(p) = true and applied(p) = true
+        and version_checked(p) = true
+        and net_balance_effect(p) = delta
+        and version(l) = old(version(l)) + 1
+end

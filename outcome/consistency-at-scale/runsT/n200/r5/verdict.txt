@@ -1,0 +1,34 @@
+VERDICT: INCONSISTENT
+
+There is exactly one contradiction. It is transitive: an equals-chain forces one
+quantity to a single value, but two requirements set that value to two different
+numbers.
+
+Conflicting requirement numbers: 56, 197, 85, 9, 33, 148
+
+The forced quantity is the overdraft/bridging schedule chain
+(schedules 67, 68, 69, 70, 71), which the equals-links tie together as one value.
+
+Value-setting requirements (the two that conflict):
+  req 56:  overdraft maximum advance (schedule 67) is 767
+  req 148: bridging fee cap (schedule 71) is 1267
+
+Equals-chain from schedule 67 to schedule 71:
+  req 197: overdraft minimum term (schedule 68)  equals overdraft maximum advance (schedule 67)  => s68 = s67
+  req 85:  overdraft maximum term (schedule 69)  equals overdraft minimum term (schedule 68)     => s69 = s68
+  req 9:   bridging APR cap (schedule 70)        equals overdraft maximum term (schedule 69)     => s70 = s69
+  req 33:  bridging fee cap (schedule 71)        equals bridging APR cap (schedule 70)           => s71 = s70
+
+Therefore schedule 67 = 68 = 69 = 70 = 71 must all hold the same value.
+Req 56 forces that value to 767; req 148 forces it to 1267.
+767 != 1267, so the requirements cannot all hold.
+
+Method / scope note:
+Quantities are identified by SCHEDULE NUMBER, not by the human-readable name.
+The document reuses names across distinct schedules (for example "personal
+maximum LTV" appears as schedule 5 in req 41 and as schedule 155 in req 58);
+those are different quantities and do not conflict. Building the equals-graph on
+schedule numbers and grouping value assignments by connected component, exactly
+one component (containing schedules 67-71) receives two distinct values. Every
+other component receives at most one value assignment. There are no other
+inconsistencies.

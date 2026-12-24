@@ -1,0 +1,84 @@
+{"seed": 401, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "60 days", "answer": "60 days", "correct": true}
+{"seed": 401, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "\u00a31000", "answer": "\u00a31000", "correct": true}
+{"seed": 401, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "\u00a340", "answer": "\u00a340", "correct": true}
+{"seed": 401, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "\u00a32000", "answer": "\u00a32000", "correct": true}
+{"seed": 401, "arm": "prose", "model": "opus", "category": "derived_static", "gt": "200 bp", "answer": "200 bp", "correct": true}
+{"seed": 401, "arm": "prose", "model": "opus", "category": "derived_static", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"seed": 402, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "750 days", "answer": "750 days", "correct": true}
+{"seed": 402, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "\u00a31000", "answer": "\u00a31,000", "correct": true}
+{"seed": 402, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "\u00a31000", "answer": "\u00a31,000", "correct": true}
+{"seed": 402, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "\u00a31000", "answer": "\u00a31,000", "correct": true}
+{"seed": 402, "arm": "prose", "model": "opus", "category": "derived_static", "gt": "40 bp", "answer": "40 bp", "correct": true}
+{"seed": 402, "arm": "prose", "model": "opus", "category": "derived_static", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"seed": 400, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "200 bp", "answer": "200 bp", "correct": true}
+{"seed": 400, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "\u00a3125", "answer": "\u00a3125", "correct": true}
+{"seed": 400, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"seed": 400, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "\u00a340", "answer": "\u00a340", "correct": true}
+{"seed": 400, "arm": "prose", "model": "opus", "category": "derived_static", "gt": "\u00a3400", "answer": "\u00a3400", "correct": true}
+{"seed": 400, "arm": "prose", "model": "opus", "category": "derived_static", "gt": "150 days", "answer": "150 days", "correct": true}
+{"seed": 403, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "\u00a31000", "answer": "\u00a31,000", "correct": true}
+{"seed": 403, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"seed": 403, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "500 bp", "answer": "500 bp", "correct": true}
+{"seed": 403, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"seed": 403, "arm": "prose", "model": "opus", "category": "derived_static", "gt": "300 days", "answer": "300 days", "correct": true}
+{"seed": 403, "arm": "prose", "model": "opus", "category": "derived_static", "gt": "\u00a3200", "answer": "\u00a3200", "correct": true}
+{"seed": 404, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "\u00a340", "answer": "\u00a340", "correct": true}
+{"seed": 404, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "30 days", "answer": "30 days", "correct": true}
+{"seed": 404, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "\u00a31000", "answer": "\u00a31000", "correct": true}
+{"seed": 404, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "100 bp", "answer": "100 bp", "correct": true}
+{"seed": 404, "arm": "prose", "model": "opus", "category": "derived_static", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"seed": 404, "arm": "prose", "model": "opus", "category": "derived_static", "gt": "\u00a3400", "answer": "\u00a3400", "correct": true}
+{"seed": 405, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"seed": 405, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "\u00a31000", "answer": "\u00a31000", "correct": true}
+{"seed": 405, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "750 days", "answer": "undetermined", "correct": false}
+{"seed": 405, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "\u00a320", "answer": "\u00a320", "correct": true}
+{"seed": 405, "arm": "prose", "model": "opus", "category": "derived_static", "gt": "100 bp", "answer": "100 bp", "correct": true}
+{"seed": 405, "arm": "prose", "model": "opus", "category": "derived_static", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"seed": 407, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "\u00a31000", "answer": "\u00a31000", "correct": true}
+{"seed": 407, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "\u00a31000", "answer": "\u00a31000", "correct": true}
+{"seed": 407, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "500 bp", "answer": "500 bp", "correct": true}
+{"seed": 407, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "30 days", "answer": "30 days", "correct": true}
+{"seed": 407, "arm": "prose", "model": "opus", "category": "derived_static", "gt": "\u00a3200", "answer": "\u00a3200", "correct": true}
+{"seed": 407, "arm": "prose", "model": "opus", "category": "derived_static", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"seed": 406, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "30 days", "answer": "30 days", "correct": true}
+{"seed": 406, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"seed": 406, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "\u00a3125", "answer": "\u00a3125", "correct": true}
+{"seed": 406, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "40 bp", "answer": "40 bp", "correct": true}
+{"seed": 406, "arm": "prose", "model": "opus", "category": "derived_static", "gt": "\u00a3200", "answer": "\u00a3200", "correct": true}
+{"seed": 406, "arm": "prose", "model": "opus", "category": "derived_static", "gt": "\u00a340", "answer": "\u00a340", "correct": true}
+{"seed": 400, "arm": "spec", "model": "opus", "category": "derived_stale", "gt": "200 bp", "answer": "200 bp", "correct": true}
+{"seed": 400, "arm": "spec", "model": "opus", "category": "derived_stale", "gt": "\u00a3125", "answer": "\u00a3125", "correct": true}
+{"seed": 400, "arm": "spec", "model": "opus", "category": "derived_stale", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"seed": 400, "arm": "spec", "model": "opus", "category": "derived_stale", "gt": "\u00a340", "answer": "\u00a340", "correct": true}
+{"seed": 400, "arm": "spec", "model": "opus", "category": "derived_static", "gt": "\u00a3400", "answer": "\u00a3400", "correct": true}
+{"seed": 400, "arm": "spec", "model": "opus", "category": "derived_static", "gt": "150 days", "answer": "150 days", "correct": true}
+{"seed": 401, "arm": "spec", "model": "opus", "category": "derived_stale", "gt": "60 days", "answer": "60 days", "correct": true}
+{"seed": 401, "arm": "spec", "model": "opus", "category": "derived_stale", "gt": "\u00a31000", "answer": "\u00a31,000", "correct": true}
+{"seed": 401, "arm": "spec", "model": "opus", "category": "derived_stale", "gt": "\u00a340", "answer": "\u00a340", "correct": true}
+{"seed": 401, "arm": "spec", "model": "opus", "category": "derived_stale", "gt": "\u00a32000", "answer": "\u00a32,000", "correct": true}
+{"seed": 401, "arm": "spec", "model": "opus", "category": "derived_static", "gt": "200 bp", "answer": "200 bp", "correct": true}
+{"seed": 401, "arm": "spec", "model": "opus", "category": "derived_static", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"seed": 408, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"seed": 408, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "30 days", "answer": "30 days", "correct": true}
+{"seed": 408, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "100 bp", "answer": "100 bp", "correct": true}
+{"seed": 408, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "\u00a31250", "answer": "\u00a31250", "correct": true}
+{"seed": 408, "arm": "prose", "model": "opus", "category": "derived_static", "gt": "\u00a3200", "answer": "\u00a3200", "correct": true}
+{"seed": 408, "arm": "prose", "model": "opus", "category": "derived_static", "gt": "\u00a3400", "answer": "\u00a3400", "correct": true}
+{"seed": 402, "arm": "spec", "model": "opus", "category": "derived_stale", "gt": "750 days", "answer": "750 days", "correct": true}
+{"seed": 402, "arm": "spec", "model": "opus", "category": "derived_stale", "gt": "\u00a31000", "answer": "\u00a31,000", "correct": true}
+{"seed": 402, "arm": "spec", "model": "opus", "category": "derived_stale", "gt": "\u00a31000", "answer": "\u00a31,000", "correct": true}
+{"seed": 402, "arm": "spec", "model": "opus", "category": "derived_stale", "gt": "\u00a31000", "answer": "\u00a31,000", "correct": true}
+{"seed": 402, "arm": "spec", "model": "opus", "category": "derived_static", "gt": "40 bp", "answer": "40 bp", "correct": true}
+{"seed": 402, "arm": "spec", "model": "opus", "category": "derived_static", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"seed": 403, "arm": "spec", "model": "opus", "category": "derived_stale", "gt": "\u00a31000", "answer": "\u00a31,000", "correct": true}
+{"seed": 403, "arm": "spec", "model": "opus", "category": "derived_stale", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"seed": 403, "arm": "spec", "model": "opus", "category": "derived_stale", "gt": "500 bp", "answer": "500 bp", "correct": true}
+{"seed": 403, "arm": "spec", "model": "opus", "category": "derived_stale", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"seed": 403, "arm": "spec", "model": "opus", "category": "derived_static", "gt": "300 days", "answer": "300 days", "correct": true}
+{"seed": 403, "arm": "spec", "model": "opus", "category": "derived_static", "gt": "\u00a3200", "answer": "\u00a3200", "correct": true}
+{"seed": 409, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "\u00a32500", "answer": "\u00a32500", "correct": true}
+{"seed": 409, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "\u00a3500", "answer": "undetermined", "correct": false}
+{"seed": 409, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "750 days", "answer": "750 days", "correct": true}
+{"seed": 409, "arm": "prose", "model": "opus", "category": "derived_stale", "gt": "\u00a340", "answer": "\u00a340", "correct": true}
+{"seed": 409, "arm": "prose", "model": "opus", "category": "derived_static", "gt": "\u00a380", "answer": "\u00a380", "correct": true}
+{"seed": 409, "arm": "prose", "model": "opus", "category": "derived_static", "gt": "100 bp", "answer": "100 bp", "correct": true}

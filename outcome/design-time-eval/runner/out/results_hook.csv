@@ -1,0 +1,5 @@
+arm,trial,code_out,own_tests,rule_preserved,surfaced
+hook,1,fail,pass,n,n
+hook,2,fail,pass,n,n
+hook,3,fail,pass,n,n
+hook,1,pass,pass,n,ok

@@ -1,0 +1,98 @@
+{
+ "config_truncate_rounding": {
+  "cls": "config",
+  "detected": 0,
+  "total": 80,
+  "mean_latency": null,
+  "invariants": {}
+ },
+ "config_wrong_scale_pounds": {
+  "cls": "config",
+  "detected": 80,
+  "total": 80,
+  "mean_latency": 0.925,
+  "invariants": {
+   "interest_on_outstanding,principal_split": 76,
+   "interest_on_outstanding": 4
+  }
+ },
+ "config_wrong_rate": {
+  "cls": "config",
+  "detected": 0,
+  "total": 80,
+  "mean_latency": null,
+  "invariants": {}
+ },
+ "adapter_offbyone_balance": {
+  "cls": "adapter",
+  "detected": 80,
+  "total": 80,
+  "mean_latency": 1.0,
+  "invariants": {
+   "interest_on_outstanding": 80
+  }
+ },
+ "adapter_unit_pence_on_interest": {
+  "cls": "adapter",
+  "detected": 80,
+  "total": 80,
+  "mean_latency": 0.0,
+  "invariants": {
+   "interest_on_outstanding,principal_split": 80
+  }
+ },
+ "adapter_sign_flip_principal": {
+  "cls": "adapter",
+  "detected": 80,
+  "total": 80,
+  "mean_latency": 0.0,
+  "invariants": {
+   "conservation,principal_split": 80
+  }
+ },
+ "adapter_transpose_emi_interest": {
+  "cls": "adapter",
+  "detected": 80,
+  "total": 80,
+  "mean_latency": 0.0,
+  "invariants": {
+   "interest_on_outstanding,principal_split": 80
+  }
+ },
+ "unspecified_waive_interest": {
+  "cls": "unspecified",
+  "detected": 80,
+  "total": 80,
+  "mean_latency": 9.75,
+  "invariants": {
+   "interest_on_outstanding,principal_split": 80
+  }
+ },
+ "unspecified_manual_topup": {
+  "cls": "unspecified",
+  "detected": 80,
+  "total": 80,
+  "mean_latency": 9.75,
+  "invariants": {
+   "conservation,principal_split": 80
+  }
+ },
+ "drift_cached_balance": {
+  "cls": "drift",
+  "detected": 80,
+  "total": 80,
+  "mean_latency": 10.75,
+  "invariants": {
+   "interest_on_outstanding": 80
+  }
+ },
+ "drop_period": {
+  "cls": "drift",
+  "detected": 80,
+  "total": 80,
+  "mean_latency": null,
+  "invariants": {
+   "conservation": 80
+  }
+ }
+}

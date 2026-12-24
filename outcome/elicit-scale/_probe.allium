@@ -1,0 +1,7 @@
+-- allium: 4
+use "fineract_loan_store.allium" as store
+component M satisfies (db : store/LoanAccountStore)
+  entity Account
+  observable state balance(Account) : Money
+  invariant no_negative means every a : Account :: balance(a) >= 0
+end

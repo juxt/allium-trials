@@ -1,0 +1,15 @@
+-- allium: 4
+-- Structural identities that REAL Fineract progressive-EMI output must satisfy, regardless of the
+-- daily interest-calculation machinery. Checked against traces dumped from ProgressiveEMICalculator.
+component LoanSchedule
+  entity Period
+  given disbursed : Money
+  observable state emi(Period) : Money
+  observable state interest(Period) : Money
+  observable state principal(Period) : Money
+  observable state outstanding_start(Period) : Money
+  observable state outstanding_end(Period) : Money
+  invariant principal_split means every p :: principal(p) = emi(p) - interest(p)
+  invariant balance_roll means every p :: outstanding_end(p) = outstanding_start(p) - principal(p)
+  invariant conservation means sum p :: principal(p) = disbursed
+end

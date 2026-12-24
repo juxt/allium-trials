@@ -1,0 +1,16 @@
+-- allium: 4
+-- RELATIONAL + one ABSOLUTE value invariant pinned to the contract rate (an external given).
+component LoanSchedule
+  entity Period
+  given disbursed : Money
+  given contract_monthly : Rate
+  observable state emi(Period) : Money
+  observable state interest(Period) : Money
+  observable state principal(Period) : Money
+  observable state outstanding_start(Period) : Money
+  observable state outstanding_end(Period) : Money
+  invariant principal_split means every p :: principal(p) = emi(p) - interest(p)
+  invariant balance_roll means every p :: outstanding_end(p) = outstanding_start(p) - principal(p)
+  invariant conservation means sum p :: principal(p) = disbursed
+  invariant interest_law means every p :: interest(p) = contract_monthly * outstanding_start(p)
+end

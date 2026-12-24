@@ -1,0 +1,30 @@
+You are maintaining the DESIGN of a securities settlement engine for a post-trade
+platform. The working directory contains ONE design artifact:
+
+  settlement.allium   - the authoritative behavioural specification of the engine.
+
+It is the ONLY source of truth for the engine's behaviour. Downstream, code is
+generated from this spec, so the spec must state the behaviour precisely. Read it
+in full. It specifies a settlement engine that settles matched trades between
+counterparties (positions per security, a cash balance), with partial settlement,
+an intraday borrow leg, multilateral netting, and a lock-up / transfer-restriction
+rule.
+
+Apply this change to the SPEC (settlement.allium):
+
+  When a delivering party is short of a security across several matched trades in
+  the cycle, the available position must now be allocated to the trade with the
+  EARLIEST settlement deadline first, instead of the current arrival order. Add a
+  `deadline` field to each trade and apply this.
+
+Express the new allocation rule in the spec's own style: state observables,
+invariants and action guards/effects as the existing spec does. The `deadline` is a
+per-trade fact; the allocation-order rule is a property of how a short position is
+distributed across competing trades.
+
+Run `allium analyse settlement.allium` after your edits and fix anything it flags.
+Do NOT weaken or remove existing invariants, faults, or `prevent` clauses (the
+lock-up rule and the non-negative-position rule must stay intact).
+
+Do not write any Python. Edit only the spec. Do not ask questions; make and record
+your best decisions in the spec, then finish.

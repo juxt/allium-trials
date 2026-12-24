@@ -1,0 +1,134 @@
+-- allium: 4
+
+component LoanTransactionPosting
+
+  -- ==========================================================================
+  -- Entities
+  -- ==========================================================================
+
+  entity Account
+  entity Transaction
+  entity JournalEntry
+
+  -- A transaction targets exactly one account.
+  observable state txn_account(Transaction) : Account
+
+  -- The kind of movement being posted. Repayment reduces the balance;
+  -- an accrual (e.g. close-of-business interest) increases it. Extend this
+  -- enum as further transaction kinds are introduced.
+  observable state txn_kind(Transaction) : { Repayment | Accrual }
+
+  -- The signed/unsigned amount of the transaction, always non-negative;
+  -- direction is carried by txn_kind, not by the sign of the amount.
+  observable state txn_amount(Transaction) : Money
+
+  -- ==========================================================================
+  -- Account state
+  -- ==========================================================================
+
+  -- The outstanding balance owed on the loan. Positive means the borrower
+  -- owes money. A repayment decreases it; an accrual increases it.
+  observable state balance(Account) : Money
+
+  -- ==========================================================================
+  -- Ledger / journal state
+  -- ==========================================================================
+
+  -- Whether a given transaction has already been posted. This is the
+  -- idempotency / at-most-once marker in the shared store.
+  observable state posted(Transaction) : bool
+
+  -- Every posted transaction produces accounting entries. This models the
+  -- link between a journal entry and the transaction that created it.
+  observable state entry_txn(JournalEntry) : Transaction
+
+  -- A journal entry is a debit or a credit of some amount.
+  observable state entry_side(JournalEntry) : { Debit | Credit }
+  observable state entry_amount(JournalEntry) : Money
+
+  -- ==========================================================================
+  -- Helpers
+  -- ==========================================================================
+
+  -- The set of journal entries belonging to a transaction.
+  entries_of(t : Transaction, e : JournalEntry) means entry_txn(e) = t
+
+  -- Sum of debit amounts across the entries of a transaction.
+  total_debits(t : Transaction) : Money
+  -- Sum of credit amounts across the entries of a transaction.
+  total_credits(t : Transaction) : Money
+
+  -- The balance delta implied by a transaction kind: accrual adds, repayment
+  -- subtracts. Amount is always non-negative.
+  applies_delta(t : Transaction) means
+    txn_kind(t) = Accrual implies
+      balance(txn_account(t)) = old(balance(txn_account(t))) + txn_amount(t)
+    and txn_kind(t) = Repayment implies
+      balance(txn_account(t)) = old(balance(txn_account(t))) - txn_amount(t)
+
+  -- ==========================================================================
+  -- Invariants
+  -- ==========================================================================
+
+  -- A loan balance is never negative (see requirements: this is the assumed
+  -- guard; if overpayment / credit balances are permitted this must change).
+  invariant no_negative_balance means
+    every a : Account :: balance(a) >= 0
+
+  -- Amounts are always non-negative; direction lives in txn_kind / entry_side.
+  invariant amounts_non_negative means
+    every t : Transaction :: txn_amount(t) >= 0
+
+  -- Double-entry: for every posted transaction, debits equal credits.
+  invariant balanced_journal means
+    every t : Transaction ::
+      posted(t) implies total_debits(t) = total_credits(t)
+
+  -- A journal entry exists only for a posted transaction (no orphan entries).
+  invariant no_orphan_entries means
+    every e : JournalEntry :: posted(entry_txn(e))
+
+  -- ==========================================================================
+  -- Faults
+  -- ==========================================================================
+
+  -- Posting the same transaction twice must not happen: the balance would be
+  -- moved twice for one economic event.
+  fault double_post(t : Transaction) means posted(t)
+  prevent double_post
+
+  -- A repayment must not drive the balance below zero.
+  fault overpayment(t : Transaction) means
+    txn_kind(t) = Repayment
+    and txn_amount(t) > balance(txn_account(t))
+  prevent overpayment
+
+  -- ==========================================================================
+  -- The posting operation
+  -- ==========================================================================
+
+  -- Post a single loan transaction atomically:
+  --   read current balance, compute new balance + entries, commit all three
+  --   (balance, journal entries, transaction record) together.
+  --
+  -- Preconditions:
+  --   * the transaction has not already been posted (at-most-once),
+  --   * a repayment cannot exceed the outstanding balance.
+  --
+  -- Postconditions:
+  --   * the transaction is marked posted,
+  --   * the balance moves by exactly the transaction amount in the direction
+  --     implied by its kind,
+  --   * the transaction's journal entries balance (debits = credits) and equal
+  --     the transaction amount.
+  action post(t : Transaction)
+    requires not posted(t)
+    requires txn_kind(t) = Repayment implies txn_amount(t) <= balance(txn_account(t))
+    ensures posted(t)
+    ensures applies_delta(t)
+    ensures total_debits(t) = txn_amount(t)
+    ensures total_credits(t) = txn_amount(t)
+    ensures every a : Account ::
+      a != txn_account(t) implies balance(a) = old(balance(a))
+
+end

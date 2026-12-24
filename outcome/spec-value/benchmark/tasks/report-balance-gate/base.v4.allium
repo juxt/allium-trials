@@ -1,0 +1,13 @@
+-- allium: 4
+-- Benefit one, design-time consistency. The CLEAN base: a posting that raises assets and
+-- equity together preserves the accounting identity. Its regression partner is edited.v4.allium,
+-- where the posting moves them unequally and analyse catches the breach before any code runs.
+component BalanceSheet
+  entity A
+  observable state assets : Money
+  observable state liabilities : Money
+  observable state equity : Money
+  invariant balanced means assets = liabilities + equity
+  action accrue
+    ensures assets = old(assets) + 1 and equity = old(equity) + 1
+end

@@ -1,0 +1,30 @@
+-- allium: 4
+-- A consumer design that SATISFIES the CSD settlement contract: it declares an invariant
+-- for each of the six obligations, and its `submit` action establishes them all, so no
+-- reachable step lets an instruction settle while an obligation is unmet.
+use "csd_contract.allium" as csd
+
+component SafeConsumer satisfies (v : csd/SettlementVenue)
+  entity Instruction
+  observable state settles(Instruction) : bool
+  observable state matched(Instruction) : bool
+  observable state dvp_set(Instruction) : bool
+  observable state within_cutoff(Instruction) : bool
+  observable state restricted_delivery(Instruction) : bool
+  observable state short_book(Instruction) : bool
+  observable state partial_flag(Instruction) : bool
+  observable state valid_isin(Instruction) : bool
+
+  invariant matched        means settles(i) implies matched(i)
+  invariant dvp_set        means settles(i) implies dvp_set(i)
+  invariant within_cutoff  means settles(i) implies within_cutoff(i)
+  invariant valid_isin     means settles(i) implies valid_isin(i)
+  invariant not_restricted means settles(i) implies (not restricted_delivery(i))
+  invariant partial_ready  means (settles(i) and short_book(i)) implies partial_flag(i)
+
+  -- A settling instruction is only produced once every obligation is met.
+  action submit(i : Instruction)
+    ensures settles(i) and matched(i) and dvp_set(i) and within_cutoff(i)
+        and valid_isin(i) and (not restricted_delivery(i))
+        and (short_book(i) implies partial_flag(i))
+end

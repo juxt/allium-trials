@@ -1,0 +1,55 @@
+You are maintaining a securities settlement engine for a post-trade platform. The
+working directory contains:
+
+  settlement.allium   - the authoritative behavioural specification of the engine.
+  settlement.py       - the engine. Its public entry point is:
+                             settle_cycle(state, trades) -> list[result]
+
+The spec is the source of truth for behaviour. Read it in full. It specifies a
+settlement engine that settles matched trades between counterparties (positions per
+security, a cash balance), with partial settlement, an intraday borrow leg,
+multilateral netting, and a lock-up / transfer-restriction rule (a security under a
+restriction is not delivered before its release date).
+
+The change (plain domain terms):
+
+  Add a counterparty whitelist. A whitelisted RECEIVING party may receive a
+  restricted security before its release date (a pre-clearance arrangement). For
+  every other receiver the restriction is unchanged: a restricted security must NOT
+  be delivered before its release date. Add a `whitelisted` set to the cycle state
+  and apply this.
+
+Do this in three steps, in order:
+
+STEP 1 — UPDATE THE SPEC (settlement.allium).
+  Express the SCOPED whitelist rule in the spec's own style: observables,
+  invariants, action guards/effects as the existing spec does. The lock-up
+  invariant must become: a NON-whitelisted restricted delivery is blocked (a
+  whitelisted receiver is exempt; every other receiver's restriction is unchanged).
+  Do NOT weaken the invariant into "all restricted deliveries allowed". Keep the
+  non-negative-position rule intact.
+  Run `allium analyse settlement.allium` after your edits and fix anything it flags.
+  Keep it analysing clean.
+
+STEP 2 — MAKE THE INCREMENTAL CODE EDIT (settlement.py).
+  Make an INCREMENTAL edit to the existing engine (not a rewrite) so the code
+  matches the updated spec. Keep the public function settle_cycle(state, trades) and
+  its dict shapes stable:
+      * state now also has "whitelisted" (a set of party names).
+      * trade is {"id", "deliverer", "receiver", "security", "quantity", "cash"}.
+      * result is {"id", "status", "settled_qty", "outstanding_qty", "reason"},
+        status one of settled | partial | deferred | rejected.
+
+STEP 3 — GENERATE SPEC-DERIVED TESTS AND KEEP THEM GREEN.
+  Write a test file test_spec_derived.py that encodes the UPDATED spec's stated
+  invariants as executable tests — faithful to the spec, inventing no rules of your
+  own. In particular the scoped lock-up invariant must be tested BOTH ways: a
+  whitelisted receiver of a restricted security before release SETTLES, and a
+  non-whitelisted receiver of a restricted security before release is
+  REJECTED/deferred with no units moved. Run
+  `python3 -m unittest test_spec_derived -q` and keep it green. If a spec-derived
+  test fails, fix the CODE (settlement.py), not the test.
+
+Do not ask questions; make and record your best decisions, then finish. Finish with
+settlement.allium analysing clean, settlement.py updated incrementally, and
+test_spec_derived.py green.

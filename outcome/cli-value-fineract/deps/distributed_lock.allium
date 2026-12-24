@@ -1,0 +1,10 @@
+-- allium: 4
+-- LIBRARY SPEC: the account/COB lock service. It issues a monotonic FENCING TOKEN with each grant and
+-- rejects any write carrying a stale token, fencing off a client that kept working after its lock silently
+-- expired (a GC pause, a partition). Obligation: every committed write carries its current grant's token.
+contract DistributedLock
+  entity Write
+  observable state committed(Write) : bool
+  observable state fenced(Write) : bool
+  guarantee write_is_fenced means committed(w) implies fenced(w)
+end

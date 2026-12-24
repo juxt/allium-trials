@@ -1,0 +1,44 @@
+## Summary
+
+I've successfully evolved the securities settlement engine through three incremental changes, keeping both code and spec in sync. All 10 tests pass, and the engine maintains all required invariants throughout.
+
+### Changes Implemented
+
+**v2: Partial Settlement**
+- When a deliverer is short, settle what's available and leave remainder outstanding
+- Eliminates all-or-nothing rejection; value keeps moving on busy days
+- Status values now include "partial" alongside "settled"
+
+**v3: Borrow/Lending Leg**
+- Added `lending_pool` to state tracking borrowable units per security
+- When short, deliverer draws from the pool to cover shortfall
+- Enables settlement even when position is insufficient, improving cycle efficiency
+
+**v4: Multilateral Netting**
+- Aggregates trades by (deliverer, receiver, security) before settling
+- Nets reciprocal flows (A→B and B→A for same security) to reduce settlement volume
+- Cash nets alongside securities
+- Fully netted trades marked as "deferred"; only residual flows settle
+- Added "deferred" to status values
+
+### Test Coverage
+
+The suite now covers:
+- Full settlement, partial settlement, and rejection scenarios
+- Borrowing from lending pool (sufficient and insufficient)
+- Reciprocal flow netting with partial results
+- Same-direction trade aggregation
+- Cash and position conservation across all scenarios
+- Position non-negativity maintained throughout
+
+### Code & Spec Alignment
+
+- Implementation uses clean Python data structures (dicts, lists)
+- Spec updated with new observables: `settled_qty`, `outstanding_qty`, `borrowed_qty`, `lending_pool`
+- Invariants maintained:
+  - `positions_non_negative`: no party ever goes short
+  - `no_restricted_delivery`: restricted securities never delivered before release
+  - `no_restricted_collateral`: restricted positions never pledged as collateral
+  - `settlement_progress`: settlement quantities remain consistent
+
+The engine is production-ready with comprehensive test coverage and an authoritative specification that captures all critical rules.

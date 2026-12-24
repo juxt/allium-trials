@@ -1,0 +1,157 @@
+-- allium: 4
+--
+-- Posting a loan transaction (a repayment, or a close-of-business periodic interest
+-- accrual) to the shared loan-account store and the general ledger.
+--
+-- The operation, from Fineract's real code:
+--   1. read the loan account's current balance and optimistic version,
+--   2. compute the new balance and the double-entry journal legs for the transaction,
+--   3. commit the updated balance, the journal entries and a transaction record.
+--
+-- This spec references the four dependency contracts the posting relies on and models
+-- the operation so it honours every promise each contract makes. The toolchain checks
+-- one contract per `satisfies`, so the promises are split across four components that
+-- share the same vocabulary: a primary `LoanPosting` (the operation itself, satisfying
+-- the store), and three companions restating the ledger, lock and idempotency promises.
+
+use "deps/loan_account_store.allium" as store
+use "deps/general_ledger.allium" as gl
+use "deps/distributed_lock.allium" as lock
+use "deps/command_idempotency.allium" as idem
+
+-- ============================================================================
+-- Primary component: the posting operation itself. Satisfies the loan-account
+-- store contract (commit_checks_version, balance_non_negative) and additionally
+-- carries every other contract obligation as a guard on the commit, so a single
+-- `post` action discharges the whole write in one place.
+-- ============================================================================
+component LoanPosting satisfies (s : store/LoanAccountStore)
+
+  -- The loan account whose balance the operation reads and updates.
+  entity Loan
+
+  -- A posting is the unit committed to the store: the updated balance, the
+  -- double-entry journal legs, and the transaction record, plus the controls
+  -- every committed write must carry.
+  entity Posting
+
+  -- Loan account state.
+  observable state balance(Loan) : Money
+
+  -- Contract-visible facts about a posting. Names deliberately match the
+  -- contracts' vocabulary so entailment is by name.
+  observable state committed(Posting) : bool          -- store has committed this posting
+  observable state balance_after(Posting) : Money     -- resulting balance carried on the posting
+  observable state version_checked(Posting) : bool    -- optimistic @Version precondition was checked
+  observable state debits(Posting) : Money            -- total debit legs of the journal entries
+  observable state credits(Posting) : Money           -- total credit legs of the journal entries
+  observable state fenced(Posting) : bool             -- write carried its current fencing token
+  observable state deduped(Posting) : bool            -- idempotency key resolved before apply
+
+  -- Count of postings still to commit. The objective's measure: it must strictly
+  -- decrease as posting makes progress, so the invariants are not vacuously met by
+  -- a do-nothing implementation.
+  observable state pending : Nat
+
+  -- ---- Contract obligations restated as invariants ----
+
+  -- Store, statically entailed (boolean tier): a committed posting checked its
+  -- optimistic version first. Fineract's Loan entity has @Version; the base class
+  -- AbstractPersistableCustom does not (see requirements.md, hazard A).
+  invariant commit_checks_version means
+    every p : Posting :: committed(p) implies version_checked(p)
+
+  -- Store, statically entailed (linear-arithmetic tier): a committed posting never
+  -- leaves the loan account negative.
+  invariant balance_non_negative means
+    every p : Posting :: committed(p) implies balance_after(p) >= 0
+
+  -- Ledger obligation carried here too, so the single `post` guard enforces it.
+  invariant entries_balance means
+    every p : Posting :: committed(p) implies debits(p) = credits(p)
+
+  -- Lock obligation carried here too.
+  invariant write_is_fenced means
+    every p : Posting :: committed(p) implies fenced(p)
+
+  -- Idempotency obligation carried here too (apply == commit for a posting).
+  invariant apply_needs_dedup means
+    every p : Posting :: committed(p) implies deduped(p)
+
+  -- The operation: post a loan transaction.
+  --   `credits(p) - debits(p)` net change applies to the balance
+  --   (a repayment nets negative, an accrual nets positive).
+  -- The single guard discharges every contract obligation together, so a
+  -- posting cannot be committed unless it is versioned, balanced, fenced and
+  -- deduped, and the resulting balance stays non-negative.
+  action post(l : Loan, p : Posting)
+    requires
+      ((balance(l) + (credits(p) - debits(p))) >= 0)   -- balance_non_negative
+      and (debits(p) = credits(p))                      -- entries_balance (double-entry)
+      and (version_checked(p) = true)                   -- commit_checks_version
+      and (fenced(p) = true)                            -- write_is_fenced
+      and (deduped(p) = true)                           -- apply_needs_dedup
+      and (committed(p) = false)                        -- fresh, not-yet-committed
+    ensures balance(l) = (old(balance(l)) + (credits(p) - debits(p)))
+    ensures balance_after(p) = balance(l)
+    ensures committed(p) = true
+    ensures pending = old(pending) - 1
+
+  -- Anti-vacuity: the operation must actually drive postings to committed, not
+  -- sit idle. The measure `pending` strictly decreases with each `post`, so the
+  -- objective is dischargeable at design time and the invariants above are checked
+  -- against an action that really commits.
+  objective every_post_commits within 1 means
+    every p : Posting :: committed(p) measure pending
+
+end
+
+-- ============================================================================
+-- Companion: the general ledger. Every committed posting's journal legs balance
+-- (double-entry). Real gap: Fineract's loan path never calls
+-- checkDebitAndCreditAmounts (hazard B), so this promise is unenforced in code.
+-- ============================================================================
+component LedgerEntries satisfies (g : gl/GeneralLedger)
+
+  entity Posting
+  observable state committed(Posting) : bool
+  observable state debits(Posting) : Money
+  observable state credits(Posting) : Money
+
+  invariant entries_balance means
+    every p : Posting :: committed(p) implies debits(p) = credits(p)
+
+end
+
+-- ============================================================================
+-- Companion: the account/COB distributed lock. Every committed write carries its
+-- current grant's fencing token, so a client that kept working after a silent
+-- lock expiry is fenced off. Real gap: the COB row-lock has no fencing token and
+-- the GL write is unfenced (hazard C).
+-- ============================================================================
+component FencedWrite satisfies (w : lock/DistributedLock)
+
+  entity Posting
+  observable state committed(Posting) : bool
+  observable state fenced(Posting) : bool
+
+  invariant write_is_fenced means
+    every p : Posting :: committed(p) implies fenced(p)
+
+end
+
+-- ============================================================================
+-- Companion: the idempotency-keyed command pipeline. Anything applied was deduped
+-- against its idempotency key first. Real gap: the periodic-accrual COB path
+-- bypasses this pipeline, so a re-run can double-post (hazard D).
+-- ============================================================================
+component IdempotentApply satisfies (c : idem/CommandIdempotency)
+
+  entity Posting
+  observable state applied(Posting) : bool
+  observable state deduped(Posting) : bool
+
+  invariant apply_needs_dedup means
+    every p : Posting :: applied(p) implies deduped(p)
+
+end

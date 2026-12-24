@@ -1,0 +1,10 @@
+-- allium: 4
+component LoanInterest
+  entity Period
+  given rate : Rate
+  observable state interest(Period) : Money
+  observable state outstanding_start(Period) : Money
+  observable state dim(Period) : Int        -- days in month (day-count convention)
+  observable state diy(Period) : Int        -- days in year  (day-count convention)
+  invariant real_interest means every p :: interest(p) = outstanding_start(p) * rate * dim(p) / diy(p)
+end

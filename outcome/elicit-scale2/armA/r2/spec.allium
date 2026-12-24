@@ -1,0 +1,77 @@
+-- allium: 4
+use "loan_posting_store.allium" as store
+
+component LoanPosting satisfies (db : store/LoanPostingStore)
+
+entity Account
+entity Transaction
+
+-- Current loan balance held for an account.
+observable state balance(Account) : Money
+
+-- Per-transaction accounting entries. The contract names these debits/credits;
+-- entries_balance is entailed against the contract when they are equal.
+observable state debits(Transaction) : Money
+observable state credits(Transaction) : Money
+
+-- Optimistic-concurrency version stamp on the account row (for commit_checks_version).
+observable state version(Account) : Nat
+
+-- Whether a transaction id has already been committed (retry-safety ledger).
+observable state committed(Transaction) : bool
+-- Whether this transaction id was seen before this attempt (a retry).
+observable state already_committed(Transaction) : bool
+-- Whether the commit re-read and matched the account version it started from.
+observable state version_checked(Transaction) : bool
+-- Whether the writer held a valid fencing token for the write.
+observable state fenced(Transaction) : bool
+
+-- Fencing token the writer must hold to be allowed to commit.
+observable state fence_token(Account) : Nat
+observable state held_fence : Nat
+
+-- A committed balance may never go negative.
+-- (Contract promise `balance_non_negative`: arithmetic tier. See requirements.md:
+--  the contract's exact body could not be reproduced through the checker, so this is
+--  the faithful non-negativity guarantee, addressed but not entailed.)
+invariant balance_non_negative means
+  every a : Account :: balance(a) >= 0
+
+-- Double-entry: debits equal credits for every transaction.
+-- (Contract promise `entries_balance`: ENTAILED.)
+invariant entries_balance means
+  every t : Transaction :: debits(t) = credits(t)
+
+-- Every committed write checked the account version it read (optimistic concurrency).
+-- (Contract promise `commit_checks_version`: boolean tier, addressed.)
+invariant commit_checks_version means
+  every t : Transaction :: committed(t) implies version_checked(t)
+
+-- A transaction already committed on an earlier attempt is not committed again.
+-- (Contract promise `idempotent_on_retry`: addressed.)
+invariant idempotent_on_retry means
+  every t : Transaction :: already_committed(t) implies committed(t)
+
+-- Every committed write held a fencing token.
+-- (Contract promise `write_is_fenced`: boolean tier, addressed.)
+invariant write_is_fenced means
+  every t : Transaction :: committed(t) implies fenced(t)
+
+-- Post a repayment for account `a` under transaction `t` of `amount`.
+-- Reads current balance, computes new balance and balanced entries, then commits.
+-- One `requires` (the parser accepts a single guard clause); several `ensures` are fine.
+action post_repayment(a : Account, t : Transaction, amount : Money, seen_version : Nat)
+  requires amount > 0
+    and amount <= balance(a)
+    and seen_version = version(a)
+    and committed(t) = false
+    and held_fence = fence_token(a)
+  ensures balance(a) = old(balance(a)) - amount
+  ensures debits(t) = amount
+  ensures credits(t) = amount
+  ensures committed(t)
+  ensures version_checked(t)
+  ensures fenced(t)
+  ensures version(a) = old(version(a)) + 1
+
+end

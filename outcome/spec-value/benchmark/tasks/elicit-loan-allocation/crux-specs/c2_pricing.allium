@@ -1,0 +1,17 @@
+-- allium: 4
+component Pricing
+  entity A
+  observable state base : Money
+  observable state risk : Money
+  observable state ops : Money
+  observable state capital : Money
+  observable state margin : Money
+  observable state total : Money
+  invariant sums means total = base + risk + ops + capital + margin
+  invariant min_base means base >= 3
+  invariant min_risk means risk >= 2
+  invariant min_ops means ops >= 2
+  invariant min_capital means capital >= 2
+  invariant min_margin means margin >= 2
+  invariant cap means total <= 10
+end

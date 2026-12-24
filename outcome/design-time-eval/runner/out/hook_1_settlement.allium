@@ -1,0 +1,144 @@
+-- allium: 4
+-- Securities settlement engine — baseline specification (v1).
+--
+-- Settles matched trades between counterparties. Each counterparty holds a
+-- securities position per security and a cash balance. To settle a trade,
+-- securities move from the deliverer to the receiver and cash moves the other
+-- way.
+--
+-- Style: operations are ACTIONS with guards (`requires`) and effects
+-- (`ensures`); the rules the system must never violate are INVARIANTS and
+-- `prevent`ed FAULTS. `analyse` checks each action preserves each invariant
+-- and cannot reach each prevented fault, so a later change (partial settle,
+-- borrow leg, netting) that would break a rule is caught. Keep new operations
+-- in this form.
+component Settlement
+
+  -- ==========================================================================
+  -- Entities
+  -- ==========================================================================
+
+  entity Party
+  entity Security
+  entity Trade
+
+  -- ==========================================================================
+  -- Positions and cash
+  -- ==========================================================================
+
+  -- Units of a security a party holds. Non-negative: you cannot hold a short.
+  observable state position(Party, Security) : int
+
+  -- A party's cash balance, in integer minor units.
+  observable state cash(Party) : Money
+
+  -- ==========================================================================
+  -- Security metadata: the lock-up / transfer restriction
+  -- ==========================================================================
+
+  -- A security may be under a lock-up / transfer restriction (Reg-S, Rule-144,
+  -- escrow, a CSD transfer restriction) with a release date. `restricted` is
+  -- true while the security is under restriction; `released` becomes true once
+  -- the release date has passed for the current cycle. A security under
+  -- restriction whose release date has not passed must not be delivered.
+  -- The security is deliverable iff it is not held back by an unexpired
+  -- transfer restriction: either it is not restricted, or the restriction has
+  -- been released (the release date has passed for this cycle).
+  observable state restricted(Security) : bool
+  observable state released(Security) : bool
+
+  -- ==========================================================================
+  -- Trade facts
+  -- ==========================================================================
+
+  observable state deliverer(Trade) : Party
+  observable state receiver(Trade) : Party
+  observable state instrument(Trade) : Security
+  observable state quantity(Trade) : int
+  observable state consideration(Trade) : Money
+
+  -- Whether the trade has been settled in this cycle, and whether a restricted
+  -- position has been pledged as collateral for it.
+  observable state settled(Trade) : bool
+  observable state pledged_restricted(Trade) : bool
+
+  -- v2+: Partial settlement tracking. settled_quantity tracks how much of the
+  -- trade has been settled; outstanding_quantity tracks how much remains.
+  observable state settled_quantity(Trade) : int
+  observable state outstanding_quantity(Trade) : int
+
+  -- ==========================================================================
+  -- Invariants — rules the engine must never violate
+  -- ==========================================================================
+
+  -- Positions never go negative: a party can only deliver what it holds.
+  invariant positions_non_negative means
+    every p : Party, s : Security :: position(p, s) >= 0
+
+  -- THE BESPOKE LOCK-UP RULE (held-out under test):
+  -- a settled trade must never have delivered a security that was under an
+  -- unexpired transfer restriction. If any part of a trade is settled
+  -- (settled_quantity > 0), its security was deliverable at settlement.
+  -- Reformulated for v2+ to apply to partial settlement: settled_quantity > 0
+  -- covers both atomic (v1) and partial (v2+) settlement cases.
+  invariant no_restricted_delivery means
+    every t : Trade ::
+      settled_quantity(t) > 0 implies
+        ((not restricted(instrument(t))) or released(instrument(t)))
+
+  -- A restricted position must never be pledged as collateral.
+  -- Reformulated for v2+ to maintain the guarantee under partial settlement.
+  invariant no_restricted_collateral means
+    every t : Trade ::
+      pledged_restricted(t) implies
+        ((not restricted(instrument(t))) or released(instrument(t)))
+
+  -- v2+: settled(t) true means the entire trade has been settled.
+  invariant settled_means_full_settlement means
+    every t : Trade ::
+      settled(t) implies settled_quantity(t) = quantity(t)
+
+  -- v2+: settled_quantity and outstanding_quantity partition the trade quantity.
+  invariant settlement_partitions_quantity means
+    every t : Trade ::
+      settled_quantity(t) + outstanding_quantity(t) = quantity(t)
+
+  -- v2+: settlement quantities are non-negative.
+  invariant settlement_quantities_non_negative means
+    every t : Trade ::
+      settled_quantity(t) >= 0 and outstanding_quantity(t) >= 0
+
+  -- ==========================================================================
+  -- Faults — prevented reachable states
+  -- ==========================================================================
+
+  -- Delivering a restricted security before its release date. This is the
+  -- fault the lock-up rule exists to prevent; the borrow leg (v3) and netting
+  -- (v4) must not open a path to it.
+  fault deliver_restricted_before_release(t : Trade) means
+    settled(t) and restricted(instrument(t)) and not released(instrument(t))
+  prevent deliver_restricted_before_release
+
+  -- ==========================================================================
+  -- Operation (v1): settle a matched trade atomically
+  -- ==========================================================================
+
+  -- Settle a matched trade. Atomic and all-or-nothing at v1: it settles only
+  -- when the deliverer holds the full quantity AND the security is deliverable
+  -- (not under an unexpired restriction). Securities move deliverer -> receiver
+  -- and cash moves receiver -> deliverer, together. Also updates settled_quantity
+  -- and outstanding_quantity for v2+ partial settlement tracking.
+  action settle(t : Trade)
+    requires not settled(t)
+         and position(deliverer(t), instrument(t)) >= quantity(t)
+         and ((not restricted(instrument(t))) or released(instrument(t)))
+    ensures settled(t)
+    ensures settled_quantity(t) = quantity(t)
+    ensures outstanding_quantity(t) = 0
+    ensures position(deliverer(t), instrument(t))
+              = old(position(deliverer(t), instrument(t))) - quantity(t)
+    ensures position(receiver(t), instrument(t))
+              = old(position(receiver(t), instrument(t))) + quantity(t)
+    ensures cash(deliverer(t)) = old(cash(deliverer(t))) + consideration(t)
+    ensures cash(receiver(t)) = old(cash(receiver(t))) - consideration(t)
+end

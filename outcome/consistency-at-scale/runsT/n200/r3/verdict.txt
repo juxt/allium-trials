@@ -1,0 +1,28 @@
+VERDICT: INCONSISTENT
+
+The requirements cannot all hold. A transitive equals-chain forces the
+overdraft fee cap (schedule 61) — via the overdraft/bridging chain — to two
+different values.
+
+Conflicting requirement numbers: 9, 33, 56, 85, 148, 197
+
+The forced quantity: the shared value of schedules 67, 68, 69, 70, 71
+(overdraft maximum advance / overdraft minimum term / overdraft maximum term /
+bridging APR cap / bridging fee cap), which is driven to both 767 and 1267.
+
+Two independent value-setters anchor opposite ends of one equals-chain:
+  - Req 56:  overdraft maximum advance (schedule 67) is 767.
+  - Req 148: bridging fee cap (schedule 71) is 1267.
+
+The equals-chain linking schedule 67 to schedule 71:
+  - Req 197: overdraft minimum term (schedule 68) = overdraft maximum advance (schedule 67)
+  - Req 85:  overdraft maximum term (schedule 69) = overdraft minimum term (schedule 68)
+  - Req 9:   bridging APR cap (schedule 70) = overdraft maximum term (schedule 69)
+  - Req 33:  bridging fee cap (schedule 71) = bridging APR cap (schedule 70)
+
+So: 767 (req 56) = sch67 = sch68 (req197) = sch69 (req85) = sch70 (req9)
+    = sch71 (req33) = 1267 (req148).
+767 != 1267, so the chain forces one quantity to two values. Contradiction.
+
+This is the only inconsistency. All other equals-components carry at most one
+set value.

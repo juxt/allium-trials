@@ -1,0 +1,20 @@
+VERDICT: INCONSISTENT
+
+Conflicting requirements: 22, 41, 24, 30, 23, 42
+Quantity forced to two values: the mortgage late penalty
+Forced to 717 (via equals-chain) and 217 (directly by req 42).
+
+Equals-chain (all "equals" propagate one value):
+  22. mortgage minimum advance = 717
+  41. mortgage minimum advance = mortgage maximum LTV   -> mortgage maximum LTV = 717
+  24. mortgage maximum LTV     = mortgage grace period  -> mortgage grace period = 717
+  30. mortgage grace period    = mortgage capital reserve -> mortgage capital reserve = 717
+  23. mortgage capital reserve = mortgage late penalty  -> mortgage late penalty = 717
+  42. mortgage late penalty    = 217                    -> mortgage late penalty = 217
+
+717 != 217, so requirements 22, 41, 24, 30, 23 and 42 cannot all hold.
+The direct clash is between req 22 (chain source, 717) and req 42 (217),
+transmitted through the equals references 41, 24, 30 and 23.
+
+All other product families (auto, personal, student, business) are internally
+consistent; only the mortgage minimum-advance / late-penalty chain conflicts.

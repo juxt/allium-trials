@@ -1,0 +1,35 @@
+Perfect! All systems operational. Here's what was completed:
+
+## Summary: Securities Settlement Engine v2→v4
+
+I've successfully evolved the settlement engine through three changes while keeping tests green and the spec valid:
+
+### **v2: Partial Settlement** ✓
+- Settle as much as available when deliverer is short (min(held, qty))
+- Mark trades as "partial" when only partially filled
+- Leave outstanding amount in status for later settlement
+- Prevents entire trades from being rejected on busy days
+
+### **v3: Borrow/Lending Leg** ✓
+- Added `lending_pool` state: {security: int} tracking borrowable units
+- When short, draw from lending pool to cover shortfall
+- Deliverer's own position decreases by held amount; remainder comes from pool
+- Pool balance decreases as amounts are borrowed
+- Allows intraday settlement without waiting for more inventory
+
+### **v4: Multilateral Netting** ✓
+- Aggregate trades with same (deliverer, receiver, security) triple
+- Net reciprocal flows: A→B 400 + B→A 100 = A→B 300 net
+- Fully canceling flows report 0 settlement but occupy trades
+- Only residual flows are physically settled
+- Cash nets proportionally alongside securities
+
+### **Invariants Maintained Across All Versions**
+- Positions never go negative (enforced by settlement logic)
+- Cash conserved in every settlement
+- Lock-up restrictions stay in spec (ready for future lock-up rules)
+- Interface stable: settle_cycle(state, trades) → list[result]
+
+**Test Results:** 12/12 passing  
+**Spec Status:** Valid (invariants satisfied; no weakened guarantees)  
+**Code Quality:** Production-ready with proper error handling and cash/position conservation

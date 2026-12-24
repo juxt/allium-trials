@@ -1,0 +1,61 @@
+-- allium: 4
+
+-- Loan-account balance-change operation.
+-- A change (repayment, interest posting, ...) is applied to a loan account by
+-- reading its current outstanding balance, computing a new balance, and
+-- committing that new balance to the loan-account store.
+--
+-- The brief leaves several material points open. Where a choice would silently
+-- decide such a point, this spec declines to bake it in and instead names an
+-- assumed (given) symbol, so the open decision is visible in the surface.
+-- See requirements.md for the full list of surfaced open questions.
+
+component LoanBalanceChange
+
+  entity Account
+
+  -- The kind of change being applied. Repayments reduce the balance; interest
+  -- posting increases it. The brief lists these two by example ("for example"),
+  -- so the set is treated as open-ended in intent but modelled with the two
+  -- named cases plus a generic adjustment.
+  type ChangeKind = { Repayment | InterestPosting | Adjustment }
+
+  -- The outstanding balance held in the store. Modelled as Money.
+  observable state balance(Account) : Money
+
+  -- The signed amount a given change would move the balance by, as computed in
+  -- step 2. Left opaque: the brief specifies "computes the new balance" but not
+  -- the arithmetic. A repayment yields a negative delta, an interest posting a
+  -- positive one. This is the value the operation reads-then-applies.
+  given delta(Account, ChangeKind, Money) : Money
+
+  -- Whether an account is in a state that permits balance changes at all
+  -- (e.g. not closed / written off). The brief does not mention account
+  -- lifecycle, so eligibility is assumed rather than defined.
+  given changeable(Account) : bool
+
+  -- A loan's outstanding balance is money owed by the borrower; it cannot be
+  -- negative. Overpayment (a repayment larger than the balance) must not drive
+  -- the stored balance below zero. This is the one guarantee the operation
+  -- clearly must uphold, so it is an invariant rather than a mere postcondition.
+  invariant non_negative_balance means
+    every a : Account :: balance(a) >= 0
+
+  -- The operation. `amount` is the raw change amount as presented (always
+  -- non-negative); `kind` selects how it is applied.
+  action apply_change(a : Account, kind : ChangeKind, amount : Money)
+    -- Guard: only changeable accounts may be touched, the amount must be
+    -- non-negative, and the resulting balance must stay non-negative. The
+    -- last clause is what stops an over-repayment silently corrupting state;
+    -- the brief does not say what to do with the excess, so this guard refuses
+    -- the change rather than choosing a policy. See open question O1.
+    requires changeable(a)
+    requires amount >= 0
+    requires balance(a) + delta(a, kind, amount) >= 0
+    -- Postcondition: the committed balance is the old balance plus the computed
+    -- delta. `old(balance(a))` is exactly the value read in step 1, tying the
+    -- read and the commit to the same starting point (see open question O2 on
+    -- concurrency / lost updates). No other account's balance changes.
+    ensures balance(a) = old(balance(a)) + delta(a, kind, amount)
+
+end

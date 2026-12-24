@@ -1,0 +1,204 @@
+-- allium: 4
+--
+-- Posting a loan transaction to the shared loan-account store and the general ledger in
+-- Apache Fineract. Two kinds of posting share the operation:
+--   * a REPAYMENT (client-initiated, command-driven): reduces the loan's outstanding
+--     balance; debits Fund Source, credits Loan Portfolio / Interest-Receivable /
+--     Fees-Receivable / Penalties-Receivable.
+--   * a close-of-business periodic interest ACCRUAL (COB batch-driven): recognises
+--     interest/fee/penalty receivable and income; debits the receivable accounts, credits
+--     the income accounts. It does NOT change the loan's outstanding principal balance.
+--
+-- In both cases the service reads the loan account's current state, computes the new
+-- balance (repayment only) and the double-entry journal legs, then commits the updated
+-- balance, the journal entries and a transaction record as one unit of work.
+--
+-- The operation sits on four pieces of shared infrastructure, each of which makes a
+-- promise this posting must honour on every posting it commits. This spec references all
+-- four contracts and models the operation so each promise follows from how the posting is
+-- constructed, not merely by re-asserting the promise. Where the real Fineract code does
+-- NOT honour a promise, that is recorded as a hazard in requirements.md; the spec states
+-- what a correct implementation must guarantee, which is the point of the exercise.
+--
+-- A single satisfies-list over all four contracts is not accepted by the toolchain (the
+-- list is read as one contract name), so the operation is split into one component per
+-- contract. They share one vocabulary and face the SAME underlying posting: the store row,
+-- the ledger transaction, the fenced write and the idempotent command are four views of one
+-- atomic unit of work.
+
+use "deps/loan_account_store.allium" as store
+use "deps/general_ledger.allium" as gl
+use "deps/distributed_lock.allium" as lock
+use "deps/command_idempotency.allium" as idem
+
+-- ============================================================================
+-- Shared vocabulary of a posting.
+--
+-- A posting is one loan transaction being committed. `kind` distinguishes a repayment
+-- from an accrual, because the balance effect differs. The journal legs are summarised as
+-- two totals, `debits` and `credits`; the loan account carries an outstanding `balance`.
+-- ============================================================================
+
+-- The loan account whose outstanding balance is read and (for a repayment) updated.
+entity Loan
+observable state balance(Loan) : Money         -- outstanding balance (principal + accrued dues)
+
+-- One loan transaction being posted. The store row, the ledger txn, the fenced write and
+-- the idempotent command are all this same identity, observed through each contract's
+-- vocabulary.
+entity Posting
+
+-- Which kind of posting. A repayment nets the balance DOWN by its transaction amount; an
+-- accrual leaves the outstanding balance unchanged (it moves receivable <-> income only).
+observable state kind(Posting) : { repayment | accrual }
+
+-- The double-entry legs, summarised as per-transaction totals (the contract's vocabulary).
+observable state debits(Posting)  : Money       -- sum of debit legs
+observable state credits(Posting) : Money       -- sum of credit legs
+
+-- The transaction amount actually applied. For a repayment this is what is deducted from
+-- the outstanding balance; for an accrual it is the receivable/income recognised.
+observable state amount(Posting) : Money
+
+-- ============================================================================
+-- store: LoanAccountStore
+--
+-- The row write that records the new outstanding balance and the transaction record.
+-- Promises: an optimistic-concurrency version check gates every commit, and no commit
+-- leaves the balance negative.
+--
+-- Rather than assert `balance_after >= 0` flatly, the `post` action DERIVES the new
+-- balance from the posting kind and refuses a repayment that would overpay, so the
+-- non-negative floor is a consequence of the guarded transition. The version check is a
+-- precondition of the commit, so `commit_checks_version` holds by construction.
+-- ============================================================================
+component LoanPostingToStore satisfies (s : store/LoanAccountStore)
+
+  entity Posting
+  observable state committed(Posting)       : bool
+  observable state version_checked(Posting) : bool     -- optimistic @Version precondition checked
+  observable state balance_after(Posting)   : Money    -- outstanding balance carried on the posting
+
+  -- Anti-vacuity measure: postings still to commit. It must strictly decrease as the
+  -- operation makes progress, so the invariants below are not met vacuously by a
+  -- do-nothing implementation.
+  observable state pending : Nat
+
+  -- LoanAccountStore.commit_checks_version: nothing is committed without its
+  -- optimistic-concurrency version check first.
+  invariant commit_checks_version means
+    every p : Posting :: committed(p) implies version_checked(p)
+
+  -- LoanAccountStore.balance_non_negative: a committed posting never leaves the loan
+  -- outstanding balance negative.
+  invariant balance_non_negative means
+    every p : Posting :: committed(p) implies balance_after(p) >= 0
+
+  -- The operation: read the loan, compute the new balance, commit.
+  --   * repayment: new balance = old balance - amount, refused if it would overpay
+  --     (this is the non-negative floor, enforced as a guard, not assumed);
+  --   * accrual: outstanding balance is unchanged (receivable/income only).
+  action post(l : Loan, p : Posting)
+    requires version_checked(p) = true                       -- optimistic version re-checked
+    requires committed(p) = false                            -- fresh, not already committed
+    requires kind(p) = accrual or (balance(l) - amount(p)) >= 0   -- repayment cannot overpay
+    ensures  when kind(p) = repayment : balance(l) = old(balance(l)) - amount(p)
+    ensures  when kind(p) = accrual   : balance(l) = old(balance(l))
+    ensures  balance_after(p) = balance(l)
+    ensures  committed(p) = true
+    ensures  pending = old(pending) - 1
+
+  -- Anti-vacuity: the operation must actually drive postings to committed, not sit idle.
+  -- `pending` strictly decreases with each `post`, so the objective is dischargeable and
+  -- the store invariants are checked against an action that really commits.
+  objective every_posting_commits within 1 means
+    every p : Posting :: committed(p) measure pending
+
+end
+
+-- ============================================================================
+-- gl: GeneralLedger
+--
+-- The journal transaction for this posting. Promise: debit legs and credit legs sum equal
+-- (double-entry). Rather than assert the balance directly, model where it comes from: the
+-- posting's `amount` drives BOTH a debit leg total and a credit leg total, so the two
+-- match by construction. This is how the real code balances (each populateCreditDebitMaps
+-- call adds the same amount to both sides), and it makes explicit the guard the loan path
+-- omits: createJournalEntriesForLoan never calls checkDebitAndCreditAmounts (hazard B).
+-- ============================================================================
+component LoanPostingToLedger satisfies (g : gl/GeneralLedger)
+
+  entity Posting
+  observable state committed(Posting) : bool
+  observable state debits(Posting)    : Money
+  observable state credits(Posting)   : Money
+  observable state amount(Posting)    : Money
+
+  -- Each side is built from the same transaction amount, so the legs match by construction.
+  invariant debit_leg_from_amount  means every p : Posting :: debits(p)  = amount(p)
+  invariant credit_leg_from_amount means every p : Posting :: credits(p) = amount(p)
+
+  -- GeneralLedger.entries_balance: follows from the two construction invariants above.
+  invariant entries_balance means
+    every p : Posting :: committed(p) implies debits(p) = credits(p)
+
+  -- The journal transaction is committed only once its legs are proven equal: this stands
+  -- in for the checkDebitAndCreditAmounts guard the loan path omits.
+  action commit_journal(p : Posting)
+    requires debits(p) = credits(p)
+    ensures  committed(p) = true
+
+end
+
+-- ============================================================================
+-- lock: DistributedLock
+--
+-- The write runs under the account/COB lock. Promise: every committed write carries the
+-- current fencing token of its grant, so a client that kept working past a silently
+-- expired lock (a GC pause, a partition) is fenced off. Real gap: the COB row lock has no
+-- fencing token and the GL write is unfenced (hazard C).
+-- ============================================================================
+component LoanPostingUnderLock satisfies (l : lock/DistributedLock)
+
+  entity Posting
+  observable state committed(Posting) : bool
+  observable state fenced(Posting)    : bool     -- write carried its grant's current token
+
+  -- DistributedLock.write_is_fenced: a committed write carries its fencing token.
+  invariant write_is_fenced means
+    every p : Posting :: committed(p) implies fenced(p)
+
+  -- The write commits only while holding a non-stale fencing token.
+  action commit_write(p : Posting)
+    requires fenced(p) = true
+    ensures  committed(p) = true
+
+end
+
+-- ============================================================================
+-- idem: CommandIdempotency
+--
+-- The posting is driven as an idempotency-keyed command. Promise: nothing is applied that
+-- was not first deduplicated against its key, so a redelivered or retried posting cannot
+-- double-post. Real gap: the periodic-accrual COB path bypasses this pipeline, so a re-run
+-- can double-post the same accrual (hazard D); it has only a weaker, conditional
+-- date-based guard (existsNonReversedByLoanAndTypesAndOnOrAfterDate, gated on
+-- hasNoActiveChargeOnDate), not key dedup.
+-- ============================================================================
+component LoanPostingCommand satisfies (i : idem/CommandIdempotency)
+
+  entity Posting
+  observable state applied(Posting) : bool       -- posting has been applied (committed)
+  observable state deduped(Posting) : bool       -- idempotency key resolved before apply
+
+  -- CommandIdempotency.apply_needs_dedup: a posting is applied only after dedup on its key.
+  invariant apply_needs_dedup means
+    every p : Posting :: applied(p) implies deduped(p)
+
+  -- The command applies (posts) only after it has been deduped against its key, closing the
+  -- double-post window the COB accrual path leaves open on a re-run.
+  action apply_command(p : Posting)
+    requires deduped(p) = true
+    ensures  applied(p) = true
+
+end

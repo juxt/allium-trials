@@ -1,0 +1,80 @@
+-- allium: 4
+-- Posting a loan transaction (a repayment, or a close-of-business periodic interest
+-- accrual) to the shared loan-account store and the general ledger.
+--
+-- The operation: read the loan account's current state, compute the new balance and the
+-- accounting journal entries, then commit the updated balance, the journal entries and a
+-- transaction record. It sits on four pieces of shared infrastructure, each making
+-- promises this posting must honour on every posting it commits.
+--
+-- A single satisfies-list over all four contracts does not parse in this toolchain (the
+-- list is read as one contract name), so the operation is split into one component per
+-- contract. Each models the observables that contract speaks in, over the same domain
+-- entity Post, and states the guarantee the posting upholds so the contract promise follows.
+
+use "deps/loan_account_store.allium" as store
+use "deps/general_ledger.allium" as gl
+use "deps/distributed_lock.allium" as lock
+use "deps/command_idempotency.allium" as idem
+
+-- ---- store: LoanAccountStore ----------------------------------------------------------
+-- The row write that records the new outstanding balance and the transaction. Optimistic
+-- concurrency (the version check) plus a non-negative balance are the store's promises.
+component LoanPostingToStore satisfies (s : store/LoanAccountStore)
+  entity Post
+  observable state committed(Post)       : bool
+  observable state version_checked(Post) : bool
+  observable state balance_after(Post)   : Money
+
+  -- Nothing is committed without its optimistic-concurrency version check first.
+  invariant commit_checks_version means
+    every p : Post :: committed(p) implies version_checked(p)
+
+  -- A committed posting never leaves the loan outstanding balance negative: a repayment is
+  -- refused if it would overpay, and an accrual only ever adds interest.
+  invariant balance_non_negative means
+    every p : Post :: committed(p) implies balance_after(p) >= 0
+end
+
+-- ---- gl: GeneralLedger ----------------------------------------------------------------
+-- The journal transaction for this posting. Double-entry: debit legs and credit legs sum
+-- equal. Rather than assert the balance directly, model where it comes from: the posting's
+-- transaction amount drives BOTH a debit leg and a credit leg. The balance is then a
+-- consequence of that construction, which is how the real code should behave (see the
+-- hazard in requirements.md: the loan path never calls checkDebitAndCreditAmounts).
+component LoanPostingToLedger satisfies (g : gl/GeneralLedger)
+  entity Txn
+  observable state committed(Txn) : bool
+  observable state amount(Txn)    : Money   -- the single transaction amount posted
+  observable state debits(Txn)    : Money   -- sum of debit legs
+  observable state credits(Txn)   : Money   -- sum of credit legs
+
+  -- Each side is built from the same amount, so the legs match by construction.
+  invariant debit_leg_from_amount  means every t : Txn :: debits(t) = amount(t)
+  invariant credit_leg_from_amount means every t : Txn :: credits(t) = amount(t)
+end
+
+-- ---- lock: DistributedLock ------------------------------------------------------------
+-- The write runs under the account/COB lock. Every committed write carries the current
+-- fencing token of its grant, so a client that kept working past a silently-expired lock
+-- (a GC pause, a partition) is fenced off.
+component LoanPostingUnderLock satisfies (l : lock/DistributedLock)
+  entity Write
+  observable state committed(Write) : bool
+  observable state fenced(Write)    : bool
+
+  invariant write_is_fenced means
+    every w : Write :: committed(w) implies fenced(w)
+end
+
+-- ---- idem: CommandIdempotency ---------------------------------------------------------
+-- The posting is driven as an idempotency-keyed command. Nothing is applied that was not
+-- first deduplicated against its key, so a redelivered or retried posting cannot double-post.
+component LoanPostingCommand satisfies (i : idem/CommandIdempotency)
+  entity Command
+  observable state applied(Command) : bool
+  observable state deduped(Command) : bool
+
+  invariant apply_needs_dedup means
+    every c : Command :: applied(c) implies deduped(c)
+end

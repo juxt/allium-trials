@@ -1,0 +1,25 @@
+VERDICT: INCONSISTENT
+
+Conflicting requirements: 22, 41, 24, 30, 23, 42
+
+Forced quantity: the mortgage capital-reserve / late-penalty / grace-period /
+maximum-LTV / minimum-advance group is forced to two different values, 717 and 217.
+
+Trace:
+  R22: mortgage minimum advance = 717            (sets value)
+  R41: mortgage minimum advance = mortgage maximum LTV   => mortgage maximum LTV = 717
+  R24: mortgage maximum LTV = mortgage grace period       => mortgage grace period = 717
+  R30: mortgage grace period = mortgage capital reserve   => mortgage capital reserve = 717
+  R23: mortgage capital reserve = mortgage late penalty   => mortgage late penalty = 717
+  R42: mortgage late penalty = 217                        (contradicts)
+
+So mortgage late penalty (and the whole equals-chain: mortgage minimum advance,
+maximum LTV, grace period, capital reserve) is forced to be both 717 and 217.
+These cannot both hold.
+
+The core conflicting pair is R22 (=717) and R42 (=217), linked transitively
+through R41, R24, R30, R23.
+
+All other clusters are internally consistent:
+- student: fee/APR/late/reserve chain = 205 (R8,R35,R38,R33); advance/LTV/grace/term chain = 627 (R44,R45,R43,R37,R1) - no clash.
+- personal, auto, business clusters: no component contains two differing value-setters.

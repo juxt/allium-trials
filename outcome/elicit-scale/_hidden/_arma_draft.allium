@@ -1,0 +1,59 @@
+-- allium: 4
+use "fineract_loan_store.allium" as store
+
+component LoanBalanceChange satisfies (db : store/LoanAccountStore)
+
+  entity Account
+
+  -- The outstanding balance is decomposed so that non-negativity is a
+  -- consequence of the mechanism, not a bare assertion: outstanding =
+  -- principal owed minus what has been repaid.
+  observable state principal(Account) : Money   -- total owed (grows when interest is posted)
+  observable state paid(Account) : Money        -- cumulative repaid
+  observable state balance(Account) : Money      -- current outstanding balance held in the store
+
+  -- Optimistic-concurrency stamp the store keeps beside each record.
+  observable state version(Account) : Nat
+  -- The version we observed when we READ the record, before computing the new balance.
+  observable state read_version(Account) : Nat
+
+  -- Supporting sign / ordering assumptions on the inputs.
+  invariant principal_non_negative means
+    every a : Account :: principal(a) >= 0
+  invariant paid_non_negative means
+    every a : Account :: paid(a) >= 0
+  invariant paid_within_principal means
+    every a : Account :: paid(a) <= principal(a)
+
+  -- Definition of outstanding balance.
+  invariant balance_definition means
+    every a : Account :: balance(a) = principal(a) - paid(a)
+
+  -- The contract promise. Entailed by the three assumptions above plus the
+  -- definition, so the detailed layer genuinely guarantees the abstract contract.
+  invariant balance_non_negative means
+    every a : Account :: balance(a) >= 0
+
+  -- Post a repayment. Reads the balance, applies the payment, commits.
+  -- The version guard is the optimistic-concurrency check the store requires
+  -- on commit: we only write if nobody else has bumped the record since we read it.
+  action post_repayment(a : Account, amount : Money)
+    requires amount > 0 and amount <= balance(a) and read_version(a) = version(a)
+    ensures paid(a) = old(paid(a)) + amount
+        and balance(a) = old(balance(a)) - amount
+        and version(a) = old(version(a)) + 1
+
+  -- Post accrued interest. Grows the principal, hence the outstanding balance.
+  action post_interest(a : Account, amount : Money)
+    requires amount > 0 and read_version(a) = version(a)
+    ensures principal(a) = old(principal(a)) + amount
+        and balance(a) = old(balance(a)) + amount
+        and version(a) = old(version(a)) + 1
+
+  -- The component must actually drive a fully repaid account to zero, within a
+  -- bounded number of repayment steps, otherwise a do-nothing implementation
+  -- would meet the invariants.
+  objective settles means
+    every a : Account :: balance(a) = 0 within 100 measure balance(a)
+
+end

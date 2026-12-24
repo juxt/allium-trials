@@ -1,0 +1,185 @@
+-- allium: 4
+--
+-- xfrfun.allium
+--
+-- Distilled from IBM Bank-of-Z funds-transfer program XFRFUN.cbl (CICS, DB2).
+-- Source: bankofz/src/base/cics/cobol/XFRFUN.cbl + copybooks
+--   ACCOUNT.cpy, PROCTRAN.cpy, XFRFUN.cpy (COMMAREA), SORTCODE.cpy.
+--
+-- PARTIAL FLOOR. This spec pins the money-movement behaviour of a single
+-- transfer only. Everything it states is meant to be true of every transfer;
+-- it does not claim to state everything the program does. Behaviours the
+-- linear-arithmetic / state-guarded tier cannot express are recorded as prose
+-- comments and OPEN questions, never as checkable clauses that would overstate
+-- what is verified. A generated implementation that satisfies this spec must
+-- not be made worse than one written without it: the invariants below are a
+-- floor on correctness (both balance columns move together, by exactly the
+-- transfer amount), not a ceiling on what a real transfer program must handle.
+--
+-- Scope: money movement of one transfer (COMM-AMT from one ACCOUNT row to
+--   another): the balance updates on both rows and the pair of PROCTRAN records
+--   that record it, as one atomic unit of work.
+-- Excludes (deliberately, not oversight):
+--   - CICS/BMS screen plumbing, COMMAREA marshalling, EIB fields.
+--   - Abend-handler mechanics (ABEND-HANDLING), storm-drain handling
+--     (CHECK-FOR-STORM-DRAIN-DB2), ABNDPROC linkage, DISPLAY diagnostics.
+--   - DB2/SQL access, host-variable copying, SELECT-then-UPDATE mechanics.
+--   - Lock-ordering discipline and DB2 deadlock retry (documented as prose;
+--     outside the checker's tiers).
+--
+-- MODELLING NOTE. This is the v4 `component` surface: account balances are
+-- observable state functions over the Account entity, and the transfer is
+-- expressed as arithmetic postings. The transfer is decomposed into two
+-- single-account postings, `debit` (the FROM leg) and `credit` (the TO leg),
+-- because the arithmetic preservation check is single-entity: a per-account
+-- posting lets the checker verify that both balance columns move in lockstep
+-- and catch a leg that updates one column but not the other. A single
+-- two-account `transfer` action would leave that coupling unchecked (the
+-- checker instantiates a `every a` invariant at one bound entity only). The
+-- atomic FROM+TO pairing, conservation across the two accounts, and the
+-- PROCTRAN records are documented below and, for conservation, placed on a
+-- runtime monitor rather than the design-time proof path.
+
+component FundsTransfer
+
+  entity Account
+
+  -- The two DB2 balance columns (ACCOUNT.cpy: ACCOUNT-AVAILABLE-BALANCE,
+  -- ACCOUNT-ACTUAL-BALANCE, both S9(10)V99). A transfer moves BOTH by the same
+  -- amount on each leg (UADF010 debits both; UADT010 credits both).
+  observable state avail(Account) : Money
+  observable state actual(Account) : Money
+
+  -- ---- primitive postings (the two legs of a transfer) ----
+
+  -- FROM leg (UADF010: COMPUTE HV-ACCOUNT-AVAIL-BAL = ... - COMM-AMT and the
+  -- same for ACTUAL-BAL). Debits both columns by the transfer amount. There is
+  -- NO overdraft guard: the header states "No checking is made on overdraft
+  -- limits" and the code carries ACCOUNT-OVERDRAFT-LIMIT through the UPDATE
+  -- untouched and never compares it. The debit is unconditional and may drive
+  -- the balance negative. Do NOT add a `>= 0` guard when implementing from this
+  -- spec; that would change behaviour.
+  action debit(a : Account, amt : Money)
+    requires amt > 0
+    ensures avail(a) = old(avail(a)) - amt
+    ensures actual(a) = old(actual(a)) - amt
+
+  -- TO leg (UADT010: COMPUTE HV-ACCOUNT-AVAIL-BAL = ... + COMM-AMT and the same
+  -- for ACTUAL-BAL). Credits both columns by the transfer amount.
+  action credit(a : Account, amt : Money)
+    requires amt > 0
+    ensures avail(a) = old(avail(a)) + amt
+    ensures actual(a) = old(actual(a)) + amt
+
+  -- ---- checkable value invariant ----
+
+  -- Both balance columns of an account always agree. A transfer moves avail and
+  -- actual together, by the same amount, on every leg. This is the value
+  -- property that pins the actual computation: it is false for a posting that
+  -- touches one column but not the other (e.g. a credit that forgets the actual
+  -- column), and the arithmetic tier preservation-checks it against each
+  -- posting because each posting touches a single account.
+  --
+  -- (For accounts with pending holds the two columns can legitimately diverge;
+  -- this spec covers transfers only, where they move in lockstep. See OPEN.)
+  invariant columns_move_together means every a :: avail(a) = actual(a)
+
+  -- ---- documentation-grade properties (outside the checker's tiers) ----
+
+  -- CONSERVATION. A transfer is debit(from, amt) then credit(to, amt) with the
+  -- same amt, so the two-account total avail(from)+avail(to) (and likewise
+  -- actual) is unchanged: money is neither created nor destroyed. This is the
+  -- strongest value property of a transfer, but it spans two account instances
+  -- mutated in one unit of work; the arithmetic preservation check is
+  -- single-entity, so conservation is not on the design-time proof path. It is
+  -- placed here as a runtime monitor over the running system, exactly Jepsen's
+  -- bank test: total balance constant under concurrent transfers.
+  monitored fault money_not_conserved means
+    sum a :: avail(a) <> sum a :: actual(a)
+
+end
+
+-- ===========================================================================
+-- Documentation-grade behaviours (prose; outside the checker's tiers)
+-- ===========================================================================
+--
+-- ATOMICITY (one unit of work). Both ACCOUNT updates and both PROCTRAN inserts
+-- commit together or not at all. In the source this is one CICS unit of work;
+-- any SQL failure triggers SYNCPOINT ROLLBACK, or an ABEND that backs the UOW
+-- out. A successful transfer leaves the debit+credit state described by the two
+-- postings above; a failed transfer leaves all four rows unchanged. All-or-
+-- nothing is a property of an execution, not a single-state invariant, so it is
+-- not checkable here.
+--
+-- PRECONDITIONS the program enforces before moving money:
+--   - amount strictly positive (A010: IF COMM-AMT <= ZERO -> fail code 4,
+--     return). Modelled as `requires amt > 0` on both postings.
+--   - FROM and TO must be different accounts (UAD010: same sortcode+accno ->
+--     ABEND 'SAME'). Cross-instance (from <> to); the postings are per-account
+--     so this guard lives at the transfer level, documented here.
+--   - both accounts must exist (UADF010/UADT010 SELECT; SQLCODE +100 -> fail
+--     code 1 / 2 and rollback). Existence of the account rows.
+--
+-- PROCTRAN (two records per transfer, WTPD010). On success the program writes
+-- two processed-transaction records sharing one reference (EIBTASKN) and one
+-- date/time:
+--   - a FROM-leg record filed against the FROM account, amount = -COMM-AMT
+--     (debit), counterparty = TO account, type TFR.
+--   - a TO-leg record filed against the TO account, amount = +COMM-AMT
+--     (credit), counterparty = FROM account, type TFR.
+-- The signed pair sums to zero per reference, mirroring conservation. PROCTRAN
+-- is an append-only audit record, not entity state this tier tracks, so the
+-- two-leg property is documentation-grade. If pinned it would be: for each
+-- transfer reference, the two PROCTRAN amounts are equal and opposite and equal
+-- the balance movement.
+--
+-- LOCK ORDERING. The source updates the two rows lower-account-number-first
+-- (UAD010: IF COMM-FACCNO < COMM-TACCNO update FROM then TO, else TO then
+-- FROM). This is a deadlock-avoidance ordering discipline. It is invisible in
+-- the committed state (the net effect is identical either way) and cannot be
+-- stated as an invariant over entity state.
+--
+-- DEADLOCK RETRY (asymmetric). The TO-account update (UADT010) retries on DB2
+-- deadlock (SQLCODE -911, SQLERRD(3) = 13172872) up to 6 times, rolling back
+-- and re-driving UPDATE-ACCOUNT-DB2 after a 1-second CICS DELAY. The FROM-
+-- account update (UADF010) has NO such retry. This asymmetry is a resilience
+-- property of the execution path, not of the result state; it is documentation-
+-- grade here (see OPEN).
+--
+-- ===========================================================================
+-- OPEN questions (judgement calls parked for the human)
+-- ===========================================================================
+--
+-- OPEN: Conservation on the proof path. Conservation (FROM debit and TO credit
+--   equal and opposite) is the strongest value property but is cross-instance,
+--   so it sits on a runtime monitor rather than the design-time check. Should
+--   the transfer instead be modelled as a two-account action to attempt a
+--   design-time conservation proof (accepting the single-entity limitation
+--   flagged by analyse), or is the runtime monitor the right home?
+--
+-- OPEN: Sort code hard-coded to 987654 for the whole bank (SORTCODE.cpy). An
+--   account is keyed by (sortcode, accno). Is single-sortcode a permanent
+--   design decision, or an accident of this deployment that a real spec should
+--   generalise (multi-sortcode transfer path)?
+--
+-- OPEN: Deadlock-retry asymmetry. The TO update retries on DB2 deadlock up to
+--   6 times; the FROM update does not. Intended (TO is the second, contended
+--   write under lower-number-first ordering) or a latent bug that leaves
+--   FROM-side deadlocks unhandled? Outside the checker's tiers either way.
+--
+-- OPEN: avail vs actual divergence. This spec asserts the two columns always
+--   move together for transfers. Is there any transfer scenario where they
+--   should diverge (holds / pending), or are they always in lockstep? If always
+--   lockstep for transfers, the distinction is documentation-only here.
+--
+-- OPEN: No overdraft check / no amount ceiling. COMM-AMT is S9(10)V99 and the
+--   debit is unconditional, so a transfer can drive the FROM balance negative
+--   and there is no stated upper bound. Is "no overdraft check" the intended
+--   production behaviour, or a simplification of this sample bank that a real
+--   spec should replace with a limit guard?
+--
+-- OPEN: No objective declared. `analyse` notes the component states what must
+--   not happen (invariants) but not what it must achieve; code that does
+--   nothing satisfies it. A transfer has no standing liveness goal, so no
+--   objective is asserted. Confirm that is the intended shape, or name a
+--   progress obligation (e.g. a queued transfer eventually posts).

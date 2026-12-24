@@ -1,0 +1,403 @@
+-- allium: 4
+-- Lending policy, formalised. Each requirement is an invariant pinning a policy constant.
+component LendingPolicy
+  observable state apr_cap_bps_personal : Nat
+  observable state apr_cap_bps_mortgage : Nat
+  observable state apr_cap_bps_auto : Nat
+  observable state apr_cap_bps_business : Nat
+  observable state apr_cap_bps_student : Nat
+  observable state apr_cap_bps_credit_card : Nat
+  observable state apr_cap_bps_overdraft : Nat
+  observable state apr_cap_bps_bridging : Nat
+  observable state apr_cap_bps_asset_finance : Nat
+  observable state apr_cap_bps_invoice_finance : Nat
+  observable state orig_fee_cap_personal : Money
+  observable state orig_fee_cap_mortgage : Money
+  observable state orig_fee_cap_auto : Money
+  observable state orig_fee_cap_business : Money
+  observable state orig_fee_cap_student : Money
+  observable state orig_fee_cap_credit_card : Money
+  observable state orig_fee_cap_overdraft : Money
+  observable state orig_fee_cap_bridging : Money
+  observable state orig_fee_cap_asset_finance : Money
+  observable state orig_fee_cap_invoice_finance : Money
+  observable state min_term_months_personal : Nat
+  observable state min_term_months_mortgage : Nat
+  observable state min_term_months_auto : Nat
+  observable state min_term_months_business : Nat
+  observable state min_term_months_student : Nat
+  observable state min_term_months_credit_card : Nat
+  observable state min_term_months_overdraft : Nat
+  observable state min_term_months_bridging : Nat
+  observable state min_term_months_asset_finance : Nat
+  observable state min_term_months_invoice_finance : Nat
+  observable state max_term_months_personal : Nat
+  observable state max_term_months_mortgage : Nat
+  observable state max_term_months_auto : Nat
+  observable state max_term_months_business : Nat
+  observable state max_term_months_student : Nat
+  observable state max_term_months_credit_card : Nat
+  observable state max_term_months_overdraft : Nat
+  observable state max_term_months_bridging : Nat
+  observable state max_term_months_asset_finance : Nat
+  observable state max_term_months_invoice_finance : Nat
+  observable state max_ltv_pct_personal : Nat
+  observable state max_ltv_pct_mortgage : Nat
+  observable state max_ltv_pct_auto : Nat
+  observable state max_ltv_pct_business : Nat
+  observable state max_ltv_pct_student : Nat
+  observable state max_ltv_pct_credit_card : Nat
+  observable state max_ltv_pct_overdraft : Nat
+  observable state max_ltv_pct_bridging : Nat
+  observable state max_ltv_pct_asset_finance : Nat
+  observable state max_ltv_pct_invoice_finance : Nat
+  observable state balance_floor : Money
+  observable state min_amount_personal : Money
+  observable state min_amount_mortgage : Money
+  observable state min_amount_auto : Money
+  observable state min_amount_business : Money
+  observable state min_amount_student : Money
+  observable state min_amount_credit_card : Money
+  observable state min_amount_overdraft : Money
+  observable state min_amount_bridging : Money
+  observable state min_amount_asset_finance : Money
+  observable state min_amount_invoice_finance : Money
+  observable state max_amount_personal : Money
+  observable state max_amount_mortgage : Money
+  observable state max_amount_auto : Money
+  observable state max_amount_business : Money
+  observable state max_amount_student : Money
+  observable state max_amount_credit_card : Money
+  observable state max_amount_overdraft : Money
+  observable state max_amount_bridging : Money
+  observable state max_amount_asset_finance : Money
+  observable state max_amount_invoice_finance : Money
+  observable state grace_days_personal : Nat
+  observable state grace_days_mortgage : Nat
+  observable state grace_days_auto : Nat
+  observable state grace_days_business : Nat
+  observable state grace_days_student : Nat
+  observable state grace_days_credit_card : Nat
+  observable state grace_days_overdraft : Nat
+  observable state grace_days_bridging : Nat
+  observable state grace_days_asset_finance : Nat
+  observable state grace_days_invoice_finance : Nat
+  observable state penalty_bps_personal : Nat
+  observable state penalty_bps_mortgage : Nat
+  observable state penalty_bps_auto : Nat
+  observable state penalty_bps_business : Nat
+  observable state penalty_bps_student : Nat
+  observable state penalty_bps_credit_card : Nat
+  observable state penalty_bps_overdraft : Nat
+  observable state penalty_bps_bridging : Nat
+  observable state penalty_bps_asset_finance : Nat
+  observable state penalty_bps_invoice_finance : Nat
+  observable state reserve_pct_personal : Nat
+  observable state reserve_pct_mortgage : Nat
+  observable state reserve_pct_auto : Nat
+  observable state reserve_pct_business : Nat
+  observable state reserve_pct_student : Nat
+  observable state reserve_pct_credit_card : Nat
+  observable state reserve_pct_overdraft : Nat
+  observable state reserve_pct_bridging : Nat
+  observable state reserve_pct_asset_finance : Nat
+  observable state reserve_pct_invoice_finance : Nat
+  observable state apr_cap_bps_personal_v1 : Nat
+  observable state apr_cap_bps_mortgage_v1 : Nat
+  observable state apr_cap_bps_auto_v1 : Nat
+  observable state apr_cap_bps_business_v1 : Nat
+  observable state apr_cap_bps_student_v1 : Nat
+  observable state apr_cap_bps_credit_card_v1 : Nat
+  observable state apr_cap_bps_overdraft_v1 : Nat
+  observable state apr_cap_bps_bridging_v1 : Nat
+  observable state apr_cap_bps_asset_finance_v1 : Nat
+  observable state apr_cap_bps_invoice_finance_v1 : Nat
+  observable state orig_fee_cap_personal_v1 : Money
+  observable state orig_fee_cap_mortgage_v1 : Money
+  observable state orig_fee_cap_auto_v1 : Money
+  observable state orig_fee_cap_business_v1 : Money
+  observable state orig_fee_cap_student_v1 : Money
+  observable state orig_fee_cap_credit_card_v1 : Money
+  observable state orig_fee_cap_overdraft_v1 : Money
+  observable state orig_fee_cap_bridging_v1 : Money
+  observable state orig_fee_cap_asset_finance_v1 : Money
+  observable state orig_fee_cap_invoice_finance_v1 : Money
+  observable state min_term_months_personal_v1 : Nat
+  observable state min_term_months_mortgage_v1 : Nat
+  observable state min_term_months_auto_v1 : Nat
+  observable state min_term_months_business_v1 : Nat
+  observable state min_term_months_student_v1 : Nat
+  observable state min_term_months_credit_card_v1 : Nat
+  observable state min_term_months_overdraft_v1 : Nat
+  observable state min_term_months_bridging_v1 : Nat
+  observable state min_term_months_asset_finance_v1 : Nat
+  observable state min_term_months_invoice_finance_v1 : Nat
+  observable state max_term_months_personal_v1 : Nat
+  observable state max_term_months_mortgage_v1 : Nat
+  observable state max_term_months_auto_v1 : Nat
+  observable state max_term_months_business_v1 : Nat
+  observable state max_term_months_student_v1 : Nat
+  observable state max_term_months_credit_card_v1 : Nat
+  observable state max_term_months_overdraft_v1 : Nat
+  observable state max_term_months_bridging_v1 : Nat
+  observable state max_term_months_asset_finance_v1 : Nat
+  observable state max_term_months_invoice_finance_v1 : Nat
+  observable state max_ltv_pct_personal_v1 : Nat
+  observable state max_ltv_pct_mortgage_v1 : Nat
+  observable state max_ltv_pct_auto_v1 : Nat
+  observable state max_ltv_pct_business_v1 : Nat
+  observable state max_ltv_pct_student_v1 : Nat
+  observable state max_ltv_pct_credit_card_v1 : Nat
+  observable state max_ltv_pct_overdraft_v1 : Nat
+  observable state max_ltv_pct_bridging_v1 : Nat
+  observable state max_ltv_pct_asset_finance_v1 : Nat
+  observable state max_ltv_pct_invoice_finance_v1 : Nat
+  observable state min_amount_personal_v1 : Money
+  observable state min_amount_mortgage_v1 : Money
+  observable state min_amount_auto_v1 : Money
+  observable state min_amount_business_v1 : Money
+  observable state min_amount_student_v1 : Money
+  observable state min_amount_credit_card_v1 : Money
+  observable state min_amount_overdraft_v1 : Money
+  observable state min_amount_bridging_v1 : Money
+  observable state min_amount_asset_finance_v1 : Money
+  observable state min_amount_invoice_finance_v1 : Money
+  observable state max_amount_personal_v1 : Money
+  observable state max_amount_mortgage_v1 : Money
+  observable state max_amount_auto_v1 : Money
+  observable state max_amount_business_v1 : Money
+  observable state max_amount_student_v1 : Money
+  observable state max_amount_credit_card_v1 : Money
+  observable state max_amount_overdraft_v1 : Money
+  observable state max_amount_bridging_v1 : Money
+  observable state max_amount_asset_finance_v1 : Money
+  observable state max_amount_invoice_finance_v1 : Money
+  observable state grace_days_personal_v1 : Nat
+  observable state grace_days_mortgage_v1 : Nat
+  observable state grace_days_auto_v1 : Nat
+  observable state grace_days_business_v1 : Nat
+  observable state grace_days_student_v1 : Nat
+  observable state grace_days_credit_card_v1 : Nat
+  observable state grace_days_overdraft_v1 : Nat
+  observable state grace_days_bridging_v1 : Nat
+  observable state grace_days_asset_finance_v1 : Nat
+  observable state grace_days_invoice_finance_v1 : Nat
+  observable state penalty_bps_personal_v1 : Nat
+  observable state penalty_bps_mortgage_v1 : Nat
+  observable state penalty_bps_auto_v1 : Nat
+  observable state penalty_bps_business_v1 : Nat
+  observable state penalty_bps_student_v1 : Nat
+  observable state penalty_bps_credit_card_v1 : Nat
+  observable state penalty_bps_overdraft_v1 : Nat
+  observable state penalty_bps_bridging_v1 : Nat
+  observable state penalty_bps_asset_finance_v1 : Nat
+  observable state penalty_bps_invoice_finance_v1 : Nat
+  observable state reserve_pct_personal_v1 : Nat
+  observable state reserve_pct_mortgage_v1 : Nat
+  observable state reserve_pct_auto_v1 : Nat
+  observable state reserve_pct_business_v1 : Nat
+  observable state reserve_pct_student_v1 : Nat
+  observable state reserve_pct_credit_card_v1 : Nat
+  observable state reserve_pct_overdraft_v1 : Nat
+  observable state reserve_pct_bridging_v1 : Nat
+  invariant r001 means apr_cap_bps_personal = 100
+  invariant r002 means apr_cap_bps_mortgage = 113
+  invariant r003 means apr_cap_bps_auto = 126
+  invariant r004 means apr_cap_bps_business = 139
+  invariant r005 means apr_cap_bps_student = 152
+  invariant r006 means apr_cap_bps_credit_card = 165
+  invariant r007 means apr_cap_bps_overdraft = 178
+  invariant r008 means apr_cap_bps_bridging = 191
+  invariant r009 means apr_cap_bps_asset_finance = 204
+  invariant r010 means apr_cap_bps_invoice_finance = 217
+  invariant r011 means orig_fee_cap_personal = 137
+  invariant r012 means orig_fee_cap_mortgage = 150
+  invariant r013 means orig_fee_cap_auto = 163
+  invariant r014 means orig_fee_cap_business = 176
+  invariant r015 means orig_fee_cap_student = 189
+  invariant r016 means orig_fee_cap_credit_card = 202
+  invariant r017 means orig_fee_cap_overdraft = 215
+  invariant r018 means orig_fee_cap_bridging = 228
+  invariant r019 means orig_fee_cap_asset_finance = 241
+  invariant r020 means orig_fee_cap_invoice_finance = 254
+  invariant r021 means min_term_months_personal = 174
+  invariant r022 means min_term_months_mortgage = 187
+  invariant r023 means min_term_months_auto = 200
+  invariant r024 means min_term_months_business = 213
+  invariant r025 means min_term_months_student = 226
+  invariant r026 means min_term_months_credit_card = 239
+  invariant r027 means min_term_months_overdraft = 252
+  invariant r028 means min_term_months_bridging = 265
+  invariant r029 means min_term_months_asset_finance = 278
+  invariant r030 means min_term_months_invoice_finance = 291
+  invariant r031 means max_term_months_personal = 211
+  invariant r032 means max_term_months_mortgage = 224
+  invariant r033 means max_term_months_auto = 237
+  invariant r034 means max_term_months_business = 250
+  invariant r035 means max_term_months_student = 263
+  invariant r036 means max_term_months_credit_card = 276
+  invariant r037 means max_term_months_overdraft = 289
+  invariant r038 means max_term_months_bridging = 302
+  invariant r039 means max_term_months_asset_finance = 315
+  invariant r040 means max_term_months_invoice_finance = 328
+  invariant r041 means max_ltv_pct_personal = 248
+  invariant r042 means max_ltv_pct_mortgage = 261
+  invariant r043 means max_ltv_pct_auto = 274
+  invariant r044 means max_ltv_pct_business = 287
+  invariant r045 means max_ltv_pct_student = 300
+  invariant r046 means max_ltv_pct_credit_card = 313
+  invariant r047 means max_ltv_pct_overdraft = 326
+  invariant r048 means max_ltv_pct_bridging = 339
+  invariant r049 means max_ltv_pct_asset_finance = 352
+  invariant r050 means max_ltv_pct_invoice_finance = 365
+  invariant r051 means balance_floor = 0
+  invariant r052 means min_amount_personal = 285
+  invariant r053 means min_amount_mortgage = 298
+  invariant r054 means min_amount_auto = 311
+  invariant r055 means min_amount_business = 324
+  invariant r056 means min_amount_student = 337
+  invariant r057 means min_amount_credit_card = 350
+  invariant r058 means min_amount_overdraft = 363
+  invariant r059 means min_amount_bridging = 376
+  invariant r060 means min_amount_asset_finance = 389
+  invariant r061 means min_amount_invoice_finance = 402
+  invariant r062 means max_amount_personal = 322
+  invariant r063 means max_amount_mortgage = 335
+  invariant r064 means max_amount_auto = 348
+  invariant r065 means max_amount_business = 361
+  invariant r066 means max_amount_student = 374
+  invariant r067 means max_amount_credit_card = 387
+  invariant r068 means max_amount_overdraft = 400
+  invariant r069 means max_amount_bridging = 413
+  invariant r070 means max_amount_asset_finance = 426
+  invariant r071 means max_amount_invoice_finance = 439
+  invariant r072 means grace_days_personal = 359
+  invariant r073 means grace_days_mortgage = 372
+  invariant r074 means grace_days_auto = 385
+  invariant r075 means grace_days_business = 398
+  invariant r076 means grace_days_student = 411
+  invariant r077 means grace_days_credit_card = 424
+  invariant r078 means grace_days_overdraft = 437
+  invariant r079 means grace_days_bridging = 450
+  invariant r080 means grace_days_asset_finance = 463
+  invariant r081 means grace_days_invoice_finance = 476
+  invariant r082 means penalty_bps_personal = 396
+  invariant r083 means penalty_bps_mortgage = 409
+  invariant r084 means penalty_bps_auto = 422
+  invariant r085 means penalty_bps_business = 435
+  invariant r086 means penalty_bps_student = 448
+  invariant r087 means penalty_bps_credit_card = 461
+  invariant r088 means penalty_bps_overdraft = 474
+  invariant r089 means penalty_bps_bridging = 487
+  invariant r090 means penalty_bps_asset_finance = 500
+  invariant r091 means penalty_bps_invoice_finance = 513
+  invariant r092 means reserve_pct_personal = 433
+  invariant r093 means reserve_pct_mortgage = 446
+  invariant r094 means reserve_pct_auto = 459
+  invariant r095 means reserve_pct_business = 472
+  invariant r096 means reserve_pct_student = 485
+  invariant r097 means reserve_pct_credit_card = 498
+  invariant r098 means reserve_pct_overdraft = 511
+  invariant r099 means reserve_pct_bridging = 524
+  invariant r100 means reserve_pct_asset_finance = 537
+  invariant r101 means reserve_pct_invoice_finance = 550
+  invariant r102 means apr_cap_bps_personal_v1 = 100
+  invariant r103 means apr_cap_bps_mortgage_v1 = 113
+  invariant r104 means apr_cap_bps_auto_v1 = 126
+  invariant r105 means apr_cap_bps_business_v1 = 139
+  invariant r106 means apr_cap_bps_student_v1 = 152
+  invariant r107 means apr_cap_bps_credit_card_v1 = 165
+  invariant r108 means apr_cap_bps_overdraft_v1 = 178
+  invariant r109 means apr_cap_bps_bridging_v1 = 191
+  invariant r110 means apr_cap_bps_asset_finance_v1 = 204
+  invariant r111 means apr_cap_bps_invoice_finance_v1 = 217
+  invariant r112 means orig_fee_cap_personal_v1 = 137
+  invariant r113 means orig_fee_cap_mortgage_v1 = 150
+  invariant r114 means orig_fee_cap_auto_v1 = 163
+  invariant r115 means orig_fee_cap_business_v1 = 176
+  invariant r116 means orig_fee_cap_student_v1 = 189
+  invariant r117 means orig_fee_cap_credit_card_v1 = 202
+  invariant r118 means orig_fee_cap_overdraft_v1 = 215
+  invariant r119 means orig_fee_cap_bridging_v1 = 228
+  invariant r120 means orig_fee_cap_asset_finance_v1 = 241
+  invariant r121 means orig_fee_cap_invoice_finance_v1 = 254
+  invariant r122 means min_term_months_personal_v1 = 174
+  invariant r123 means min_term_months_mortgage_v1 = 187
+  invariant r124 means min_term_months_auto_v1 = 200
+  invariant r125 means min_term_months_business_v1 = 213
+  invariant r126 means min_term_months_student_v1 = 226
+  invariant r127 means min_term_months_credit_card_v1 = 239
+  invariant r128 means min_term_months_overdraft_v1 = 252
+  invariant r129 means min_term_months_bridging_v1 = 265
+  invariant r130 means min_term_months_asset_finance_v1 = 278
+  invariant r131 means min_term_months_invoice_finance_v1 = 291
+  invariant r132 means max_term_months_personal_v1 = 211
+  invariant r133 means max_term_months_mortgage_v1 = 224
+  invariant r134 means max_term_months_auto_v1 = 237
+  invariant r135 means max_term_months_business_v1 = 250
+  invariant r136 means max_term_months_student_v1 = 263
+  invariant r137 means max_term_months_credit_card_v1 = 276
+  invariant r138 means max_term_months_overdraft_v1 = 289
+  invariant r139 means max_term_months_bridging_v1 = 302
+  invariant r140 means max_term_months_asset_finance_v1 = 315
+  invariant r141 means max_term_months_invoice_finance_v1 = 328
+  invariant r142 means max_ltv_pct_personal_v1 = 248
+  invariant r143 means max_ltv_pct_mortgage_v1 = 261
+  invariant r144 means max_ltv_pct_auto_v1 = 274
+  invariant r145 means max_ltv_pct_business_v1 = 287
+  invariant r146 means max_ltv_pct_student_v1 = 300
+  invariant r147 means max_ltv_pct_credit_card_v1 = 313
+  invariant r148 means max_ltv_pct_overdraft_v1 = 326
+  invariant r149 means max_ltv_pct_bridging_v1 = 339
+  invariant r150 means max_ltv_pct_asset_finance_v1 = 352
+  invariant r151 means balance_floor = 0 - 100
+  invariant r152 means max_ltv_pct_invoice_finance_v1 = 365
+  invariant r153 means min_amount_personal_v1 = 285
+  invariant r154 means min_amount_mortgage_v1 = 298
+  invariant r155 means min_amount_auto_v1 = 311
+  invariant r156 means min_amount_business_v1 = 324
+  invariant r157 means min_amount_student_v1 = 337
+  invariant r158 means min_amount_credit_card_v1 = 350
+  invariant r159 means min_amount_overdraft_v1 = 363
+  invariant r160 means min_amount_bridging_v1 = 376
+  invariant r161 means min_amount_asset_finance_v1 = 389
+  invariant r162 means min_amount_invoice_finance_v1 = 402
+  invariant r163 means max_amount_personal_v1 = 322
+  invariant r164 means max_amount_mortgage_v1 = 335
+  invariant r165 means max_amount_auto_v1 = 348
+  invariant r166 means max_amount_business_v1 = 361
+  invariant r167 means max_amount_student_v1 = 374
+  invariant r168 means max_amount_credit_card_v1 = 387
+  invariant r169 means max_amount_overdraft_v1 = 400
+  invariant r170 means max_amount_bridging_v1 = 413
+  invariant r171 means max_amount_asset_finance_v1 = 426
+  invariant r172 means max_amount_invoice_finance_v1 = 439
+  invariant r173 means grace_days_personal_v1 = 359
+  invariant r174 means grace_days_mortgage_v1 = 372
+  invariant r175 means grace_days_auto_v1 = 385
+  invariant r176 means grace_days_business_v1 = 398
+  invariant r177 means grace_days_student_v1 = 411
+  invariant r178 means grace_days_credit_card_v1 = 424
+  invariant r179 means grace_days_overdraft_v1 = 437
+  invariant r180 means grace_days_bridging_v1 = 450
+  invariant r181 means grace_days_asset_finance_v1 = 463
+  invariant r182 means grace_days_invoice_finance_v1 = 476
+  invariant r183 means penalty_bps_personal_v1 = 396
+  invariant r184 means penalty_bps_mortgage_v1 = 409
+  invariant r185 means penalty_bps_auto_v1 = 422
+  invariant r186 means penalty_bps_business_v1 = 435
+  invariant r187 means penalty_bps_student_v1 = 448
+  invariant r188 means penalty_bps_credit_card_v1 = 461
+  invariant r189 means penalty_bps_overdraft_v1 = 474
+  invariant r190 means penalty_bps_bridging_v1 = 487
+  invariant r191 means penalty_bps_asset_finance_v1 = 500
+  invariant r192 means penalty_bps_invoice_finance_v1 = 513
+  invariant r193 means reserve_pct_personal_v1 = 433
+  invariant r194 means reserve_pct_mortgage_v1 = 446
+  invariant r195 means reserve_pct_auto_v1 = 459
+  invariant r196 means reserve_pct_business_v1 = 472
+  invariant r197 means reserve_pct_student_v1 = 485
+  invariant r198 means reserve_pct_credit_card_v1 = 498
+  invariant r199 means reserve_pct_overdraft_v1 = 511
+  invariant r200 means reserve_pct_bridging_v1 = 524
+end

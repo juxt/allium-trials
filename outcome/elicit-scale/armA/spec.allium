@@ -1,0 +1,68 @@
+-- allium: 4
+use "fineract_loan_store.allium" as store
+
+-- Operation: change a loan account's outstanding balance (apply a repayment, or
+-- post accrued interest during close-of-business) by reading the current balance
+-- from the shared relational loan-account store, computing the new balance, and
+-- committing it back. Runs under concurrent load (online repayments, batch
+-- accrual, API calls) against the same account, and a job may be retried.
+--
+-- This component commits to the store's published contract, LoanAccountStore.
+-- The checker (analyse against fineract_loan_store.allium) surfaced two promises
+-- the store places on any writer: `balance_non_negative` and `commit_checks_version`.
+
+component BalanceChange satisfies (db : store/LoanAccountStore)
+
+  entity Account
+
+  -- The outstanding balance held in the shared loan-account store.
+  observable state balance(Account) : Money
+
+  -- Optimistic-concurrency version stamp carried by the store row. Every
+  -- committed write advances it; a writer that read a now-stale version is
+  -- rejected. This is what defends against lost updates under concurrency and
+  -- backs the store's `commit_checks_version` promise.
+  observable state version(Account) : Nat
+
+  -- The balance change staged for this run: a repayment reduces the balance, an
+  -- accrual posting adds to it. Zero once applied, because the read-modify-write
+  -- consumes its input; this is what makes a retry safe (idempotent), since a
+  -- re-run has nothing left to apply.
+  observable state delta(Account) : Money
+
+  -- The version this run observed when it read the balance. A commit is only
+  -- valid if the store row is still at this version.
+  observable state read_version(Account) : Nat
+
+  -- A loan balance is never negative.
+  invariant no_negative means every a : Account :: balance(a) >= 0
+
+  -- The staged change never drives the balance below zero: a repayment never
+  -- exceeds the outstanding balance, and an accrual is non-negative. This is the
+  -- input sign constraint the non-negativity guarantee rests on.
+  invariant delta_in_range
+    means every a : Account :: balance(a) + delta(a) >= 0
+
+  -- Commit the read-modify-write for one account. The guard enforces:
+  --   1. optimistic concurrency: the row must still be at the version this run
+  --      read (read_version = version). If a concurrent writer has advanced the
+  --      version since the read, the guard fails; the caller re-reads and retries.
+  --      This is the lost-update defence and the `commit_checks_version` obligation.
+  --   2. non-negativity: the computed balance must not go below zero.
+  -- On success the balance is updated, the version advanced by one, and the
+  -- staged delta cleared so a retry cannot double-apply it. read_version is left
+  -- as it was (a fresh run re-reads it).
+  action commit_balance(a : Account)
+    requires read_version(a) = version(a) and balance(a) + delta(a) >= 0
+    ensures balance(a) = old(balance(a)) + old(delta(a))
+    ensures version(a) = old(version(a)) + 1
+    ensures delta(a) = 0
+    ensures read_version(a) = old(read_version(a))
+
+  -- The operation must actually apply a staged change, not merely leave the
+  -- store untouched: once a commit has advanced the version, the balance
+  -- reflects the delta that was read. Bounded so it is monitorable on a trace.
+  objective apply_change within 1
+    means every a : Account :: (version(a) = old(version(a)) + 1) implies (balance(a) = old(balance(a)) + old(delta(a)))
+
+end

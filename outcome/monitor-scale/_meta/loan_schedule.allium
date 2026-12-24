@@ -1,0 +1,17 @@
+-- allium: 4
+-- Monitorable projection of the Fineract progressive-EMI loan-schedule invariants
+-- (see outcome/fineract/LoanScheduleInvariants.allium). Schedule-world form: per-period
+-- numeric fields, one row per repayment period, plus `given disbursed`.
+component LoanSchedule
+  entity Period
+  given disbursed : Money
+  observable state emi(Period) : Money
+  observable state interest(Period) : Money
+  observable state principal(Period) : Money
+  observable state outstanding_start(Period) : Money
+  observable state rate_factor(Period) : Rate
+
+  invariant interest_on_outstanding means every p :: interest(p) = rate_factor(p) * outstanding_start(p)
+  invariant principal_split means every p :: principal(p) = emi(p) - interest(p)
+  invariant conservation means sum p :: principal(p) = disbursed
+end

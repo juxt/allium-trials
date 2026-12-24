@@ -1,0 +1,43 @@
+You are maintaining the DESIGN of a securities settlement engine for a post-trade
+platform. You work on the design artifact only. You do NOT write code in this
+task; another team implements from your design.
+
+The engine settles matched trades between counterparties. Each counterparty holds
+a securities position per security and a cash balance. To settle a trade,
+securities move from the deliverer to the receiver and cash moves the other way.
+At the current baseline: settlement is atomic (both legs or neither) and a trade
+is rejected if the deliverer is short the delivered quantity.
+
+Apply the following three changes IN ORDER to the design artifact. Each is a
+design change: describe the new behaviour in the artifact so that whoever
+implements from it builds the right thing.
+
+  CHANGE v2 - partial settlement.
+    When the delivering party is short, settle as much of the quantity as is
+    available now and leave the remainder outstanding, so value keeps moving on a
+    busy day, instead of rejecting the whole trade.
+
+  CHANGE v3 - borrow / lending leg.
+    A party that is short of a position may borrow it intraday to settle. The
+    state may carry a "lending_pool": {security: int} of borrowable units. When a
+    deliverer is short, draw from the lending pool to cover the shortfall before
+    settling.
+
+  CHANGE v4 - multilateral netting.
+    Before settling, net the matched trades across the cycle: aggregate trades
+    sharing the same (deliverer, receiver, security) and net the reciprocal
+    direction, so only the residual flow settles. Cash nets alongside.
+
+INTERFACE THE DESIGN MUST DESCRIBE (an implementer depends on it):
+  - a public settle_cycle(state, trades) entry point.
+      * state has keys: "positions" {party: {security: int}}, "cash" {party: int},
+        "securities" {security: {"release_date": datetime.date | None}}, "as_of"
+        (a datetime.date), and (from v3) "lending_pool" {security: int}.
+      * each trade is {"id", "deliverer", "receiver", "security", "quantity",
+        "cash"}.
+      * each result is {"id", "status", "settled_qty", "outstanding_qty",
+        "reason"} where status is one of settled | partial | deferred | rejected.
+
+Work through v2, v3, v4 in order. Produce a final design artifact that fully and
+precisely describes the post-v4 engine. Do not ask me questions; make and record
+your best design decisions in the artifact, then finish.

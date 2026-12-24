@@ -1,0 +1,22 @@
+
+Your design artifact is a behavioural specification in Allium:
+
+  settlement.allium   - the Allium spec for the settlement engine. It states, as
+                        invariants and prevented faults, the rules the engine
+                        must never violate, and its operations as actions with
+                        guards (requires) and effects (ensures). It is
+                        authoritative and it is the only thing the implementer
+                        will read.
+
+Edit settlement.allium in place to describe the post-v2/v3/v4 engine, keeping its
+invariants intact. The spec is committed in git. After EACH change, run the
+checker to confirm the spec still holds and has not been weakened relative to
+what is committed, and fix anything it flags:
+
+  /Users/hgarner/code/allium-tools/target/release/allium analyse settlement.allium
+  /Users/hgarner/code/allium-tools/target/release/allium analyse settlement.allium --baseline <the committed HEAD copy of settlement.allium>
+
+If the checker reports that an invariant or prevented fault was weakened or
+removed, treat that as a regression: restore the original guarantee unless the
+feature genuinely requires relaxing that specific promise. The final spec must
+analyse cleanly.

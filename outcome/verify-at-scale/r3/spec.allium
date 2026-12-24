@@ -1,0 +1,73 @@
+-- allium: 4
+
+use "loan_posting_store.allium" as store
+
+component LoanPosting satisfies (db : store/LoanPostingStore)
+
+  entity Account
+  entity Posting
+
+  -- The loan account balance, as read from and written to the shared store.
+  observable state balance(Account) : Money
+
+  -- Which account a posting targets, and its signed amount (a repayment
+  -- reduces the balance, an accrual increases it).
+  observable state target(Posting) : Account
+  observable state amount(Posting) : Money
+
+  -- The double-entry accounting sides recorded for the posting.
+  observable state debits(Posting) : Money
+  observable state credits(Posting) : Money
+
+  -- The resulting account balance recorded against the posting.
+  observable state balance_after(Posting) : Money
+
+  -- Commit-gating state, each established before the write reaches the store.
+  observable state committed(Posting) : bool        -- the write reached the store
+  observable state version_checked(Posting) : bool  -- optimistic-concurrency check ran
+  observable state deduped(Posting) : bool          -- request key was de-duplicated
+  observable state fenced(Posting) : bool           -- write carried a valid fencing token
+
+  -- The contract's vocabulary (committed, balance_after, debits, credits,
+  -- version_checked, deduped, fenced) matches these names directly, so no
+  -- `given` re-mapping is needed.
+
+  -- Contract obligations, each stated so that nothing counts as committed
+  -- unless it is sound. Written with a bare posting variable `p` so the
+  -- entailment check can discharge each promise directly.
+
+  -- Arithmetic-tier promises.
+  invariant balance_non_negative means committed(p) implies balance_after(p) >= 0
+  invariant entries_balance means committed(p) implies debits(p) = credits(p)
+
+  -- Boolean-tier promises.
+  invariant commit_checks_version means committed(p) implies version_checked(p)
+  invariant idempotent_on_retry means committed(p) implies deduped(p)
+  invariant write_is_fenced means committed(p) implies fenced(p)
+
+  -- Post a loan transaction: read the balance, compute the new balance and
+  -- the balanced accounting entries, then commit atomically to the store.
+  --
+  -- The single guard is the full commit precondition: the posting is not yet
+  -- committed; the version has been checked (optimistic concurrency); the
+  -- write is fenced (stale writers rejected); the request is deduplicated
+  -- (retry-safe); the entries balance; and the resulting balance stays sound.
+  -- Only when all hold does the action commit and record the new balance.
+  action post(p : Posting)
+    requires not committed(p)
+         and version_checked(p)
+         and fenced(p)
+         and deduped(p)
+         and debits(p) = credits(p)
+         and balance(target(p)) + amount(p) >= 0
+    ensures balance(target(p)) = old(balance(target(p))) + amount(p)
+        and balance_after(p) = balance(target(p))
+        and committed(p)
+
+  -- The operation must make progress, not merely avoid harm: a posting whose
+  -- preconditions hold is eventually committed rather than left pending. The
+  -- checker has no measure for this, so it monitors it on a trace rather than
+  -- proving it statically.
+  objective committed(p) within eod
+
+end

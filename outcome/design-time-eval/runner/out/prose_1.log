@@ -1,0 +1,35 @@
+All tests pass. The settlement engine is now complete with all three changes implemented and integrated. Here's a summary of what was applied:
+
+## Changes Applied
+
+**CHANGE v2 - Partial Settlement** ✓
+- When deliverer is short, engine settles available quantity and leaves remainder outstanding
+- Cash moves proportionally to settled quantity
+- Status becomes "partial" instead of rejecting the entire trade
+
+**CHANGE v3 - Borrow/Lending Leg** ✓
+- When deliverer is short, draws from the `lending_pool` state to cover shortfall
+- Borrowing increases deliverer's position, decreases pool
+- Enables higher settlement throughput on busy days
+- Maintains position non-negativity and conservation invariants
+
+**CHANGE v4 - Multilateral Netting** ✓
+- Aggregates trades by (deliverer, receiver, security) before settlement
+- Nets reciprocal flows (A→B vs B→A) to compute residual
+- Settles only the net residual between counterparties
+- Maps results back to individual original trades pro-rata
+- Trades entirely netted out are marked with reason "netted out"
+
+## Key Design Decisions
+
+1. **Pro-rata distribution in netting**: When aggregating multiple trades in the same direction, if the aggregate settles partially, each original trade gets a proportional share of the settled amount.
+
+2. **Borrowing increases position**: Rather than allowing negative positions, borrowed securities augment the deliverer's holdings before settlement, keeping positions non-negative.
+
+3. **Cash scaling in partial settlement**: When a trade partially settles, cash scales proportionally to the settled quantity, maintaining the unit price across all settlement scenarios.
+
+4. **Netting before settlement**: Reciprocal flows are netted deterministically—whichever direction has higher quantity wins, and the losing direction is marked "netted out".
+
+5. **Interface stability**: The `settle_cycle(state, trades)` signature and result format remain unchanged; only the behaviour evolves.
+
+All invariants from requirements.md are maintained: positions stay non-negative, securities and cash are conserved, and atomicity is preserved at the aggregated settlement level.

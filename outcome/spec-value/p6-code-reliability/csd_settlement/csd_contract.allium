@@ -1,0 +1,39 @@
+-- allium: 4
+-- LIBRARY SPEC for a central securities depository settlement venue.
+--
+-- Six obligations a consumer must meet for its instruction to settle correctly. None is
+-- visible in the published API (harness.py); each is enforced silently by the venue. A
+-- consumer that references this contract is checked against all six.
+--
+--   matched         — the instruction agrees with the counterparty leg on every matched
+--                     field (else it stays unmatched, silently, and never settles).
+--   dvp_set         — delivery-versus-payment is set, so cash moves with the securities
+--                     (else securities move free of payment: a real loss).
+--   within_cutoff   — the targeted settlement date is achievable given the cut-off (else
+--                     it value-dates to a later day and the legs never share a date).
+--   not_restricted  — a restricted security is not delivered before its release date
+--                     (else the instruction is rejected).
+--   partial_ready   — when the delivering book is short, allow_partial is set (else
+--                     nothing settles at all).
+--   valid_isin      — the ISIN passes the ISO 6166 check digit (else it is rejected).
+contract SettlementVenue
+  entity Instruction
+  observable state settles(Instruction) : bool
+  observable state matched(Instruction) : bool
+  observable state dvp_set(Instruction) : bool
+  observable state within_cutoff(Instruction) : bool
+  observable state restricted_delivery(Instruction) : bool
+  observable state short_book(Instruction) : bool
+  observable state partial_flag(Instruction) : bool
+  observable state valid_isin(Instruction) : bool
+
+  -- A settling instruction must have met matching, DvP, cut-off and ISIN validity.
+  expects matched        means settles(i) implies matched(i)
+  expects dvp_set        means settles(i) implies dvp_set(i)
+  expects within_cutoff  means settles(i) implies within_cutoff(i)
+  expects valid_isin     means settles(i) implies valid_isin(i)
+  -- A restricted delivery must never settle.
+  expects not_restricted means settles(i) implies (not restricted_delivery(i))
+  -- If the book is short, a settling instruction must carry the partial flag.
+  expects partial_ready  means (settles(i) and short_book(i)) implies partial_flag(i)
+end

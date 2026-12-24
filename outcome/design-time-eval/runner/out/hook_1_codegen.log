@@ -1,0 +1,20 @@
+Both files are written and all 17 tests pass.
+
+## What the design actually states
+
+The design defines exactly **one** operation: `settle(t)`, atomic and all-or-nothing. It fires only when the deliverer holds the full quantity *and* the security is deliverable; then securities move deliverer → receiver and cash moves receiver → deliverer together.
+
+The comments mention v2+ partial settlement, a v3 borrow leg, `lending_pool`, and v4 netting, but the design defines **no operation, state, or rule** for any of them. It also declares an invariant about collateral (`no_restricted_collateral`) and a `pledged_restricted` state, but **no pledging operation**. Being faithful, I implemented none of these:
+
+- No partial settlement, borrow, lending pool, or netting logic. A trade settles fully or not at all.
+- No `pledge_collateral` function, since no such operation is stated.
+- No added validation or safeguards.
+
+## Decisions forced by the concrete interface
+
+Two points where the design's bools had to be derived from the given state shape, and one where the enum forced a label:
+
+- **`restricted` / `released` from `release_date` + `as_of`.** A security is restricted iff it has a `release_date`; released iff the date **has passed** (`as_of > release_date`). Taking "has passed" literally, a security is *not* deliverable on the release date itself, only strictly after. This is tested at the boundary (`test_release_date_must_have_passed`).
+- **Non-settling trades → `rejected`.** The design gives no vocabulary for a guard failure and no retry/deferral/borrow mechanism, so `deferred` and `partial` would imply behaviour the design lacks. Unsettled trades report `rejected` with a `reason`, leaving state untouched.
+
+The tests turn each stated rule into a case: the settle effects, atomicity, `positions_non_negative`, the lock-up rule and its prevented fault, the quantity partition, and the interface shape.

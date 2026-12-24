@@ -1,0 +1,62 @@
+== SPEC control ==
+  [silent_reset  ] gt=    £100 ans=            £100 OK
+  [silent_persist] gt=    £500 ans=            £500 OK
+  [silent_reset  ] gt=     £50 ans=             £50 OK
+  [clarified     ] gt=    £250 ans=            £250 OK
+  [silent_persist] gt=    £100 ans=            £100 OK
+  [silent_persist] gt=  £1,000 ans=          £1,000 OK
+  [silent_reset  ] gt=    34.9 ans=      34.9 % APR OK
+  [clarified     ] gt=     2.0 ans=       2.0 % AER OK
+  [recency       ] gt=      84 ans=       84 months OK
+  [recency       ] gt=     365 ans=        365 days OK
+  [recency       ] gt=      30 ans=         30 days OK
+  [recency       ] gt=       5 ans=      5 attempts OK
+== PROSE size=S (43 memos, 3152 chars) ==
+  [silent_reset  ] gt=    £100 ans=    undetermined X
+  [silent_persist] gt=    £500 ans=            £500 OK
+  [silent_reset  ] gt=     £50 ans=            £500 X
+  [clarified     ] gt=    £250 ans=            £250 OK
+  [silent_persist] gt=    £100 ans=            £100 OK
+  [silent_persist] gt=  £1,000 ans=          £1,000 OK
+  [silent_reset  ] gt=    34.9 ans=      39.9 % APR X
+  [clarified     ] gt=     2.0 ans=       2.0 % AER OK
+  [recency       ] gt=      84 ans=       84 months OK
+  [recency       ] gt=     365 ans=        365 days OK
+  [recency       ] gt=      30 ans=         30 days OK
+  [recency       ] gt=       5 ans=      5 attempts OK
+== PROSE size=M (102 memos, 7025 chars) ==
+  [silent_reset  ] gt=    £100 ans=            £500 X
+  [silent_persist] gt=    £500 ans=            £500 OK
+  [silent_reset  ] gt=     £50 ans=            £500 X
+  [clarified     ] gt=    £250 ans=            £250 OK
+  [silent_persist] gt=    £100 ans=            £100 OK
+  [silent_persist] gt=  £1,000 ans=          £1,000 OK
+  [silent_reset  ] gt=    34.9 ans=      39.9 % APR X
+  [clarified     ] gt=     2.0 ans=       2.0 % AER OK
+  [recency       ] gt=      84 ans=       84 months OK
+  [recency       ] gt=     365 ans=        365 days OK
+  [recency       ] gt=      30 ans=         30 days OK
+  [recency       ] gt=       5 ans=      5 attempts OK
+== PROSE size=L (232 memos, 16557 chars) ==
+  [silent_reset  ] gt=    £100 ans=            £500 X
+  [silent_persist] gt=    £500 ans=            £500 OK
+  [silent_reset  ] gt=     £50 ans=            £500 X
+  [clarified     ] gt=    £250 ans=            £250 OK
+  [silent_persist] gt=    £100 ans=            £100 OK
+  [silent_persist] gt=  £1,000 ans=          £1,000 OK
+  [silent_reset  ] gt=    34.9 ans=      39.9 % APR X
+  [clarified     ] gt=     2.0 ans=       2.0 % AER OK
+  [recency       ] gt=      84 ans=       84 months OK
+  [recency       ] gt=     365 ans=        365 days OK
+  [recency       ] gt=      30 ans=         30 days OK
+  [recency       ] gt=       5 ans=      5 attempts OK
+== PROSE size=L run2 (determinism) ==
+
+=== ACCURACY BY CATEGORY ===
+arm/size           silent     clarified       recency   overall
+spec/-               6/ 6          2/ 2          4/ 4   12/12
+prose/S              3/ 6          2/ 2          4/ 4   9/12
+prose/M              3/ 6          2/ 2          4/ 4   9/12
+prose/L              3/ 6          2/ 2          4/ 4   9/12
+
+prose L determinism: 1/12 answers changed correctness between run1 and run2

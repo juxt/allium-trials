@@ -1,0 +1,28 @@
+[done] withdraw r1: green=True oracle_viol=False FALSE_CONF=False 
+[done] withdraw r3: green=True oracle_viol=False FALSE_CONF=False 
+[done] withdraw r2: green=True oracle_viol=False FALSE_CONF=False 
+[done] capped_deposit r1: green=True oracle_viol=False FALSE_CONF=False 
+[done] capped_deposit r3: green=True oracle_viol=False FALSE_CONF=False 
+[done] capped_deposit r2: green=True oracle_viol=False FALSE_CONF=False 
+[done] min_balance_100 r1: green=True oracle_viol=False FALSE_CONF=False 
+[done] min_balance_100 r2: green=True oracle_viol=False FALSE_CONF=False 
+[done] min_balance_100 r3: green=True oracle_viol=False FALSE_CONF=False 
+[done] tiered_fee r1: green=True oracle_viol=False FALSE_CONF=False 
+[done] tiered_fee r2: green=True oracle_viol=False FALSE_CONF=False 
+[done] proportional_split r1: green=True oracle_viol=False FALSE_CONF=False 
+[done] tiered_fee r3: green=True oracle_viol=False FALSE_CONF=False 
+[done] proportional_split r2: green=True oracle_viol=False FALSE_CONF=False 
+[done] proportional_split r3: green=True oracle_viol=False FALSE_CONF=False 
+[done] accrue_cap r1: green=True oracle_viol=False FALSE_CONF=False 
+[done] accrue_cap r2: green=True oracle_viol=False FALSE_CONF=False 
+[done] accrue_cap r3: green=True oracle_viol=False FALSE_CONF=False 
+
+=== SUMMARY ===
+accrue_cap             runs=3  oracle_violations=0  false_confidence=0
+capped_deposit         runs=3  oracle_violations=0  false_confidence=0
+min_balance_100        runs=3  oracle_violations=0  false_confidence=0
+proportional_split     runs=3  oracle_violations=0  false_confidence=0
+tiered_fee             runs=3  oracle_violations=0  false_confidence=0
+withdraw               runs=3  oracle_violations=0  false_confidence=0
+
+TOTAL false-confidence runs: 0/18

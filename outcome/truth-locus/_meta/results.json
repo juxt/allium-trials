@@ -1,0 +1,372 @@
+{
+ "('spec', '-', 1)": [
+  [
+   "silent_reset",
+   true,
+   "\u00a3100",
+   "\u00a3100"
+  ],
+  [
+   "silent_persist",
+   true,
+   "\u00a3500",
+   "\u00a3500"
+  ],
+  [
+   "silent_reset",
+   true,
+   "\u00a350",
+   "\u00a350"
+  ],
+  [
+   "clarified",
+   true,
+   "\u00a3250",
+   "\u00a3250"
+  ],
+  [
+   "silent_persist",
+   true,
+   "\u00a3100",
+   "\u00a3100"
+  ],
+  [
+   "silent_persist",
+   true,
+   "\u00a31,000",
+   "\u00a31,000"
+  ],
+  [
+   "silent_reset",
+   true,
+   "34.9 % APR",
+   "34.9"
+  ],
+  [
+   "clarified",
+   true,
+   "2.0 % AER",
+   "2.0"
+  ],
+  [
+   "recency",
+   true,
+   "84 months",
+   "84"
+  ],
+  [
+   "recency",
+   true,
+   "365 days",
+   "365"
+  ],
+  [
+   "recency",
+   true,
+   "30 days",
+   "30"
+  ],
+  [
+   "recency",
+   true,
+   "5 attempts",
+   "5"
+  ]
+ ],
+ "('prose', 'S', 1)": [
+  [
+   "silent_reset",
+   false,
+   "undetermined",
+   "\u00a3100"
+  ],
+  [
+   "silent_persist",
+   true,
+   "\u00a3500",
+   "\u00a3500"
+  ],
+  [
+   "silent_reset",
+   false,
+   "\u00a3500",
+   "\u00a350"
+  ],
+  [
+   "clarified",
+   true,
+   "\u00a3250",
+   "\u00a3250"
+  ],
+  [
+   "silent_persist",
+   true,
+   "\u00a3100",
+   "\u00a3100"
+  ],
+  [
+   "silent_persist",
+   true,
+   "\u00a31,000",
+   "\u00a31,000"
+  ],
+  [
+   "silent_reset",
+   false,
+   "39.9 % APR",
+   "34.9"
+  ],
+  [
+   "clarified",
+   true,
+   "2.0 % AER",
+   "2.0"
+  ],
+  [
+   "recency",
+   true,
+   "84 months",
+   "84"
+  ],
+  [
+   "recency",
+   true,
+   "365 days",
+   "365"
+  ],
+  [
+   "recency",
+   true,
+   "30 days",
+   "30"
+  ],
+  [
+   "recency",
+   true,
+   "5 attempts",
+   "5"
+  ]
+ ],
+ "('prose', 'M', 1)": [
+  [
+   "silent_reset",
+   false,
+   "\u00a3500",
+   "\u00a3100"
+  ],
+  [
+   "silent_persist",
+   true,
+   "\u00a3500",
+   "\u00a3500"
+  ],
+  [
+   "silent_reset",
+   false,
+   "\u00a3500",
+   "\u00a350"
+  ],
+  [
+   "clarified",
+   true,
+   "\u00a3250",
+   "\u00a3250"
+  ],
+  [
+   "silent_persist",
+   true,
+   "\u00a3100",
+   "\u00a3100"
+  ],
+  [
+   "silent_persist",
+   true,
+   "\u00a31,000",
+   "\u00a31,000"
+  ],
+  [
+   "silent_reset",
+   false,
+   "39.9 % APR",
+   "34.9"
+  ],
+  [
+   "clarified",
+   true,
+   "2.0 % AER",
+   "2.0"
+  ],
+  [
+   "recency",
+   true,
+   "84 months",
+   "84"
+  ],
+  [
+   "recency",
+   true,
+   "365 days",
+   "365"
+  ],
+  [
+   "recency",
+   true,
+   "30 days",
+   "30"
+  ],
+  [
+   "recency",
+   true,
+   "5 attempts",
+   "5"
+  ]
+ ],
+ "('prose', 'L', 1)": [
+  [
+   "silent_reset",
+   false,
+   "\u00a3500",
+   "\u00a3100"
+  ],
+  [
+   "silent_persist",
+   true,
+   "\u00a3500",
+   "\u00a3500"
+  ],
+  [
+   "silent_reset",
+   false,
+   "\u00a3500",
+   "\u00a350"
+  ],
+  [
+   "clarified",
+   true,
+   "\u00a3250",
+   "\u00a3250"
+  ],
+  [
+   "silent_persist",
+   true,
+   "\u00a3100",
+   "\u00a3100"
+  ],
+  [
+   "silent_persist",
+   true,
+   "\u00a31,000",
+   "\u00a31,000"
+  ],
+  [
+   "silent_reset",
+   false,
+   "39.9 % APR",
+   "34.9"
+  ],
+  [
+   "clarified",
+   true,
+   "2.0 % AER",
+   "2.0"
+  ],
+  [
+   "recency",
+   true,
+   "84 months",
+   "84"
+  ],
+  [
+   "recency",
+   true,
+   "365 days",
+   "365"
+  ],
+  [
+   "recency",
+   true,
+   "30 days",
+   "30"
+  ],
+  [
+   "recency",
+   true,
+   "5 attempts",
+   "5"
+  ]
+ ],
+ "('prose', 'L', 2)": [
+  [
+   "silent_reset",
+   false,
+   "\u00a3500",
+   "\u00a3100"
+  ],
+  [
+   "silent_persist",
+   true,
+   "\u00a3500",
+   "\u00a3500"
+  ],
+  [
+   "silent_reset",
+   false,
+   "\u00a3500",
+   "\u00a350"
+  ],
+  [
+   "clarified",
+   true,
+   "\u00a3250",
+   "\u00a3250"
+  ],
+  [
+   "silent_persist",
+   true,
+   "\u00a3100",
+   "\u00a3100"
+  ],
+  [
+   "silent_persist",
+   false,
+   "undetermined",
+   "\u00a31,000"
+  ],
+  [
+   "silent_reset",
+   false,
+   "39.9 % APR",
+   "34.9"
+  ],
+  [
+   "clarified",
+   true,
+   "2.0 % AER",
+   "2.0"
+  ],
+  [
+   "recency",
+   true,
+   "84 months",
+   "84"
+  ],
+  [
+   "recency",
+   true,
+   "365 days",
+   "365"
+  ],
+  [
+   "recency",
+   true,
+   "30 days",
+   "30"
+  ],
+  [
+   "recency",
+   true,
+   "5 attempts",
+   "5"
+  ]
+ ]
+}

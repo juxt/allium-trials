@@ -1,0 +1,3 @@
+When a delivering party is short of a security across several matched trades in the cycle, the available
+position must now be allocated to the trade with the EARLIEST settlement deadline first, instead of the
+current arrival order. Add a `deadline` field to each trade and apply this.

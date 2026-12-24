@@ -1,0 +1,174 @@
+-- allium: 4
+
+component LoanTransactionPosting
+
+  -- ============================================================
+  -- Entities
+  -- ============================================================
+
+  entity Account            -- a loan account in the shared store
+  entity Transaction        -- a posted transaction record
+  entity JournalEntry       -- one accounting (double-entry) line
+
+  -- The kind of movement being posted. Repayment reduces the loan
+  -- principal owed; accrual increases it (interest capitalised).
+  -- Kept small and closed; the brief names two examples.
+  entity TxnKind : { Repayment | Accrual }
+
+  -- A journal line is either a debit or a credit.
+  entity Side : { Debit | Credit }
+
+  -- ============================================================
+  -- Observable state of the shared store
+  -- ============================================================
+
+  -- The current outstanding balance of a loan account (principal
+  -- owed). Held as Money so currency/precision is a first-class type.
+  observable state balance(Account) : Money
+
+  -- The currency the account is denominated in. Assumed fixed for
+  -- the account's life; every entry posted to it must match.
+  observable state currency(Account) : Currency
+
+  -- Whether an account exists / is open for posting in the store.
+  observable state open(Account) : bool
+
+  -- Transaction record fields, once committed.
+  observable state txn_account(Transaction) : Account
+  observable state txn_kind(Transaction) : TxnKind
+  observable state txn_amount(Transaction) : Money        -- signed movement applied to balance
+  observable state txn_balance_after(Transaction) : Money -- balance snapshot after this txn
+  observable state txn_committed(Transaction) : bool
+  observable state txn_key(Transaction) : IdemKey         -- caller-supplied idempotency key
+
+  -- Journal entry fields, once committed.
+  observable state je_txn(JournalEntry) : Transaction     -- the txn this line belongs to
+  observable state je_side(JournalEntry) : Side
+  observable state je_amount(JournalEntry) : Money
+  observable state je_committed(JournalEntry) : bool
+
+  -- ============================================================
+  -- Assumed / opaque symbols (declared, not defined here)
+  -- ============================================================
+
+  -- Currency and idempotency-key are opaque value types supplied by
+  -- the surrounding system.
+  given Currency
+  given IdemKey
+
+  -- The currency a Money value is denominated in.
+  given ccy(Money) : Currency
+
+  -- The signed movement a transaction applies to the balance, as a
+  -- function of kind and a non-negative posted magnitude. Left opaque:
+  -- the brief does not fix accrual/repayment sign conventions or the
+  -- interest formula. See requirements.md (UNDERSPECIFIED).
+  given movement(TxnKind, Money) : Money
+
+  -- Sum of committed debit lines / credit lines for a transaction.
+  given sum_debits(Transaction) : Money
+  given sum_credits(Transaction) : Money
+
+  -- ============================================================
+  -- Helpers
+  -- ============================================================
+
+  -- The full set of committed journal lines belonging to a txn.
+  lines_of(t : Transaction) means
+    every j : JournalEntry :: je_txn(j) = t implies je_committed(j)
+
+  -- Two transactions share an idempotency key.
+  same_key(a : Transaction, b : Transaction) means
+    txn_key(a) = txn_key(b)
+
+  -- ============================================================
+  -- Invariants (must hold in every reachable state)
+  -- ============================================================
+
+  -- A loan balance is never negative: a repayment cannot overpay the
+  -- account into credit through this operation.
+  invariant no_negative_balance means
+    every a : Account :: balance(a) >= 0
+
+  -- Double-entry: every committed transaction's debits equal its
+  -- credits. This is the core accounting guarantee of a posting.
+  invariant balanced_journal means
+    every t : Transaction ::
+      txn_committed(t) implies sum_debits(t) = sum_credits(t)
+
+  -- Idempotency: no two distinct committed transactions carry the
+  -- same caller-supplied key. Re-posting a key must not create a
+  -- second record.
+  invariant idempotent_keys means
+    every a : Transaction :: every b : Transaction ::
+      (txn_committed(a) and txn_committed(b) and same_key(a, b))
+        implies a = b
+
+  -- A committed transaction's recorded after-balance matches the
+  -- account balance it produced by applying its signed amount.
+  invariant snapshot_consistent means
+    every t : Transaction ::
+      txn_committed(t) implies
+        txn_balance_after(t) = balance(txn_account(t))
+
+  -- Committed journal lines must belong to a committed transaction:
+  -- no orphan ledger entries.
+  invariant no_orphan_lines means
+    every j : JournalEntry ::
+      je_committed(j) implies txn_committed(je_txn(j))
+
+  -- A committed journal line's currency-bearing amount is on the
+  -- account's currency (single-currency posting).
+  invariant single_currency means
+    every t : Transaction ::
+      txn_committed(t) implies
+        ccy(txn_amount(t)) = currency(txn_account(t))
+
+  -- ============================================================
+  -- Faults
+  -- ============================================================
+
+  -- Posting against a non-existent / closed account.
+  fault post_to_closed(a : Account) means not open(a)
+
+  -- A repayment that would drive the balance below zero.
+  fault overpayment(a : Account, m : Money) means
+    balance(a) + m < 0
+
+  prevent post_to_closed
+  prevent overpayment
+
+  -- ============================================================
+  -- Action: post a transaction
+  -- ============================================================
+
+  -- Posts one transaction atomically: it reads balance(a), computes
+  -- the signed movement, and in a single state change commits the new
+  -- balance, the transaction record, and its (balanced) journal lines.
+  --
+  --  a   : target account
+  --  t   : the fresh transaction record being created
+  --  k   : transaction kind (repayment / accrual)
+  --  mag : posted magnitude (non-negative), e.g. repayment size
+  --  key : caller idempotency key
+  --
+  -- Guard rejects: closed accounts, negative magnitude, currency
+  -- mismatch, replay of an already-committed transaction record, and
+  -- reuse of an idempotency key already committed by another txn.
+  action post(a : Account, t : Transaction, k : TxnKind, mag : Money, key : IdemKey)
+    requires open(a)
+    requires mag >= 0
+    requires ccy(mag) = currency(a)
+    requires not txn_committed(t)
+    requires balance(a) + movement(k, mag) >= 0
+    requires no b : Transaction :: txn_committed(b) and txn_key(b) = key
+    ensures balance(a) = old(balance(a)) + movement(k, mag)
+    ensures txn_committed(t)
+    ensures txn_account(t) = a
+    ensures txn_kind(t) = k
+    ensures txn_amount(t) = movement(k, mag)
+    ensures txn_key(t) = key
+    ensures txn_balance_after(t) = old(balance(a)) + movement(k, mag)
+    ensures sum_debits(t) = sum_credits(t)
+
+end

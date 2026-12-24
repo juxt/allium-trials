@@ -1,0 +1,24 @@
+done spec s3
+done spec s1
+done spec s2
+done spec s4
+done spec s5
+done spec s6
+done prose_current s1
+done prose_current s2
+done prose_current s3
+done prose_current s4
+done prose_current s6
+done prose_current s5
+done prose_appended s1
+done prose_appended s3
+done prose_appended s2
+done prose_appended s4
+done prose_appended s6
+done prose_appended s5
+
+=== MECHANISM ISOLATION ===
+arm                    silent    clarified      recency
+spec               36/36=1.00     6/6=1.00   12/12=1.00
+prose_current      36/36=1.00     6/6=1.00   12/12=1.00
+prose_appended     25/36=0.69     6/6=1.00   12/12=1.00

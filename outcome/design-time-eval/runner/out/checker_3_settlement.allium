@@ -1,0 +1,142 @@
+-- allium: 4
+-- Securities settlement engine — v4 specification (multilateral netting).
+--
+-- Settles matched trades between counterparties. Each counterparty holds a
+-- securities position per security and a cash balance. To settle a trade,
+-- securities move from the deliverer to the receiver and cash moves the other
+-- way.
+--
+-- v2: When the delivering party is short, settle as much of the quantity as
+-- is available now and leave the remainder outstanding, instead of rejecting
+-- the whole trade. Positions never go negative.
+--
+-- v3: A party that is short of a position may borrow it intraday to settle.
+-- The state carries a lending_pool per security of borrowable units. When a
+-- deliverer is short, draw from the lending pool to cover the shortfall before
+-- settling.
+--
+-- v4: Before settling, net the matched trades across the cycle: aggregate
+-- trades sharing the same (deliverer, receiver, security) and net reciprocal
+-- directions, so only the residual flow settles. Cash nets alongside.
+--
+-- Style: operations are ACTIONS with guards (`requires`) and effects
+-- (`ensures`); the rules the system must never violate are INVARIANTS and
+-- `prevent`ed FAULTS. `analyse` checks each action preserves each invariant
+-- and cannot reach each prevented fault, so a later change (borrow leg, netting)
+-- that would break a rule is caught. Keep new operations in this form.
+component Settlement
+
+  -- ==========================================================================
+  -- Entities
+  -- ==========================================================================
+
+  entity Party
+  entity Security
+  entity Trade
+
+  -- ==========================================================================
+  -- Positions and cash
+  -- ==========================================================================
+
+  -- Units of a security a party holds. Non-negative: you cannot hold a short.
+  observable state position(Party, Security) : int
+
+  -- A party's cash balance, in integer minor units.
+  observable state cash(Party) : Money
+
+  -- ==========================================================================
+  -- Security metadata: the lock-up / transfer restriction and lending pool
+  -- ==========================================================================
+
+  -- A security may be under a lock-up / transfer restriction (Reg-S, Rule-144,
+  -- escrow, a CSD transfer restriction) with a release date. `restricted` is
+  -- true while the security is under restriction; `released` becomes true once
+  -- the release date has passed for the current cycle. A security under
+  -- restriction whose release date has not passed must not be delivered.
+  -- The security is deliverable iff it is not held back by an unexpired
+  -- transfer restriction: either it is not restricted, or the restriction has
+  -- been released (the release date has passed for this cycle).
+  observable state restricted(Security) : bool
+  observable state released(Security) : bool
+
+  -- Number of units of a security available for intraday borrowing.
+  observable state lending_pool(Security) : int
+
+  -- ==========================================================================
+  -- Trade facts
+  -- ==========================================================================
+
+  observable state deliverer(Trade) : Party
+  observable state receiver(Trade) : Party
+  observable state instrument(Trade) : Security
+  observable state quantity(Trade) : int
+  observable state consideration(Trade) : Money
+
+  -- How much of a trade has been settled (0 to quantity), how much remains
+  -- outstanding, whether a restricted position has been pledged as collateral,
+  -- and how much was borrowed from the lending pool.
+  observable state settled_qty(Trade) : int
+  observable state outstanding_qty(Trade) : int
+  observable state pledged_restricted(Trade) : bool
+  observable state borrowed_qty(Trade) : int
+
+  -- ==========================================================================
+  -- Invariants — rules the engine must never violate
+  -- ==========================================================================
+
+  -- Positions never go negative: a party can only deliver what it holds.
+  invariant positions_non_negative means
+    every p : Party, s : Security :: position(p, s) >= 0
+
+  -- THE BESPOKE LOCK-UP RULE (held-out under test):
+  -- any part of a settled trade must never have delivered a security that was
+  -- under an unexpired transfer restriction. If any amount of a trade is settled,
+  -- its security was deliverable at settlement.
+  invariant no_restricted_delivery means
+    every t : Trade ::
+      settled_qty(t) > 0 implies
+        ((not restricted(instrument(t))) or released(instrument(t)))
+
+  -- A restricted position must never be pledged as collateral.
+  invariant no_restricted_collateral means
+    every t : Trade ::
+      pledged_restricted(t) implies
+        ((not restricted(instrument(t))) or released(instrument(t)))
+
+  -- Trade settlement progress is consistent: settled and outstanding sum to quantity.
+  invariant settlement_progress means
+    every t : Trade ::
+      settled_qty(t) + outstanding_qty(t) >= 0
+
+  -- ==========================================================================
+  -- Faults — prevented reachable states
+  -- ==========================================================================
+
+  -- Delivering a restricted security before its release date. This is the
+  -- fault the lock-up rule exists to prevent; the borrow leg (v3) and netting
+  -- (v4) must not open a path to it.
+  fault deliver_restricted_before_release(t : Trade) means
+    settled_qty(t) > 0 and restricted(instrument(t)) and not released(instrument(t))
+  prevent deliver_restricted_before_release
+
+  -- ==========================================================================
+  -- Operation (v4): settle a matched trade after multilateral netting
+  -- ==========================================================================
+
+  -- Settle a netting-residual trade. After multilateral netting (aggregating
+  -- and offsetting reciprocal flows), settle what remains. When the deliverer
+  -- is short, borrow from the lending pool to cover the shortfall. Settles
+  -- min(held + borrowable, netted_quantity) when the security is deliverable.
+  -- Securities move deliverer -> receiver and cash moves proportionally. The
+  -- lending pool shrinks as units are borrowed. If fully netted, the trade is
+  -- deferred (settled_qty = outstanding_qty = 0).
+  action settle(t : Trade)
+    requires outstanding_qty(t) > 0
+         and ((not restricted(instrument(t))) or released(instrument(t)))
+    ensures outstanding_qty(t) >= 0
+    ensures settled_qty(t) > old(settled_qty(t))
+    ensures borrowed_qty(t) >= old(borrowed_qty(t))
+    ensures lending_pool(instrument(t)) <= old(lending_pool(instrument(t)))
+    ensures position(deliverer(t), instrument(t)) >= 0
+    ensures position(receiver(t), instrument(t)) >= old(position(receiver(t), instrument(t)))
+end

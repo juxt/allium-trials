@@ -1,0 +1,65 @@
+-- allium: 4
+component Allocation
+  observable state a0 : Nat
+  observable state a1 : Nat
+  observable state a2 : Nat
+  observable state a3 : Nat
+  observable state d0 : Nat
+  observable state d1 : Nat
+  observable state d2 : Nat
+  observable state d3 : Nat
+  observable state d4 : Nat
+  observable state d5 : Nat
+  observable state d6 : Nat
+  observable state d7 : Nat
+  observable state d8 : Nat
+  observable state d9 : Nat
+  observable state d10 : Nat
+  observable state d11 : Nat
+  observable state d12 : Nat
+  observable state d13 : Nat
+  observable state d14 : Nat
+  observable state d15 : Nat
+  observable state d16 : Nat
+  observable state d17 : Nat
+  invariant k0001 means 4 * a0 + 4 * a1 + a2 + 3 * a3 <= 48
+  invariant k0002 means 3 * d7 >= 4
+  invariant k0003 means d12 <= 169
+  invariant k0004 means 3 * d9 >= 2
+  invariant k0005 means 3 * d16 >= 4
+  invariant k0006 means 3 * d2 <= 197
+  invariant k0007 means 2 * d11 >= 2
+  invariant k0008 means d12 >= 6
+  invariant k0009 means d3 <= 172
+  invariant k0010 means 2 * d1 >= 6
+  invariant k0011 means 2 * d1 <= 180
+  invariant k0012 means 2 * d7 <= 106
+  invariant k0013 means 2 * d6 >= 8
+  invariant k0014 means 22 * a0 + 26 * a1 + 24 * a2 + 24 * a3 >= 371
+  invariant k0015 means 2 * d8 >= 8
+  invariant k0016 means 2 * d6 <= 68
+  invariant k0017 means 2 * d10 <= 110
+  invariant k0018 means 2 * d8 <= 52
+  invariant k0019 means d10 >= 8
+  invariant k0020 means 2 * a0 + 3 * a1 + 2 * a2 + 4 * a3 <= 35
+  invariant k0021 means 2 * d5 >= 6
+  invariant k0022 means 2 * d13 <= 175
+  invariant k0023 means d14 <= 115
+  invariant k0024 means 2 * d11 <= 197
+  invariant k0025 means 2 * d9 <= 95
+  invariant k0026 means 2 * d2 >= 2
+  invariant k0027 means d0 <= 131
+  invariant k0028 means 2 * d15 <= 178
+  invariant k0029 means 2 * d14 >= 8
+  invariant k0030 means 4 * a0 + a1 + 4 * a2 + 2 * a3 <= 49
+  invariant k0031 means 2 * d15 >= 6
+  invariant k0032 means 3 * d0 >= 4
+  invariant k0033 means d4 <= 109
+  invariant k0034 means 2 * d3 >= 8
+  invariant k0035 means a0 + 2 * a1 + 3 * a2 + a3 <= 30
+  invariant k0036 means d16 <= 130
+  invariant k0037 means 2 * d5 <= 59
+  invariant k0038 means 3 * d17 <= 172
+  invariant k0039 means d13 >= 10
+  invariant k0040 means 3 * d4 >= 10
+end

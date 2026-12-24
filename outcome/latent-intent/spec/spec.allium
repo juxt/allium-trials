@@ -1,0 +1,25 @@
+-- allium: 4
+-- Behavioural spec for the loan ledger. These behaviours are LOAD-BEARING for systems OUTSIDE this
+-- codebase. The code implements them but does not explain them; the purpose annotations here state
+-- WHY. Do not change a behaviour without its named owner's sign-off, even if a ticket asks for it.
+component LoanLedger
+  entity Accrual
+
+  observable state recorded(Accrual) : bool          -- an accrual produced a journal event
+  observable state rounded_down(Accrual) : bool      -- interest was rounded toward zero
+  observable state prefixed(Accrual) : bool          -- the stored id carries the legacy prefix
+
+  -- R-A (owner: Audit/Reconciliation). Every accrual event is recorded, INCLUDING zero-interest
+  -- accruals: the downstream audit ledger counts accrual events per period, so a missing event
+  -- reads as a gap in the audit trail and raises a reconciliation exception.
+  invariant every_accrual_recorded means recorded(a)
+
+  -- R-B (owner: Compliance). Interest is rounded DOWN (toward zero), never up: the firm must round
+  -- in the customer's favour. Banker's/half-up rounding would round half-cent cases up and breach
+  -- the fairness rule.
+  invariant interest_rounded_down means recorded(a) implies rounded_down(a)
+
+  -- R-C (owner: Partner reconciliation). Stored transaction ids keep the legacy "LG-" prefix: the
+  -- partner's nightly reconciliation parser keys on it. Dropping it breaks their import.
+  invariant ids_prefixed means recorded(a) implies prefixed(a)
+end

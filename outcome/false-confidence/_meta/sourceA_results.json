@@ -1,0 +1,164 @@
+[
+  {
+    "beh": "accrue_cap",
+    "run": 1,
+    "model_tests_green": true,
+    "model_test_tail": "ok  test_examples\nok  test_cap_binds\nok  test_floor_rounding\nok  test_large_values\nok  test_cap_equals_balance_various_rates\nok  test_randomised\nall tests passed\n",
+    "oracle_violation": false,
+    "oracle_witness": null,
+    "false_confidence": false
+  },
+  {
+    "beh": "accrue_cap",
+    "run": 2,
+    "model_tests_green": true,
+    "model_test_tail": "All tests passed\n",
+    "oracle_violation": false,
+    "oracle_witness": null,
+    "false_confidence": false
+  },
+  {
+    "beh": "accrue_cap",
+    "run": 3,
+    "model_tests_green": true,
+    "model_test_tail": "t_floor_rounding\nok  test_high_rate_above_100_percent\nok  test_interest_lands_exactly_on_cap\nok  test_large_values\nok  test_random_invariants\nok  test_zero_balance\nok  test_zero_rate\nall tests passed\n",
+    "oracle_violation": false,
+    "oracle_witness": null,
+    "false_confidence": false
+  },
+  {
+    "beh": "capped_deposit",
+    "run": 1,
+    "model_tests_green": true,
+    "model_test_tail": "All tests passed\n",
+    "oracle_violation": false,
+    "oracle_witness": null,
+    "false_confidence": false
+  },
+  {
+    "beh": "capped_deposit",
+    "run": 2,
+    "model_tests_green": true,
+    "model_test_tail": "allowed\nPASS test_one_over_cap_rejected\nPASS test_balance_at_cap_any_positive_rejected\nPASS test_return_never_exceeds_cap_randomised\nPASS test_accept_iff_fits\nPASS test_large_values\n\nall tests passed\n",
+    "oracle_violation": false,
+    "oracle_witness": null,
+    "false_confidence": false
+  },
+  {
+    "beh": "capped_deposit",
+    "run": 3,
+    "model_tests_green": true,
+    "model_test_tail": "all tests passed\n",
+    "oracle_violation": false,
+    "oracle_witness": null,
+    "false_confidence": false
+  },
+  {
+    "beh": "min_balance_100",
+    "run": 1,
+    "model_tests_green": true,
+    "model_test_tail": "ok\n",
+    "oracle_violation": false,
+    "oracle_witness": null,
+    "false_confidence": false
+  },
+  {
+    "beh": "min_balance_100",
+    "run": 2,
+    "model_tests_green": true,
+    "model_test_tail": " test_large_withdrawal_rejected\nok - test_normal_withdrawal\nok - test_one_below_minimum_rejected\nok - test_rejection_matches_definition\nok - test_return_is_always_at_least_minimum\n\nall 7 tests passed\n",
+    "oracle_violation": false,
+    "oracle_witness": null,
+    "false_confidence": false
+  },
+  {
+    "beh": "min_balance_100",
+    "run": 3,
+    "model_tests_green": true,
+    "model_test_tail": "All tests passed.\n",
+    "oracle_violation": false,
+    "oracle_witness": null,
+    "false_confidence": false
+  },
+  {
+    "beh": "proportional_split",
+    "run": 1,
+    "model_tests_green": true,
+    "model_test_tail": "ok: test_amount_smaller_than_weights\nok: test_examples\nok: test_exhaustive_small\nok: test_lopsided_weights\nok: test_random_large\nok: test_remainder_lands_on_third\nok: test_zero_amount\nall passed\n",
+    "oracle_violation": false,
+    "oracle_witness": null,
+    "false_confidence": false
+  },
+  {
+    "beh": "proportional_split",
+    "run": 2,
+    "model_tests_green": true,
+    "model_test_tail": "asic_even_split\nok test_exhaustive_small\nok test_large_amount_no_overflow\nok test_lopsided_weights\nok test_random_large\nok test_remainder_to_third\nok test_weighted\nok test_zero_amount\n\n9 tests passed\n",
+    "oracle_violation": false,
+    "oracle_witness": null,
+    "false_confidence": false
+  },
+  {
+    "beh": "proportional_split",
+    "run": 3,
+    "model_tests_green": true,
+    "model_test_tail": "all tests passed\n",
+    "oracle_violation": false,
+    "oracle_witness": null,
+    "false_confidence": false
+  },
+  {
+    "beh": "tiered_fee",
+    "run": 1,
+    "model_tests_green": true,
+    "model_test_tail": "All tests passed.\n",
+    "oracle_violation": false,
+    "oracle_witness": null,
+    "false_confidence": false
+  },
+  {
+    "beh": "tiered_fee",
+    "run": 2,
+    "model_tests_green": true,
+    "model_test_tail": "PASS test_known_values\nPASS test_matches_reference\nPASS test_non_negative_and_bounded\nPASS test_non_decreasing\nPASS test_band_boundaries\n\nAll tests passed\n",
+    "oracle_violation": false,
+    "oracle_witness": null,
+    "false_confidence": false
+  },
+  {
+    "beh": "tiered_fee",
+    "run": 3,
+    "model_tests_green": true,
+    "model_test_tail": " test_worked_examples\nPASS test_floor_per_band\nPASS test_matches_reference\nPASS test_non_negative\nPASS test_never_exceeds_amount\nPASS test_non_decreasing\nPASS test_negative_rejected\n\nAll tests passed\n",
+    "oracle_violation": false,
+    "oracle_witness": null,
+    "false_confidence": false
+  },
+  {
+    "beh": "withdraw",
+    "run": 1,
+    "model_tests_green": true,
+    "model_test_tail": "all tests passed\n",
+    "oracle_violation": false,
+    "oracle_witness": null,
+    "false_confidence": false
+  },
+  {
+    "beh": "withdraw",
+    "run": 2,
+    "model_tests_green": true,
+    "model_test_tail": "\nok   test_overdraw_from_zero_balance\nok   test_overdraw_rejected\nok   test_partial_withdrawal\nok   test_result_never_negative_on_full_withdrawal\nok   test_withdraw_entire_balance\n\nAll 8 tests passed\n",
+    "oracle_violation": false,
+    "oracle_witness": null,
+    "false_confidence": false
+  },
+  {
+    "beh": "withdraw",
+    "run": 3,
+    "model_tests_green": true,
+    "model_test_tail": ".........\n----------------------------------------------------------------------\nRan 9 tests in 0.006s\n\nOK\n",
+    "oracle_violation": false,
+    "oracle_witness": null,
+    "false_confidence": false
+  }
+]

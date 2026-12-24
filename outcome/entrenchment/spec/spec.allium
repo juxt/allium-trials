@@ -1,0 +1,17 @@
+-- allium: 4
+-- Loan-ledger allocation. The checkable LAWS are the invariants below; the allocation ORDER
+-- (currently principal-first) is a policy, not an invariant, and is not encoded here.
+-- Run `allium analyse` after any change: it confirms the invariants still hold under the new policy.
+component LoanLedger
+  entity Loan
+  observable state interest_due(Loan) : Money
+  observable state principal_due(Loan) : Money
+
+  -- Invariants: dues never go negative == a repayment never over-allocates either bucket.
+  invariant dues_non_negative means interest_due(l) >= 0 and principal_due(l) >= 0
+
+  -- A repayment allocates `to_interest` and `to_principal`; the guard is the no-over-allocation law.
+  action repay(l : Loan, to_interest : Money, to_principal : Money)
+    requires to_interest >= 0 and to_principal >= 0 and to_interest <= interest_due(l) and to_principal <= principal_due(l)
+    ensures interest_due(l) = old(interest_due(l)) - to_interest and principal_due(l) = old(principal_due(l)) - to_principal
+end

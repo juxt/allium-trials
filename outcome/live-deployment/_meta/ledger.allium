@@ -1,0 +1,14 @@
+-- allium: 4
+-- Consistency invariants for a live account ledger. Monitored against the ACTUAL committed states of
+-- a running PostgreSQL deployment under concurrent load. The application code is fixed; only the DB
+-- locking config varies between runs.
+component AccountLedger
+  entity Period
+  observable state balance(Period) : Int
+  observable state expected(Period) : Int
+  observable state floor(Period) : Int
+  -- fundamental ledger identity: stored balance = initial - cumulative applied debits
+  invariant ledger_consistent means every p :: balance(p) = expected(p)
+  -- the overdraft floor must hold at every committed state
+  invariant floor_respected means every p :: balance(p) >= floor(p)
+end

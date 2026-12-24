@@ -1,0 +1,25 @@
+-- allium: 4
+-- A naive consumer design that MISSES obligations the neutral API does not surface. It
+-- handles the obvious cases (matching the trade fields, a well-formed ISIN) but never
+-- addresses DvP, cut-off, restricted deliveries or partial fills. REFUSED by
+-- `allium analyse`, naming the promises it fails to uphold.
+use "csd_contract.allium" as csd
+
+component NaiveConsumer satisfies (v : csd/SettlementVenue)
+  entity Instruction
+  observable state settles(Instruction) : bool
+  observable state matched(Instruction) : bool
+  observable state dvp_set(Instruction) : bool
+  observable state within_cutoff(Instruction) : bool
+  observable state restricted_delivery(Instruction) : bool
+  observable state short_book(Instruction) : bool
+  observable state partial_flag(Instruction) : bool
+  observable state valid_isin(Instruction) : bool
+
+  -- only the obligations an API-only reading would think of
+  invariant matched    means settles(i) implies matched(i)
+  invariant valid_isin means settles(i) implies valid_isin(i)
+
+  action submit(i : Instruction)
+    ensures settles(i) and matched(i) and valid_isin(i)
+end

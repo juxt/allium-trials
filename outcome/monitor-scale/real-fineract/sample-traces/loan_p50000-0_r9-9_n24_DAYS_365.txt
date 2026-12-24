@@ -1,0 +1,25 @@
+given disbursed=50000.0
+period=0 emi=2301.81 interest=406.85 principal=1894.96 outstanding_start=50000.00 outstanding_end=48105.04 is_last=F
+period=1 emi=2301.81 interest=391.43 principal=1910.38 outstanding_start=48105.04 outstanding_end=46194.66 is_last=F
+period=2 emi=2301.81 interest=375.89 principal=1925.92 outstanding_start=46194.66 outstanding_end=44268.74 is_last=F
+period=3 emi=2301.81 interest=360.21 principal=1941.60 outstanding_start=44268.74 outstanding_end=42327.14 is_last=F
+period=4 emi=2301.81 interest=344.42 principal=1957.39 outstanding_start=42327.14 outstanding_end=40369.75 is_last=F
+period=5 emi=2301.81 interest=328.49 principal=1973.32 outstanding_start=40369.75 outstanding_end=38396.43 is_last=F
+period=6 emi=2301.81 interest=312.43 principal=1989.38 outstanding_start=38396.43 outstanding_end=36407.05 is_last=F
+period=7 emi=2301.81 interest=296.24 principal=2005.57 outstanding_start=36407.05 outstanding_end=34401.48 is_last=F
+period=8 emi=2301.81 interest=279.92 principal=2021.89 outstanding_start=34401.48 outstanding_end=32379.59 is_last=F
+period=9 emi=2301.81 interest=263.47 principal=2038.34 outstanding_start=32379.59 outstanding_end=30341.25 is_last=F
+period=10 emi=2301.81 interest=246.89 principal=2054.92 outstanding_start=30341.25 outstanding_end=28286.33 is_last=F
+period=11 emi=2301.81 interest=230.17 principal=2071.64 outstanding_start=28286.33 outstanding_end=26214.69 is_last=F
+period=12 emi=2301.81 interest=213.31 principal=2088.50 outstanding_start=26214.69 outstanding_end=24126.19 is_last=F
+period=13 emi=2301.81 interest=196.31 principal=2105.50 outstanding_start=24126.19 outstanding_end=22020.69 is_last=F
+period=14 emi=2301.81 interest=179.18 principal=2122.63 outstanding_start=22020.69 outstanding_end=19898.06 is_last=F
+period=15 emi=2301.81 interest=161.91 principal=2139.90 outstanding_start=19898.06 outstanding_end=17758.16 is_last=F
+period=16 emi=2301.81 interest=144.50 principal=2157.31 outstanding_start=17758.16 outstanding_end=15600.85 is_last=F
+period=17 emi=2301.81 interest=126.94 principal=2174.87 outstanding_start=15600.85 outstanding_end=13425.98 is_last=F
+period=18 emi=2301.81 interest=109.25 principal=2192.56 outstanding_start=13425.98 outstanding_end=11233.42 is_last=F
+period=19 emi=2301.81 interest=91.41 principal=2210.40 outstanding_start=11233.42 outstanding_end=9023.02 is_last=F
+period=20 emi=2301.81 interest=73.42 principal=2228.39 outstanding_start=9023.02 outstanding_end=6794.63 is_last=F
+period=21 emi=2301.81 interest=55.29 principal=2246.52 outstanding_start=6794.63 outstanding_end=4548.11 is_last=F
+period=22 emi=2301.81 interest=37.01 principal=2264.80 outstanding_start=4548.11 outstanding_end=2283.31 is_last=F
+period=23 emi=2301.89 interest=18.58 principal=2283.31 outstanding_start=2283.31 outstanding_end=0.00 is_last=T

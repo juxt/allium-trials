@@ -1,0 +1,24 @@
+VERDICT: INCONSISTENT
+
+Conflicting quantity: mortgage maximum LTV
+Forced to two different values: 717 vs 217
+
+Conflicting requirements: 22, 24, 30, 23, 42, 41
+
+Chain A (forces mortgage maximum LTV = 717):
+  R22: mortgage minimum advance = 717
+  R41: mortgage minimum advance = mortgage maximum LTV
+  => mortgage maximum LTV = 717
+
+Chain B (forces mortgage maximum LTV = 217):
+  R42: mortgage late penalty = 217
+  R23: mortgage capital reserve = mortgage late penalty      => 217
+  R30: mortgage grace period   = mortgage capital reserve    => 217
+  R24: mortgage maximum LTV    = mortgage grace period       => 217
+
+Requirements 41 and 24 both define mortgage maximum LTV; via the two
+equals-chains it is forced to 717 (from R22/R41) and 217 (from R42/R23/R30/R24).
+These cannot both hold.
+
+All other clusters (student, business, auto, personal) are internally
+consistent.

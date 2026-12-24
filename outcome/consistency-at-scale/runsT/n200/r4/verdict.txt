@@ -1,0 +1,32 @@
+VERDICT: INCONSISTENT
+
+Conflicting requirements: 56 and 148
+
+Quantity forced to two values: the single quantity shared by schedules
+67, 68, 69, 70 and 71 (all tied equal by a transitive equals-chain).
+
+  - Requirement 56:  overdraft maximum advance (schedule 67) is 767
+  - Requirement 148: bridging fee cap        (schedule 71) is 1267
+
+Equals-chain linking schedule 67 to schedule 71:
+  Req 197: overdraft minimum term (schedule 68) equals overdraft maximum advance (schedule 67)
+  Req 85 : overdraft maximum term (schedule 69) equals overdraft minimum term  (schedule 68)
+  Req 9  : bridging APR cap        (schedule 70) equals overdraft maximum term  (schedule 69)
+  Req 33 : bridging fee cap        (schedule 71) equals bridging APR cap        (schedule 70)
+
+So schedule 71 = schedule 70 = schedule 69 = schedule 68 = schedule 67.
+Requirement 56 pins that common value to 767; requirement 148 pins it to
+1267. Both cannot hold, so the document is internally inconsistent.
+
+This is the only contradiction. All other value-setting requirements
+(34 further equals-components) each pin at most one value and are
+consistent.
+
+IMPORTANT reading note (avoids a false positive):
+The identifier for a quantity is the schedule number in parentheses, NOT
+the English label. English labels are deliberately reused across 39
+different schedule pairs. For example "personal maximum LTV" names both
+schedule 5 (req 41 = 871) and schedule 155 (req 58 = 275). These are two
+DIFFERENT schedules in two DIFFERENT equals-components, so 41 and 58 are
+NOT in conflict. A name-based reading wrongly flags them; a
+schedule-number reading does not.

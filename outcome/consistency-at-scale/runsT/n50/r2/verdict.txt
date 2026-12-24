@@ -1,0 +1,22 @@
+VERDICT: INCONSISTENT
+
+The mortgage requirements cannot all hold. A transitive equals-chain forces the
+mortgage late penalty (equivalently, the whole mortgage cluster) to two different
+values.
+
+Conflicting requirements: 22 and 42
+Forced quantity: mortgage late penalty (and the linked cluster: mortgage minimum
+advance, mortgage maximum LTV, mortgage grace period, mortgage capital reserve,
+mortgage late penalty)
+Two forced values: 717 vs 217
+
+Equals-chain:
+  R22: mortgage minimum advance = 717
+  R41: mortgage minimum advance = mortgage maximum LTV   -> mortgage maximum LTV = 717
+  R24: mortgage maximum LTV     = mortgage grace period  -> mortgage grace period = 717
+  R30: mortgage grace period    = mortgage capital reserve -> mortgage capital reserve = 717
+  R23: mortgage capital reserve = mortgage late penalty  -> mortgage late penalty = 717
+  R42: mortgage late penalty    = 217   (CONTRADICTION: 717 vs 217)
+
+All other equals-clusters are internally consistent; only this mortgage cluster
+carries two conflicting set values.

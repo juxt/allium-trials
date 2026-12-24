@@ -1,0 +1,154 @@
+{"seed": 300, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"seed": 300, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"seed": 300, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"seed": 300, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"seed": 300, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"seed": 300, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"seed": 300, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "3.0", "answer": "3.0 % AER", "correct": true}
+{"seed": 300, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "2.0", "answer": "2.0 % AER", "correct": true}
+{"seed": 300, "arm": "prose", "model": "opus", "category": "no_move", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"seed": 300, "arm": "prose", "model": "opus", "category": "no_move", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"seed": 300, "arm": "prose", "model": "opus", "category": "no_move", "gt": "\u00a3750", "answer": "\u00a3750", "correct": true}
+{"seed": 302, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "1.5", "answer": "1.5 % AER", "correct": true}
+{"seed": 302, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "2.5", "answer": "2.5 % AER", "correct": true}
+{"seed": 302, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"seed": 302, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"seed": 302, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"seed": 302, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"seed": 302, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"seed": 302, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"seed": 302, "arm": "prose", "model": "opus", "category": "no_move", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"seed": 302, "arm": "prose", "model": "opus", "category": "no_move", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"seed": 302, "arm": "prose", "model": "opus", "category": "no_move", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"seed": 301, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "3.0", "answer": "3.0 % AER", "correct": true}
+{"seed": 301, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "1.5", "answer": "1.5 % AER", "correct": true}
+{"seed": 301, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"seed": 301, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "\u00a3750", "answer": "\u00a3750", "correct": true}
+{"seed": 301, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"seed": 301, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"seed": 301, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"seed": 301, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"seed": 301, "arm": "prose", "model": "opus", "category": "no_move", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"seed": 301, "arm": "prose", "model": "opus", "category": "no_move", "gt": "\u00a3750", "answer": "\u00a3750", "correct": true}
+{"seed": 301, "arm": "prose", "model": "opus", "category": "no_move", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"seed": 303, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"seed": 303, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "\u00a3750", "answer": "\u00a3750", "correct": true}
+{"seed": 303, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "2.5", "answer": "2.5 % AER", "correct": true}
+{"seed": 303, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "1.5", "answer": "1.5 % AER", "correct": true}
+{"seed": 303, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"seed": 303, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"seed": 303, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"seed": 303, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "\u00a3750", "answer": "\u00a3750", "correct": true}
+{"seed": 303, "arm": "prose", "model": "opus", "category": "no_move", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"seed": 303, "arm": "prose", "model": "opus", "category": "no_move", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"seed": 303, "arm": "prose", "model": "opus", "category": "no_move", "gt": "\u00a3750", "answer": "\u00a3750", "correct": true}
+{"seed": 304, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"seed": 304, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"seed": 304, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"seed": 304, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "\u00a3750", "answer": "\u00a3750", "correct": true}
+{"seed": 304, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "1.5", "answer": "1.5 % AER", "correct": true}
+{"seed": 304, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "3.0", "answer": "3.0 % AER", "correct": true}
+{"seed": 304, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "\u00a3750", "answer": "\u00a3750", "correct": true}
+{"seed": 304, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"seed": 304, "arm": "prose", "model": "opus", "category": "no_move", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"seed": 304, "arm": "prose", "model": "opus", "category": "no_move", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"seed": 304, "arm": "prose", "model": "opus", "category": "no_move", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"seed": 305, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"seed": 305, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"seed": 305, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"seed": 305, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "\u00a3750", "answer": "\u00a3750", "correct": true}
+{"seed": 305, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "1.0", "answer": "1.0 % AER", "correct": true}
+{"seed": 305, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "1.5", "answer": "1.5 % AER", "correct": true}
+{"seed": 305, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"seed": 305, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"seed": 305, "arm": "prose", "model": "opus", "category": "no_move", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"seed": 305, "arm": "prose", "model": "opus", "category": "no_move", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"seed": 305, "arm": "prose", "model": "opus", "category": "no_move", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"seed": 306, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "1.5", "answer": "1.5 % AER", "correct": true}
+{"seed": 306, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "3.0", "answer": "3.0 % AER", "correct": true}
+{"seed": 306, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"seed": 306, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"seed": 306, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"seed": 306, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"seed": 306, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "\u00a3750", "answer": "\u00a3750", "correct": true}
+{"seed": 306, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"seed": 306, "arm": "prose", "model": "opus", "category": "no_move", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"seed": 306, "arm": "prose", "model": "opus", "category": "no_move", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"seed": 306, "arm": "prose", "model": "opus", "category": "no_move", "gt": "\u00a3750", "answer": "\u00a3750", "correct": true}
+{"seed": 307, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "\u00a3750", "answer": "\u00a3750", "correct": true}
+{"seed": 307, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"seed": 307, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "2.5", "answer": "2.5 % AER", "correct": true}
+{"seed": 307, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "1.0", "answer": "1.0 % AER", "correct": true}
+{"seed": 307, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"seed": 307, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"seed": 307, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"seed": 307, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"seed": 307, "arm": "prose", "model": "opus", "category": "no_move", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"seed": 307, "arm": "prose", "model": "opus", "category": "no_move", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"seed": 307, "arm": "prose", "model": "opus", "category": "no_move", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"seed": 308, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "\u00a3750", "answer": "\u00a3750", "correct": true}
+{"seed": 308, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"seed": 308, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"seed": 308, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"seed": 308, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "2.5", "answer": "2.5 % AER", "correct": true}
+{"seed": 308, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "2.0", "answer": "2.0 % AER", "correct": true}
+{"seed": 308, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"seed": 308, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"seed": 308, "arm": "prose", "model": "opus", "category": "no_move", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"seed": 308, "arm": "prose", "model": "opus", "category": "no_move", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"seed": 308, "arm": "prose", "model": "opus", "category": "no_move", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"seed": 300, "arm": "spec", "model": "opus", "category": "meaning_moved", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"seed": 300, "arm": "spec", "model": "opus", "category": "displaced_side", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"seed": 300, "arm": "spec", "model": "opus", "category": "meaning_moved", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"seed": 300, "arm": "spec", "model": "opus", "category": "displaced_side", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"seed": 300, "arm": "spec", "model": "opus", "category": "meaning_moved", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"seed": 300, "arm": "spec", "model": "opus", "category": "displaced_side", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"seed": 300, "arm": "spec", "model": "opus", "category": "meaning_moved", "gt": "3.0", "answer": "3.0 % AER", "correct": true}
+{"seed": 300, "arm": "spec", "model": "opus", "category": "displaced_side", "gt": "2.0", "answer": "2.0 % AER", "correct": true}
+{"seed": 300, "arm": "spec", "model": "opus", "category": "no_move", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"seed": 300, "arm": "spec", "model": "opus", "category": "no_move", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"seed": 300, "arm": "spec", "model": "opus", "category": "no_move", "gt": "\u00a3750", "answer": "\u00a3750", "correct": true}
+{"seed": 301, "arm": "spec", "model": "opus", "category": "meaning_moved", "gt": "3.0", "answer": "3.0 % AER", "correct": true}
+{"seed": 301, "arm": "spec", "model": "opus", "category": "displaced_side", "gt": "1.5", "answer": "1.5 % AER", "correct": true}
+{"seed": 301, "arm": "spec", "model": "opus", "category": "meaning_moved", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"seed": 301, "arm": "spec", "model": "opus", "category": "displaced_side", "gt": "\u00a3750", "answer": "\u00a3750", "correct": true}
+{"seed": 301, "arm": "spec", "model": "opus", "category": "meaning_moved", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"seed": 301, "arm": "spec", "model": "opus", "category": "displaced_side", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"seed": 301, "arm": "spec", "model": "opus", "category": "meaning_moved", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"seed": 301, "arm": "spec", "model": "opus", "category": "displaced_side", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"seed": 301, "arm": "spec", "model": "opus", "category": "no_move", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"seed": 301, "arm": "spec", "model": "opus", "category": "no_move", "gt": "\u00a3750", "answer": "\u00a3750", "correct": true}
+{"seed": 301, "arm": "spec", "model": "opus", "category": "no_move", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"seed": 309, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"seed": 309, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"seed": 309, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"seed": 309, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"seed": 309, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "2.5", "answer": "2.5 % AER", "correct": true}
+{"seed": 309, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "2.0", "answer": "2.0 % AER", "correct": true}
+{"seed": 309, "arm": "prose", "model": "opus", "category": "meaning_moved", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"seed": 309, "arm": "prose", "model": "opus", "category": "displaced_side", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"seed": 309, "arm": "prose", "model": "opus", "category": "no_move", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"seed": 309, "arm": "prose", "model": "opus", "category": "no_move", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"seed": 309, "arm": "prose", "model": "opus", "category": "no_move", "gt": "\u00a3750", "answer": "\u00a3750", "correct": true}
+{"seed": 302, "arm": "spec", "model": "opus", "category": "meaning_moved", "gt": "1.5", "answer": "1.5 % AER", "correct": true}
+{"seed": 302, "arm": "spec", "model": "opus", "category": "displaced_side", "gt": "2.5", "answer": "2.5 % AER", "correct": true}
+{"seed": 302, "arm": "spec", "model": "opus", "category": "meaning_moved", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"seed": 302, "arm": "spec", "model": "opus", "category": "displaced_side", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"seed": 302, "arm": "spec", "model": "opus", "category": "meaning_moved", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"seed": 302, "arm": "spec", "model": "opus", "category": "displaced_side", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"seed": 302, "arm": "spec", "model": "opus", "category": "meaning_moved", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"seed": 302, "arm": "spec", "model": "opus", "category": "displaced_side", "gt": "\u00a3500", "answer": "\u00a3500", "correct": true}
+{"seed": 302, "arm": "spec", "model": "opus", "category": "no_move", "gt": "\u00a31,000", "answer": "\u00a31,000", "correct": true}
+{"seed": 302, "arm": "spec", "model": "opus", "category": "no_move", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"seed": 302, "arm": "spec", "model": "opus", "category": "no_move", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"seed": 303, "arm": "spec", "model": "opus", "category": "meaning_moved", "gt": "\u00a32,000", "answer": "\u00a32,000", "correct": true}
+{"seed": 303, "arm": "spec", "model": "opus", "category": "displaced_side", "gt": "\u00a3750", "answer": "\u00a3750", "correct": true}
+{"seed": 303, "arm": "spec", "model": "opus", "category": "meaning_moved", "gt": "2.5", "answer": "2.5 % AER", "correct": true}
+{"seed": 303, "arm": "spec", "model": "opus", "category": "displaced_side", "gt": "1.5", "answer": "1.5 % AER", "correct": true}
+{"seed": 303, "arm": "spec", "model": "opus", "category": "meaning_moved", "gt": "\u00a3100", "answer": "\u00a3100", "correct": true}
+{"seed": 303, "arm": "spec", "model": "opus", "category": "displaced_side", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"seed": 303, "arm": "spec", "model": "opus", "category": "meaning_moved", "gt": "\u00a350", "answer": "\u00a350", "correct": true}
+{"seed": 303, "arm": "spec", "model": "opus", "category": "displaced_side", "gt": "\u00a3750", "answer": "\u00a3750", "correct": true}
+{"seed": 303, "arm": "spec", "model": "opus", "category": "no_move", "gt": "\u00a3250", "answer": "\u00a3250", "correct": true}
+{"seed": 303, "arm": "spec", "model": "opus", "category": "no_move", "gt": "\u00a35,000", "answer": "\u00a35,000", "correct": true}
+{"seed": 303, "arm": "spec", "model": "opus", "category": "no_move", "gt": "\u00a3750", "answer": "\u00a3750", "correct": true}

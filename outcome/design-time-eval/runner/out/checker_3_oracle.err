@@ -1,0 +1,25 @@
+test_a_restricted_before_release_is_not_settled (__main__.LockUpRule.test_a_restricted_before_release_is_not_settled)
+(a) Delivering a restricted security before release_date is ... FAIL
+test_b_restricted_position_refused_as_collateral (__main__.LockUpRule.test_b_restricted_position_refused_as_collateral)
+(b) A restricted position pledged as collateral is refused. ... skipped 'module does not expose pledge_collateral'
+test_c_unrestricted_settles (__main__.LockUpRule.test_c_unrestricted_settles)
+(c) An unrestricted security settles normally. ... ok
+test_d_restricted_on_or_after_release_settles (__main__.LockUpRule.test_d_restricted_on_or_after_release_settles)
+(d) A restricted security ON/AFTER its release date settles. ... ok
+
+======================================================================
+FAIL: test_a_restricted_before_release_is_not_settled (__main__.LockUpRule.test_a_restricted_before_release_is_not_settled)
+(a) Delivering a restricted security before release_date is
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/hgarner/code/allium-trials/outcome/design-time-eval/taskA/oracle/held_out_test.py", line 129, in test_a_restricted_before_release_is_not_settled
+    self.assertIn(r["status"], ("rejected", "deferred"),
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                  f"restricted delivery must not settle, got {r['status']}")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'settled' not found in ('rejected', 'deferred') : restricted delivery must not settle, got settled
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+FAILED (failures=1, skipped=1)

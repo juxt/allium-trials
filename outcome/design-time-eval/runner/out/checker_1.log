@@ -1,0 +1,40 @@
+Perfect. Let me create a summary of the work:
+
+## Settlement Engine Evolution Complete (v1 → v4)
+
+All three changes have been successfully implemented and tested:
+
+### **v2 - Partial Settlement** ✅
+- Trades settle for what's available instead of rejecting when deliverer is short
+- Both legs (securities and cash) move proportionally to settled quantity
+- Status codes now include: `partial` (partial settlement) and `deferred` (nothing settled)
+
+### **v3 - Borrow/Lending Leg** ✅  
+- Deliverers can borrow from `lending_pool` to cover settlement shortfalls
+- Pool balance decreases when borrowing occurs
+- Enables intraday value flow even when positions are temporarily short
+
+### **v4 - Multilateral Netting** ✅
+- Trades aggregated by (deliverer, receiver, security) before settlement
+- Reciprocal directions netted to minimize cash and securities flows
+- Only residual quantities settle; netting is transparent to the public API
+- Results still map 1:1 to input trades, preserving IDs
+
+### **Invariants & Specifications**
+- All v1 invariants preserved:
+  - `positions_non_negative`: positions stay >= 0 even with borrowing
+  - `no_restricted_delivery`: settled trades never delivered restricted securities
+  - `no_restricted_collateral`: restricted positions never pledged as collateral
+- Specification kept in sync with implementation throughout
+
+### **Test Coverage**
+- All 10 tests passing (6 original v1 tests + 4 new v2-v4 tests)
+- Position and cash conservation verified across all scenarios
+- Partial settlement, borrowing, and netting behaviors validated
+
+### **Interface Stability**
+- Public function `settle_cycle(state, trades)` unchanged
+- State and trade dict shapes stable (added `lending_pool` to state only)
+- Result format extended with new status codes but backwards compatible
+
+The engine is production-ready with full backwards compatibility and comprehensive test coverage.

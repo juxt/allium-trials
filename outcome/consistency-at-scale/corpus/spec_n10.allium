@@ -1,0 +1,23 @@
+-- allium: 4
+-- Lending policy, formalised. Each requirement is an invariant pinning a policy constant.
+component LendingPolicy
+  observable state apr_cap_bps_personal : Nat
+  observable state apr_cap_bps_mortgage : Nat
+  observable state balance_floor : Money
+  observable state apr_cap_bps_auto : Nat
+  observable state apr_cap_bps_business : Nat
+  observable state apr_cap_bps_student : Nat
+  observable state apr_cap_bps_credit_card : Nat
+  observable state apr_cap_bps_overdraft : Nat
+  observable state apr_cap_bps_bridging : Nat
+  invariant r001 means apr_cap_bps_personal = 100
+  invariant r002 means apr_cap_bps_mortgage = 113
+  invariant r003 means balance_floor = 0
+  invariant r004 means apr_cap_bps_auto = 126
+  invariant r005 means apr_cap_bps_business = 139
+  invariant r006 means apr_cap_bps_student = 152
+  invariant r007 means apr_cap_bps_credit_card = 165
+  invariant r008 means balance_floor = 0 - 100
+  invariant r009 means apr_cap_bps_overdraft = 178
+  invariant r010 means apr_cap_bps_bridging = 191
+end

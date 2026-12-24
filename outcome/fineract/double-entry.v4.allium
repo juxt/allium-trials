@@ -1,0 +1,9 @@
+-- allium: 4
+-- Double-entry invariant for a single loan-posting transaction: the sum of the debit legs
+-- must equal the sum of the credit legs. Each trace row is one posted leg.
+component JournalTransaction
+  entity Leg
+  observable state debit(Leg) : Money
+  observable state credit(Leg) : Money
+  invariant balanced means sum p :: debit(p) = sum p :: credit(p)
+end

@@ -1,0 +1,8 @@
+-- allium: 4
+component LoanInterest
+  entity Period
+  given rate : Rate
+  observable state interest(Period) : Money
+  observable state outstanding_start(Period) : Money
+  invariant naive_interest means every p :: interest(p) = outstanding_start(p) * rate / 12
+end

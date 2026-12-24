@@ -1,0 +1,13 @@
+given disbursed=120000.0
+period=0 emi=10383.21 interest=700.00 principal=9683.21 outstanding_start=120000.00 outstanding_end=110316.79 is_last=F
+period=1 emi=10383.21 interest=643.51 principal=9739.70 outstanding_start=110316.79 outstanding_end=100577.09 is_last=F
+period=2 emi=10383.21 interest=586.70 principal=9796.51 outstanding_start=100577.09 outstanding_end=90780.58 is_last=F
+period=3 emi=10383.21 interest=529.55 principal=9853.66 outstanding_start=90780.58 outstanding_end=80926.92 is_last=F
+period=4 emi=10383.21 interest=472.07 principal=9911.14 outstanding_start=80926.92 outstanding_end=71015.78 is_last=F
+period=5 emi=10383.21 interest=414.26 principal=9968.95 outstanding_start=71015.78 outstanding_end=61046.83 is_last=F
+period=6 emi=10383.21 interest=356.11 principal=10027.10 outstanding_start=61046.83 outstanding_end=51019.73 is_last=F
+period=7 emi=10383.21 interest=297.62 principal=10085.59 outstanding_start=51019.73 outstanding_end=40934.14 is_last=F
+period=8 emi=10383.21 interest=238.78 principal=10144.43 outstanding_start=40934.14 outstanding_end=30789.71 is_last=F
+period=9 emi=10383.21 interest=179.61 principal=10203.60 outstanding_start=30789.71 outstanding_end=20586.11 is_last=F
+period=10 emi=10383.21 interest=120.09 principal=10263.12 outstanding_start=20586.11 outstanding_end=10322.99 is_last=F
+period=11 emi=10383.21 interest=60.22 principal=10322.99 outstanding_start=10322.99 outstanding_end=0.00 is_last=T

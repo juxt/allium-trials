@@ -1,0 +1,24 @@
+INCONSISTENT.
+
+The document is not internally consistent. One transitive equals-chain forces a
+single quantity (the overdraft schedule cluster, schedules 67-71) to two different
+values.
+
+Conflicting requirements: 56 and 148.
+
+Forced quantity: the overdraft maximum advance / overdraft fee-cap cluster
+(schedules 67, 68, 69, 70, 71), which is forced to be both 767 and 1267.
+
+The equals-chain:
+  Req 56:  overdraft maximum advance (schedule 67) is 767.
+  Req 197: overdraft minimum term (schedule 68) equals overdraft maximum advance (schedule 67).
+  Req 85:  overdraft maximum term (schedule 69) equals overdraft minimum term (schedule 68).
+  Req 9:   bridging APR cap (schedule 70) equals overdraft maximum term (schedule 69).
+  Req 33:  bridging fee cap (schedule 71) equals bridging APR cap (schedule 70).
+  Req 148: bridging fee cap (schedule 71) is 1267.
+
+Chain of schedules: 67 = 68 = 69 = 70 = 71.
+Req 56 pins that chain at 767; req 148 pins it at 1267. 767 != 1267, so the two
+requirements cannot both hold.
+
+All other 33 value-setting requirements are consistent with their equals-clusters.

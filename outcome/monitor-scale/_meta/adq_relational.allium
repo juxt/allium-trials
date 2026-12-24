@@ -1,0 +1,16 @@
+-- allium: 4
+-- RELATIONAL-ONLY suite: relations between outputs. Blind to self-consistent value errors.
+component LoanSchedule
+  entity Period
+  given disbursed : Money
+  observable state emi(Period) : Money
+  observable state interest(Period) : Money
+  observable state principal(Period) : Money
+  observable state outstanding_start(Period) : Money
+  observable state outstanding_end(Period) : Money
+  invariant principal_split means every p :: principal(p) = emi(p) - interest(p)
+  invariant balance_roll means every p :: outstanding_end(p) = outstanding_start(p) - principal(p)
+  invariant interest_nonneg means every p :: interest(p) >= 0
+  invariant interest_le_emi means every p :: interest(p) <= emi(p)
+  invariant conservation means sum p :: principal(p) = disbursed
+end

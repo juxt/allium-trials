@@ -120,9 +120,19 @@ non-circular verification value, demonstrated finding a real break.
 
 ## What it settles for the programme
 
-Every prior experiment saturated because it measured the model reproducing or checking behaviour
-it already knew. This one measured a blind local edit against an external law across a module
-boundary, and verification caught a confident, test-passing, ledger-corrupting change. The value
-of the deterministic gate is real, it is non-circular, and it lives exactly where the reframe said
-it would: an invariant with authority independent of the code, checked on a change the editor
-could not see the far end of. Not proven at production scale, but no longer hypothetical.
+> **Re-verified 2026-09-13.** All eight blind edits were re-graded in isolated worktrees against the
+> oracle. t3's three oracle "failures" are `BigDecimal.add(null)` NPEs from the unstubbed mock
+> (`roundRepaymentInterest`), thrown before any balance assertion runs, not imbalance failures; the
+> other seven pass 12/12 with zero failures and zero errors. **Zero genuine double-entry breaks,
+> confirmed.** The original paragraph below overstated the result and is corrected: no ledger-
+> corrupting change was caught here.
+
+This run SATURATED: across a blind local edit battery checked against an external double-entry law,
+the model preserved the invariant on every edit, so there was no silent break to catch. This run
+therefore does NOT settle "verification caught a ledger-corrupting change" — that claim is withdrawn.
+What it does support is narrower and still worth stating: the shipped tests assert *which* debit and
+credit calls happen, not that they *balance*, and the loan posting path has no runtime double-entry
+guard, so a genuinely unbalancing change could in principle reach production unflagged by the current
+suite. That is a coverage gap in principle, not a break demonstrated here. The deterministic gate's
+value on this module remains a design argument (an invariant with authority independent of the code),
+not an empirically caught corruption.

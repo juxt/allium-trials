@@ -1,0 +1,402 @@
+-- allium: 4
+component LendingPolicy
+  observable state apr_cap_bps_personal_0 : Nat
+  observable state fee_cap_personal_1 : Nat
+  observable state penalty_bps_personal_2 : Nat
+  observable state reserve_pct_personal_3 : Nat
+  observable state grace_days_personal_4 : Nat
+  observable state max_ltv_pct_personal_5 : Nat
+  observable state min_amount_personal_6 : Nat
+  observable state max_amount_personal_7 : Nat
+  observable state min_term_personal_8 : Nat
+  observable state max_term_personal_9 : Nat
+  observable state apr_cap_bps_auto_10 : Nat
+  observable state fee_cap_auto_11 : Nat
+  observable state penalty_bps_auto_12 : Nat
+  observable state reserve_pct_auto_13 : Nat
+  observable state grace_days_auto_14 : Nat
+  observable state max_ltv_pct_auto_15 : Nat
+  observable state min_amount_auto_16 : Nat
+  observable state max_amount_auto_17 : Nat
+  observable state min_term_auto_18 : Nat
+  observable state max_term_auto_19 : Nat
+  observable state apr_cap_bps_mortgage_20 : Nat
+  observable state fee_cap_mortgage_21 : Nat
+  observable state penalty_bps_mortgage_22 : Nat
+  observable state reserve_pct_mortgage_23 : Nat
+  observable state grace_days_mortgage_24 : Nat
+  observable state max_ltv_pct_mortgage_25 : Nat
+  observable state min_amount_mortgage_26 : Nat
+  observable state max_amount_mortgage_27 : Nat
+  observable state min_term_mortgage_28 : Nat
+  observable state max_term_mortgage_29 : Nat
+  observable state apr_cap_bps_business_30 : Nat
+  observable state fee_cap_business_31 : Nat
+  observable state penalty_bps_business_32 : Nat
+  observable state reserve_pct_business_33 : Nat
+  observable state grace_days_business_34 : Nat
+  observable state max_ltv_pct_business_35 : Nat
+  observable state min_amount_business_36 : Nat
+  observable state max_amount_business_37 : Nat
+  observable state min_term_business_38 : Nat
+  observable state max_term_business_39 : Nat
+  observable state apr_cap_bps_student_40 : Nat
+  observable state fee_cap_student_41 : Nat
+  observable state penalty_bps_student_42 : Nat
+  observable state reserve_pct_student_43 : Nat
+  observable state grace_days_student_44 : Nat
+  observable state max_ltv_pct_student_45 : Nat
+  observable state min_amount_student_46 : Nat
+  observable state max_amount_student_47 : Nat
+  observable state min_term_student_48 : Nat
+  observable state max_term_student_49 : Nat
+  observable state apr_cap_bps_card_50 : Nat
+  observable state fee_cap_card_51 : Nat
+  observable state penalty_bps_card_52 : Nat
+  observable state reserve_pct_card_53 : Nat
+  observable state grace_days_card_54 : Nat
+  observable state max_ltv_pct_card_55 : Nat
+  observable state min_amount_card_56 : Nat
+  observable state max_amount_card_57 : Nat
+  observable state min_term_card_58 : Nat
+  observable state max_term_card_59 : Nat
+  observable state apr_cap_bps_overdraft_60 : Nat
+  observable state fee_cap_overdraft_61 : Nat
+  observable state penalty_bps_overdraft_62 : Nat
+  observable state reserve_pct_overdraft_63 : Nat
+  observable state grace_days_overdraft_64 : Nat
+  observable state max_ltv_pct_overdraft_65 : Nat
+  observable state min_amount_overdraft_66 : Nat
+  observable state max_amount_overdraft_67 : Nat
+  observable state min_term_overdraft_68 : Nat
+  observable state max_term_overdraft_69 : Nat
+  observable state apr_cap_bps_bridging_70 : Nat
+  observable state fee_cap_bridging_71 : Nat
+  observable state penalty_bps_bridging_72 : Nat
+  observable state reserve_pct_bridging_73 : Nat
+  observable state grace_days_bridging_74 : Nat
+  observable state max_ltv_pct_bridging_75 : Nat
+  observable state min_amount_bridging_76 : Nat
+  observable state max_amount_bridging_77 : Nat
+  observable state min_term_bridging_78 : Nat
+  observable state max_term_bridging_79 : Nat
+  observable state apr_cap_bps_asset_80 : Nat
+  observable state fee_cap_asset_81 : Nat
+  observable state penalty_bps_asset_82 : Nat
+  observable state reserve_pct_asset_83 : Nat
+  observable state grace_days_asset_84 : Nat
+  observable state max_ltv_pct_asset_85 : Nat
+  observable state min_amount_asset_86 : Nat
+  observable state max_amount_asset_87 : Nat
+  observable state min_term_asset_88 : Nat
+  observable state max_term_asset_89 : Nat
+  observable state apr_cap_bps_invoice_90 : Nat
+  observable state fee_cap_invoice_91 : Nat
+  observable state penalty_bps_invoice_92 : Nat
+  observable state reserve_pct_invoice_93 : Nat
+  observable state grace_days_invoice_94 : Nat
+  observable state max_ltv_pct_invoice_95 : Nat
+  observable state min_amount_invoice_96 : Nat
+  observable state max_amount_invoice_97 : Nat
+  observable state min_term_invoice_98 : Nat
+  observable state max_term_invoice_99 : Nat
+  observable state apr_cap_bps_green_100 : Nat
+  observable state fee_cap_green_101 : Nat
+  observable state penalty_bps_green_102 : Nat
+  observable state reserve_pct_green_103 : Nat
+  observable state grace_days_green_104 : Nat
+  observable state max_ltv_pct_green_105 : Nat
+  observable state min_amount_green_106 : Nat
+  observable state max_amount_green_107 : Nat
+  observable state min_term_green_108 : Nat
+  observable state max_term_green_109 : Nat
+  observable state apr_cap_bps_premium_110 : Nat
+  observable state fee_cap_premium_111 : Nat
+  observable state penalty_bps_premium_112 : Nat
+  observable state reserve_pct_premium_113 : Nat
+  observable state grace_days_premium_114 : Nat
+  observable state max_ltv_pct_premium_115 : Nat
+  observable state min_amount_premium_116 : Nat
+  observable state max_amount_premium_117 : Nat
+  observable state min_term_premium_118 : Nat
+  observable state max_term_premium_119 : Nat
+  observable state apr_cap_bps_starter_120 : Nat
+  observable state fee_cap_starter_121 : Nat
+  observable state penalty_bps_starter_122 : Nat
+  observable state reserve_pct_starter_123 : Nat
+  observable state grace_days_starter_124 : Nat
+  observable state max_ltv_pct_starter_125 : Nat
+  observable state min_amount_starter_126 : Nat
+  observable state max_amount_starter_127 : Nat
+  observable state min_term_starter_128 : Nat
+  observable state max_term_starter_129 : Nat
+  observable state apr_cap_bps_flex_130 : Nat
+  observable state fee_cap_flex_131 : Nat
+  observable state penalty_bps_flex_132 : Nat
+  observable state reserve_pct_flex_133 : Nat
+  observable state grace_days_flex_134 : Nat
+  observable state max_ltv_pct_flex_135 : Nat
+  observable state min_amount_flex_136 : Nat
+  observable state max_amount_flex_137 : Nat
+  observable state min_term_flex_138 : Nat
+  observable state max_term_flex_139 : Nat
+  observable state apr_cap_bps_pro_140 : Nat
+  observable state fee_cap_pro_141 : Nat
+  observable state penalty_bps_pro_142 : Nat
+  observable state reserve_pct_pro_143 : Nat
+  observable state grace_days_pro_144 : Nat
+  observable state max_ltv_pct_pro_145 : Nat
+  observable state min_amount_pro_146 : Nat
+  observable state max_amount_pro_147 : Nat
+  observable state min_term_pro_148 : Nat
+  observable state max_term_pro_149 : Nat
+  observable state apr_cap_bps_personal_150 : Nat
+  observable state fee_cap_personal_151 : Nat
+  observable state penalty_bps_personal_152 : Nat
+  observable state reserve_pct_personal_153 : Nat
+  observable state grace_days_personal_154 : Nat
+  observable state max_ltv_pct_personal_155 : Nat
+  observable state min_amount_personal_156 : Nat
+  observable state max_amount_personal_157 : Nat
+  observable state min_term_personal_158 : Nat
+  observable state max_term_personal_159 : Nat
+  observable state apr_cap_bps_auto_160 : Nat
+  observable state fee_cap_auto_161 : Nat
+  observable state penalty_bps_auto_162 : Nat
+  observable state reserve_pct_auto_163 : Nat
+  observable state grace_days_auto_164 : Nat
+  observable state max_ltv_pct_auto_165 : Nat
+  observable state min_amount_auto_166 : Nat
+  observable state max_amount_auto_167 : Nat
+  observable state min_term_auto_168 : Nat
+  observable state max_term_auto_169 : Nat
+  observable state apr_cap_bps_mortgage_170 : Nat
+  observable state fee_cap_mortgage_171 : Nat
+  observable state penalty_bps_mortgage_172 : Nat
+  observable state reserve_pct_mortgage_173 : Nat
+  observable state grace_days_mortgage_174 : Nat
+  observable state max_ltv_pct_mortgage_175 : Nat
+  observable state min_amount_mortgage_176 : Nat
+  observable state max_amount_mortgage_177 : Nat
+  observable state min_term_mortgage_178 : Nat
+  observable state max_term_mortgage_179 : Nat
+  observable state apr_cap_bps_business_180 : Nat
+  observable state fee_cap_business_181 : Nat
+  observable state penalty_bps_business_182 : Nat
+  observable state reserve_pct_business_183 : Nat
+  observable state grace_days_business_184 : Nat
+  observable state max_ltv_pct_business_185 : Nat
+  observable state min_amount_business_186 : Nat
+  observable state max_amount_business_187 : Nat
+  observable state min_term_business_188 : Nat
+  observable state max_term_business_189 : Nat
+  observable state apr_cap_bps_student_190 : Nat
+  observable state fee_cap_student_191 : Nat
+  observable state penalty_bps_student_192 : Nat
+  observable state reserve_pct_student_193 : Nat
+  observable state grace_days_student_194 : Nat
+  observable state max_ltv_pct_student_195 : Nat
+  observable state min_amount_student_196 : Nat
+  observable state max_amount_student_197 : Nat
+  observable state min_term_student_198 : Nat
+  invariant q0001 means min_term_auto_18 = max_amount_auto_17
+  invariant q0002 means min_term_asset_88 = max_amount_asset_87
+  invariant q0003 means fee_cap_personal_1 = apr_cap_bps_personal_0
+  invariant q0004 means reserve_pct_student_193 = penalty_bps_student_192
+  invariant q0005 means max_amount_auto_167 = min_amount_auto_166
+  invariant q0006 means max_amount_personal_7 = min_amount_personal_6
+  invariant q0007 means max_term_personal_9 = min_term_personal_8
+  invariant q0008 means fee_cap_overdraft_61 = apr_cap_bps_overdraft_60
+  invariant q0009 means apr_cap_bps_bridging_70 = max_term_overdraft_69
+  invariant q0010 means reserve_pct_asset_83 = penalty_bps_asset_82
+  invariant q0011 means min_amount_mortgage_26 = max_ltv_pct_mortgage_25
+  invariant q0012 means max_ltv_pct_auto_15 = grace_days_auto_14
+  invariant q0013 means min_term_mortgage_178 = 727
+  invariant q0014 means max_ltv_pct_mortgage_25 = grace_days_mortgage_24
+  invariant q0015 means penalty_bps_auto_12 = 521
+  invariant q0016 means max_term_auto_19 = min_term_auto_18
+  invariant q0017 means max_ltv_pct_green_105 = 133
+  invariant q0018 means apr_cap_bps_mortgage_20 = max_term_auto_19
+  invariant q0019 means max_amount_business_187 = min_amount_business_186
+  invariant q0020 means penalty_bps_overdraft_62 = fee_cap_overdraft_61
+  invariant q0021 means min_term_card_58 = max_amount_card_57
+  invariant q0022 means max_term_mortgage_29 = min_term_mortgage_28
+  invariant q0023 means penalty_bps_student_42 = fee_cap_student_41
+  invariant q0024 means max_amount_mortgage_27 = 627
+  invariant q0025 means fee_cap_auto_161 = apr_cap_bps_auto_160
+  invariant q0026 means max_amount_starter_127 = 431
+  invariant q0027 means max_amount_invoice_97 = min_amount_invoice_96
+  invariant q0028 means max_amount_student_47 = min_amount_student_46
+  invariant q0029 means max_ltv_pct_pro_145 = grace_days_pro_144
+  invariant q0030 means max_term_business_189 = min_term_business_188
+  invariant q0031 means apr_cap_bps_student_190 = max_term_business_189
+  invariant q0032 means min_amount_flex_136 = max_ltv_pct_flex_135
+  invariant q0033 means fee_cap_bridging_71 = apr_cap_bps_bridging_70
+  invariant q0034 means apr_cap_bps_card_50 = max_term_student_49
+  invariant q0035 means grace_days_starter_124 = reserve_pct_starter_123
+  invariant q0036 means min_amount_auto_16 = 487
+  invariant q0037 means min_amount_overdraft_66 = max_ltv_pct_overdraft_65
+  invariant q0038 means grace_days_pro_144 = reserve_pct_pro_143
+  invariant q0039 means reserve_pct_business_183 = penalty_bps_business_182
+  invariant q0040 means grace_days_asset_84 = reserve_pct_asset_83
+  invariant q0041 means max_ltv_pct_personal_5 = 871
+  invariant q0042 means max_ltv_pct_auto_165 = grace_days_auto_164
+  invariant q0043 means fee_cap_mortgage_21 = apr_cap_bps_mortgage_20
+  invariant q0044 means max_amount_pro_147 = 449
+  invariant q0045 means max_ltv_pct_card_55 = 267
+  invariant q0046 means reserve_pct_overdraft_63 = 153
+  invariant q0047 means max_ltv_pct_invoice_95 = grace_days_invoice_94
+  invariant q0048 means max_term_starter_129 = min_term_starter_128
+  invariant q0049 means max_ltv_pct_starter_125 = grace_days_starter_124
+  invariant q0050 means max_term_invoice_99 = min_term_invoice_98
+  invariant q0051 means max_amount_business_37 = min_amount_business_36
+  invariant q0052 means penalty_bps_bridging_72 = 289
+  invariant q0053 means max_amount_auto_17 = min_amount_auto_16
+  invariant q0054 means grace_days_business_34 = reserve_pct_business_33
+  invariant q0055 means reserve_pct_student_43 = penalty_bps_student_42
+  invariant q0056 means max_amount_overdraft_67 = 767
+  invariant q0057 means min_term_green_108 = max_amount_green_107
+  invariant q0058 means max_ltv_pct_personal_155 = 275
+  invariant q0059 means max_term_green_109 = min_term_green_108
+  invariant q0060 means reserve_pct_flex_133 = penalty_bps_flex_132
+  invariant q0061 means reserve_pct_green_103 = penalty_bps_green_102
+  invariant q0062 means min_term_mortgage_28 = max_amount_mortgage_27
+  invariant q0063 means reserve_pct_mortgage_173 = penalty_bps_mortgage_172
+  invariant q0064 means max_term_auto_169 = min_term_auto_168
+  invariant q0065 means max_amount_bridging_77 = min_amount_bridging_76
+  invariant q0066 means min_term_business_38 = max_amount_business_37
+  invariant q0067 means reserve_pct_card_53 = penalty_bps_card_52
+  invariant q0068 means grace_days_invoice_94 = reserve_pct_invoice_93
+  invariant q0069 means reserve_pct_pro_143 = penalty_bps_pro_142
+  invariant q0070 means max_term_personal_159 = min_term_personal_158
+  invariant q0071 means reserve_pct_personal_153 = penalty_bps_personal_152
+  invariant q0072 means apr_cap_bps_asset_80 = max_term_bridging_79
+  invariant q0073 means fee_cap_business_181 = apr_cap_bps_business_180
+  invariant q0074 means max_ltv_pct_asset_85 = grace_days_asset_84
+  invariant q0075 means min_amount_invoice_96 = max_ltv_pct_invoice_95
+  invariant q0076 means apr_cap_bps_starter_120 = max_term_premium_119
+  invariant q0077 means max_term_bridging_79 = min_term_bridging_78
+  invariant q0078 means max_amount_flex_137 = min_amount_flex_136
+  invariant q0079 means max_amount_premium_117 = min_amount_premium_116
+  invariant q0080 means min_amount_pro_146 = max_ltv_pct_pro_145
+  invariant q0081 means fee_cap_flex_131 = apr_cap_bps_flex_130
+  invariant q0082 means min_term_invoice_98 = max_amount_invoice_97
+  invariant q0083 means min_amount_personal_156 = max_ltv_pct_personal_155
+  invariant q0084 means apr_cap_bps_flex_130 = max_term_starter_129
+  invariant q0085 means max_term_overdraft_69 = min_term_overdraft_68
+  invariant q0086 means penalty_bps_business_32 = fee_cap_business_31
+  invariant q0087 means penalty_bps_asset_82 = fee_cap_asset_81
+  invariant q0088 means fee_cap_invoice_91 = apr_cap_bps_invoice_90
+  invariant q0089 means penalty_bps_personal_2 = fee_cap_personal_1
+  invariant q0090 means apr_cap_bps_business_30 = max_term_mortgage_29
+  invariant q0091 means max_amount_card_57 = min_amount_card_56
+  invariant q0092 means min_amount_green_106 = max_ltv_pct_green_105
+  invariant q0093 means apr_cap_bps_green_100 = 171
+  invariant q0094 means max_amount_student_197 = min_amount_student_196
+  invariant q0095 means apr_cap_bps_premium_110 = max_term_green_109
+  invariant q0096 means grace_days_mortgage_174 = reserve_pct_mortgage_173
+  invariant q0097 means max_term_business_39 = min_term_business_38
+  invariant q0098 means penalty_bps_starter_122 = fee_cap_starter_121
+  invariant q0099 means penalty_bps_invoice_92 = fee_cap_invoice_91
+  invariant q0100 means grace_days_overdraft_64 = reserve_pct_overdraft_63
+  invariant q0101 means min_amount_bridging_76 = 519
+  invariant q0102 means min_term_premium_118 = max_amount_premium_117
+  invariant q0103 means max_ltv_pct_business_35 = 227
+  invariant q0104 means apr_cap_bps_personal_150 = max_term_pro_149
+  invariant q0105 means penalty_bps_mortgage_22 = 217
+  invariant q0106 means reserve_pct_premium_113 = 475
+  invariant q0107 means max_term_card_59 = min_term_card_58
+  invariant q0108 means min_term_starter_128 = max_amount_starter_127
+  invariant q0109 means fee_cap_auto_11 = apr_cap_bps_auto_10
+  invariant q0110 means min_term_personal_158 = max_amount_personal_157
+  invariant q0111 means max_ltv_pct_student_45 = grace_days_student_44
+  invariant q0112 means max_amount_asset_87 = min_amount_asset_86
+  invariant q0113 means reserve_pct_auto_163 = penalty_bps_auto_162
+  invariant q0114 means penalty_bps_student_192 = 979
+  invariant q0115 means fee_cap_student_191 = apr_cap_bps_student_190
+  invariant q0116 means min_amount_mortgage_176 = max_ltv_pct_mortgage_175
+  invariant q0117 means apr_cap_bps_mortgage_170 = max_term_auto_169
+  invariant q0118 means max_ltv_pct_mortgage_175 = grace_days_mortgage_174
+  invariant q0119 means apr_cap_bps_pro_140 = max_term_flex_139
+  invariant q0120 means min_amount_starter_126 = max_ltv_pct_starter_125
+  invariant q0121 means reserve_pct_personal_3 = penalty_bps_personal_2
+  invariant q0122 means penalty_bps_card_52 = fee_cap_card_51
+  invariant q0123 means grace_days_premium_114 = reserve_pct_premium_113
+  invariant q0124 means min_term_student_48 = max_amount_student_47
+  invariant q0125 means grace_days_auto_164 = reserve_pct_auto_163
+  invariant q0126 means max_ltv_pct_premium_115 = grace_days_premium_114
+  invariant q0127 means fee_cap_green_101 = apr_cap_bps_green_100
+  invariant q0128 means max_term_mortgage_179 = min_term_mortgage_178
+  invariant q0129 means max_term_asset_89 = min_term_asset_88
+  invariant q0130 means max_amount_personal_157 = min_amount_personal_156
+  invariant q0131 means penalty_bps_green_102 = fee_cap_green_101
+  invariant q0132 means min_amount_business_36 = max_ltv_pct_business_35
+  invariant q0133 means grace_days_bridging_74 = reserve_pct_bridging_73
+  invariant q0134 means min_term_business_188 = max_amount_business_187
+  invariant q0135 means min_amount_premium_116 = max_ltv_pct_premium_115
+  invariant q0136 means penalty_bps_auto_162 = fee_cap_auto_161
+  invariant q0137 means reserve_pct_business_33 = penalty_bps_business_32
+  invariant q0138 means penalty_bps_personal_152 = fee_cap_personal_151
+  invariant q0139 means reserve_pct_bridging_73 = penalty_bps_bridging_72
+  invariant q0140 means penalty_bps_pro_142 = fee_cap_pro_141
+  invariant q0141 means apr_cap_bps_invoice_90 = max_term_asset_89
+  invariant q0142 means min_amount_business_186 = max_ltv_pct_business_185
+  invariant q0143 means max_ltv_pct_overdraft_65 = grace_days_overdraft_64
+  invariant q0144 means min_amount_auto_166 = 195
+  invariant q0145 means fee_cap_pro_141 = apr_cap_bps_pro_140
+  invariant q0146 means min_amount_student_46 = max_ltv_pct_student_45
+  invariant q0147 means max_term_pro_149 = min_term_pro_148
+  invariant q0148 means fee_cap_bridging_71 = 1267
+  invariant q0149 means grace_days_green_104 = reserve_pct_green_103
+  invariant q0150 means grace_days_personal_4 = reserve_pct_personal_3
+  invariant q0151 means max_amount_mortgage_177 = min_amount_mortgage_176
+  invariant q0152 means grace_days_personal_154 = reserve_pct_personal_153
+  invariant q0153 means min_amount_student_196 = max_ltv_pct_student_195
+  invariant q0154 means grace_days_card_54 = reserve_pct_card_53
+  invariant q0155 means penalty_bps_flex_132 = fee_cap_flex_131
+  invariant q0156 means min_term_personal_8 = max_amount_personal_7
+  invariant q0157 means penalty_bps_mortgage_172 = 505
+  invariant q0158 means apr_cap_bps_personal_0 = 733
+  invariant q0159 means fee_cap_starter_121 = 549
+  invariant q0160 means fee_cap_personal_151 = apr_cap_bps_personal_150
+  invariant q0161 means max_ltv_pct_student_195 = grace_days_student_194
+  invariant q0162 means min_amount_personal_6 = max_ltv_pct_personal_5
+  invariant q0163 means min_term_auto_168 = max_amount_auto_167
+  invariant q0164 means penalty_bps_business_182 = fee_cap_business_181
+  invariant q0165 means max_term_student_49 = 281
+  invariant q0166 means grace_days_business_184 = reserve_pct_business_183
+  invariant q0167 means apr_cap_bps_auto_160 = 621
+  invariant q0168 means min_amount_card_56 = max_ltv_pct_card_55
+  invariant q0169 means penalty_bps_premium_112 = fee_cap_premium_111
+  invariant q0170 means fee_cap_premium_111 = apr_cap_bps_premium_110
+  invariant q0171 means min_term_bridging_78 = max_amount_bridging_77
+  invariant q0172 means apr_cap_bps_business_180 = max_term_mortgage_179
+  invariant q0173 means grace_days_flex_134 = 601
+  invariant q0174 means fee_cap_asset_81 = 553
+  invariant q0175 means reserve_pct_mortgage_23 = penalty_bps_mortgage_22
+  invariant q0176 means grace_days_mortgage_24 = reserve_pct_mortgage_23
+  invariant q0177 means min_term_pro_148 = max_amount_pro_147
+  invariant q0178 means fee_cap_mortgage_171 = apr_cap_bps_mortgage_170
+  invariant q0179 means reserve_pct_auto_13 = penalty_bps_auto_12
+  invariant q0180 means max_ltv_pct_flex_135 = grace_days_flex_134
+  invariant q0181 means min_term_flex_138 = max_amount_flex_137
+  invariant q0182 means max_term_flex_139 = 895
+  invariant q0183 means min_amount_asset_86 = 459
+  invariant q0184 means apr_cap_bps_student_40 = 205
+  invariant q0185 means apr_cap_bps_auto_10 = max_term_personal_9
+  invariant q0186 means grace_days_auto_14 = reserve_pct_auto_13
+  invariant q0187 means fee_cap_business_31 = 165
+  invariant q0188 means max_ltv_pct_bridging_75 = grace_days_bridging_74
+  invariant q0189 means max_ltv_pct_business_185 = 449
+  invariant q0190 means max_amount_green_107 = min_amount_green_106
+  invariant q0191 means fee_cap_student_41 = apr_cap_bps_student_40
+  invariant q0192 means min_term_student_198 = max_amount_student_197
+  invariant q0193 means grace_days_student_194 = reserve_pct_student_193
+  invariant q0194 means apr_cap_bps_overdraft_60 = max_term_card_59
+  invariant q0195 means fee_cap_card_51 = apr_cap_bps_card_50
+  invariant q0196 means grace_days_student_44 = 627
+  invariant q0197 means min_term_overdraft_68 = max_amount_overdraft_67
+  invariant q0198 means reserve_pct_invoice_93 = 669
+  invariant q0199 means reserve_pct_starter_123 = penalty_bps_starter_122
+  invariant q0200 means max_term_premium_119 = min_term_premium_118
+end

@@ -1,0 +1,10 @@
+-- allium: 4
+-- The CONSERVATION invariant distilled from XFRFUN (its documentation-grade "money is neither created
+-- nor destroyed"), here as a RUNTIME monitor over the live transfer ledger. Checked against the actual
+-- committed system total after each transfer on a real PostgreSQL database under concurrent load.
+component TransferLedger
+  entity Period
+  observable state total(Period) : Money
+  observable state conserved_total(Period) : Money
+  invariant money_conserved means every p :: total(p) = conserved_total(p)
+end

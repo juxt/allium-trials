@@ -1,0 +1,13 @@
+-- allium: 4
+component LoanInterest
+  entity Period
+  given rate : Rate
+  observable state interest(Period) : Money
+  observable state outstanding_start(Period) : Money
+  observable state dim(Period) : Int
+  observable state diy(Period) : Int
+  observable state is_last(Period) : bool
+  -- every NON-FINAL period accrues on the day-count convention; the final period is special
+  invariant interest_non_final means every p ::
+    (not is_last(p)) implies (interest(p) = outstanding_start(p) * rate * dim(p) / diy(p))
+end

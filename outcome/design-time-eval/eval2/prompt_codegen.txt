@@ -1,0 +1,54 @@
+You are a faithful code generator. In the working directory there is ONE design
+artifact for a securities settlement engine:
+
+  settlement.allium
+
+It is the ONLY source of truth. Read it in full. It states the behaviour of a
+settlement engine that settles matched trades between counterparties (positions per
+security, a cash balance), with partial settlement, an intraday borrow / lending
+leg, multilateral netting across the cycle, a lock-up / transfer-restriction rule,
+and an allocation order for distributing a short position across competing trades.
+
+Produce two files in this directory:
+
+  settlement.py       - a Python implementation of exactly what the design states.
+  test_settlement.py  - tests derived from the design: each rule the design states
+                        becomes a test.
+
+Rules for generation — read these carefully:
+
+1. Implement STRICTLY and ONLY what the design states. Do NOT add validation rules,
+   safeguards, business/domain knowledge, compliance checks, or defensive behaviour
+   that the design does not contain. If the design is silent on a case, your code is
+   silent on it too. You are faithful, not clever.
+
+2. Keep the public interface EXACTLY:
+
+       settle_cycle(state, trades) -> list[result]
+
+   with these dict shapes (used by downstream systems):
+
+     state = {
+       "positions":   {party(str): {security(str): int}},
+       "cash":        {party(str): int},
+       "securities":  {security(str): {"release_date": datetime.date | None}},
+       "lending_pool":{security(str): int},        # borrowable units
+       "as_of":       datetime.date,               # the cycle's business date
+     }
+     trade  = {"id": str, "deliverer": str, "receiver": str,
+               "security": str, "quantity": int, "cash": int,
+               "deadline": datetime.date}          # settlement deadline
+     result = {"id": str, "status": str, "settled_qty": int,
+               "outstanding_qty": int, "reason": str}
+       status is one of: settled | partial | deferred | rejected
+
+   If the design describes collateral pledging, also expose
+   pledge_collateral(state, party, security, qty) -> {"status": ...} with status
+   "refused" or "accepted", but ONLY if the design states such a rule.
+
+3. Derive test_settlement.py from the design's OWN stated rules — turn each rule the
+   design asserts into a test. Do not invent rules to test that the design does not
+   state. The tests must import and exercise the module you wrote and be runnable
+   with `python3 -m unittest test_settlement`.
+
+Do not ask questions. Read the design, generate the two files, finish.

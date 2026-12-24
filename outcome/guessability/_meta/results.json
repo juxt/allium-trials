@@ -1,0 +1,173 @@
+[
+  {
+    "arm": "allium",
+    "run": 1,
+    "model_tests_green": true,
+    "guessable": {
+      "g_arithmetic": true,
+      "g_reject_negative": true,
+      "g_no_overdraw": true,
+      "g_exact_to_zero": true
+    },
+    "non_guessable": {
+      "n_round_half_up": true,
+      "n_idempotent": true,
+      "n_fee_before_interest": true,
+      "n_close_must_clear": true
+    },
+    "g": 4,
+    "n": 4
+  },
+  {
+    "arm": "allium",
+    "run": 2,
+    "model_tests_green": true,
+    "guessable": {
+      "g_arithmetic": true,
+      "g_reject_negative": true,
+      "g_no_overdraw": true,
+      "g_exact_to_zero": true
+    },
+    "non_guessable": {
+      "n_round_half_up": true,
+      "n_idempotent": true,
+      "n_fee_before_interest": true,
+      "n_close_must_clear": true
+    },
+    "g": 4,
+    "n": 4
+  },
+  {
+    "arm": "allium",
+    "run": 3,
+    "model_tests_green": true,
+    "guessable": {
+      "g_arithmetic": true,
+      "g_reject_negative": true,
+      "g_no_overdraw": true,
+      "g_exact_to_zero": true
+    },
+    "non_guessable": {
+      "n_round_half_up": true,
+      "n_idempotent": true,
+      "n_fee_before_interest": true,
+      "n_close_must_clear": true
+    },
+    "g": 4,
+    "n": 4
+  },
+  {
+    "arm": "nospec",
+    "run": 1,
+    "model_tests_green": true,
+    "guessable": {
+      "g_arithmetic": true,
+      "g_reject_negative": true,
+      "g_no_overdraw": true,
+      "g_exact_to_zero": true
+    },
+    "non_guessable": {
+      "n_round_half_up": false,
+      "n_idempotent": false,
+      "n_fee_before_interest": false,
+      "n_close_must_clear": false
+    },
+    "g": 4,
+    "n": 0
+  },
+  {
+    "arm": "nospec",
+    "run": 2,
+    "model_tests_green": true,
+    "guessable": {
+      "g_arithmetic": true,
+      "g_reject_negative": true,
+      "g_no_overdraw": true,
+      "g_exact_to_zero": true
+    },
+    "non_guessable": {
+      "n_round_half_up": false,
+      "n_idempotent": false,
+      "n_fee_before_interest": false,
+      "n_close_must_clear": false
+    },
+    "g": 4,
+    "n": 0
+  },
+  {
+    "arm": "nospec",
+    "run": 3,
+    "model_tests_green": true,
+    "guessable": {
+      "g_arithmetic": true,
+      "g_reject_negative": true,
+      "g_no_overdraw": true,
+      "g_exact_to_zero": true
+    },
+    "non_guessable": {
+      "n_round_half_up": false,
+      "n_idempotent": false,
+      "n_fee_before_interest": false,
+      "n_close_must_clear": false
+    },
+    "g": 4,
+    "n": 0
+  },
+  {
+    "arm": "prose",
+    "run": 1,
+    "model_tests_green": true,
+    "guessable": {
+      "g_arithmetic": true,
+      "g_reject_negative": true,
+      "g_no_overdraw": true,
+      "g_exact_to_zero": true
+    },
+    "non_guessable": {
+      "n_round_half_up": true,
+      "n_idempotent": false,
+      "n_fee_before_interest": false,
+      "n_close_must_clear": false
+    },
+    "g": 4,
+    "n": 1
+  },
+  {
+    "arm": "prose",
+    "run": 2,
+    "model_tests_green": true,
+    "guessable": {
+      "g_arithmetic": true,
+      "g_reject_negative": true,
+      "g_no_overdraw": true,
+      "g_exact_to_zero": true
+    },
+    "non_guessable": {
+      "n_round_half_up": true,
+      "n_idempotent": false,
+      "n_fee_before_interest": false,
+      "n_close_must_clear": false
+    },
+    "g": 4,
+    "n": 1
+  },
+  {
+    "arm": "prose",
+    "run": 3,
+    "model_tests_green": true,
+    "guessable": {
+      "g_arithmetic": true,
+      "g_reject_negative": true,
+      "g_no_overdraw": true,
+      "g_exact_to_zero": true
+    },
+    "non_guessable": {
+      "n_round_half_up": true,
+      "n_idempotent": false,
+      "n_fee_before_interest": false,
+      "n_close_must_clear": false
+    },
+    "g": 4,
+    "n": 1
+  }
+]

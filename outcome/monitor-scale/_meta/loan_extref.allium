@@ -1,0 +1,13 @@
+-- allium: 4
+component LoanSchedule
+  entity Period
+  given disbursed : Money
+  given expected_rate : Rate
+  observable state emi(Period) : Money
+  observable state interest(Period) : Money
+  observable state principal(Period) : Money
+  observable state outstanding_start(Period) : Money
+  observable state rate_factor(Period) : Rate
+  invariant rate_matches_contract means every p :: rate_factor(p) = expected_rate
+  invariant interest_on_outstanding means every p :: interest(p) = rate_factor(p) * outstanding_start(p)
+end
