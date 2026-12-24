@@ -11,7 +11,7 @@ dimension Money of Natural
 @[check fast := 1, thorough := 2]
 entity Transfer
 given amount(t : Transfer) : Money
-  |> filter(m -> m > 0)
+  |> filter(m -> m > 0, _)
 
 type Instruction = credit(t : Transfer, seq : Natural)
 type Ack         = acked(t : Transfer, seq : Natural)
@@ -26,14 +26,14 @@ contract Remittance(
   completions : Sequence(Event(Completion)))
 
   guarantee debited-at-most-once :
-    Transfer |> all(t -> debits |> filter(d -> d.t == t) |> count <= 1)
+    Transfer |> all(t -> debits |> filter(d -> d.t == t, _) |> count <= 1, _)
 
   guarantee credited-at-most-once :
-    Transfer |> all(t -> credits |> filter(c -> c.t == t) |> count <= 1)
+    Transfer |> all(t -> credits |> filter(c -> c.t == t, _) |> count <= 1, _)
 
   -- The sender reports a transfer complete only once the receiving bank has credited it.
   guarantee completed-only-if-credited :
-    completions |> all(e -> (credits |> filter(c -> c.t == e.t) |> count) >= 1)
+    completions |> all(e -> (credits |> filter(c -> c.t == e.t, _) |> count) >= 1, _)
 end
 
 type Step = idle | waiting | done
@@ -143,21 +143,21 @@ component Banks(world : World, most-sends : Natural)
     credits     := credits.sent,
     completions := completions.sent)
 
-  instructions = queue(Instruction, capacity := bounded(8)) |> carried-by(world.outbound)
-  acks         = queue(Ack, capacity := bounded(8)) |> carried-by(world.inbound)
+  instructions = queue(Instruction, capacity := bounded(8)) |> carried-by(world.outbound, _)
+  acks         = queue(Ack, capacity := bounded(8)) |> carried-by(world.inbound, _)
   debits       = queue(Debit, capacity := unbounded)
   credits      = queue(Credit, capacity := unbounded)
   completions  = queue(Completion, capacity := unbounded)
   escalations  = queue(Escalation, capacity := unbounded)
-  timer        = AnyTimeTimeout(Transfer) |> fails-with(world.sender-machine)
-  journal      = TransactionalStore |> fails-with(world.sender-machine)
-  ledger       = TransactionalStore |> fails-with(world.receiver-machine)
+  timer        = AnyTimeTimeout(Transfer) |> fails-with(world.sender-machine, _)
+  journal      = TransactionalStore |> fails-with(world.sender-machine, _)
+  ledger       = TransactionalStore |> fails-with(world.receiver-machine, _)
 
   sender   = Sender(instructions := instructions, acks := acks, timer := timer, journal := journal,
                     most-sends := most-sends, debits := debits, completions := completions,
-                    escalations := escalations) |> fails-with(world.sender-machine)
+                    escalations := escalations) |> fails-with(world.sender-machine, _)
   receiver = Receiver(instructions := instructions, acks := acks, ledger := ledger, credits := credits)
-               |> fails-with(world.receiver-machine)
+               |> fails-with(world.receiver-machine, _)
 end
 
 def ideal = world(
@@ -168,8 +168,8 @@ def ideal = world(
   power            := no-cuts)
 
 def lossy(w : World) : World =
-  w |> with(outbound := w.outbound |> with(loss := at-most(1, whole-run)),
-            inbound  := w.inbound |> with(loss := at-most(1, whole-run)))
+  w |> with(outbound := w.outbound |> with(loss := at-most(1, whole-run), _),
+            inbound  := w.inbound |> with(loss := at-most(1, whole-run), _), _)
 
 @[check fast := 12, thorough := 24]
 def production = Banks(world := lossy(ideal), most-sends := 3)

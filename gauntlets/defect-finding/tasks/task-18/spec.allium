@@ -14,48 +14,48 @@ given principal-owed(l : Loan) : Money
 entity Repayment
 given loan(r : Repayment)   : Loan
 given amount(r : Repayment) : Money
-  |> filter(m -> m > 0)
+  |> filter(m -> m > 0, _)
 
 type Allocation = allocated(r : Repayment, l : Loan, fees : Money, interest : Money, principal : Money, credit : Money)
 
 def nothing : Money = 0
 
 def of-loan(h : Sequence(Event(Allocation)), l : Loan) : Sequence(Event(Allocation)) =
-  h |> filter(x -> x.l == l)
+  h |> filter(x -> x.l == l, _)
 
 def fees-paid(h : Sequence(Event(Allocation)), l : Loan) : Money =
-  of-loan(h, l) |> map(x -> x.fees) |> reduce(nothing, (s, m) -> s + m)
+  of-loan(h, l) |> map(x -> x.fees, _) |> reduce(nothing, (s, m) -> s + m, _)
 
 def interest-paid(h : Sequence(Event(Allocation)), l : Loan) : Money =
-  of-loan(h, l) |> map(x -> x.interest) |> reduce(nothing, (s, m) -> s + m)
+  of-loan(h, l) |> map(x -> x.interest, _) |> reduce(nothing, (s, m) -> s + m, _)
 
 def principal-paid(h : Sequence(Event(Allocation)), l : Loan) : Money =
-  of-loan(h, l) |> map(x -> x.principal) |> reduce(nothing, (s, m) -> s + m)
+  of-loan(h, l) |> map(x -> x.principal, _) |> reduce(nothing, (s, m) -> s + m, _)
 
 contract Servicing(allocations : Sequence(Event(Allocation)))
 
   guarantee applied-once :
-    Repayment |> all(r -> allocations |> filter(x -> x.r == r) |> count <= 1)
+    Repayment |> all(r -> allocations |> filter(x -> x.r == r, _) |> count <= 1, _)
 
   -- Every unit of a repayment lands in exactly one place.
   guarantee whole-amount-allocated :
-    allocations |> all(x -> x.fees + x.interest + x.principal + x.credit == amount(x.r))
+    allocations |> all(x -> x.fees + x.interest + x.principal + x.credit == amount(x.r), _)
 
   guarantee no-bucket-overpaid :
     Loan |> all(l -> fees-paid(allocations, l) <= fees-owed(l)
                  and interest-paid(allocations, l) <= interest-owed(l)
-                 and principal-paid(allocations, l) <= principal-owed(l))
+                 and principal-paid(allocations, l) <= principal-owed(l), _)
 
   -- Interest is paid only once the fees are cleared, and principal only once the interest is.
   guarantee in-order :
     allocations |> all(x ->
-      (x.interest > 0 implies fees-paid(allocations |> take-before(x), x.l) + x.fees == fees-owed(x.l))
-      and (x.principal > 0 implies interest-paid(allocations |> take-before(x), x.l) + x.interest == interest-owed(x.l)))
+      (x.interest > 0 implies fees-paid(allocations |> take-before(x, _), x.l) + x.fees == fees-owed(x.l))
+      and (x.principal > 0 implies interest-paid(allocations |> take-before(x, _), x.l) + x.interest == interest-owed(x.l)), _)
 
   -- Nothing is held as credit while anything is still owed.
   guarantee credit-only-when-clear :
     allocations |> all(x -> x.credit > 0 implies
-      principal-paid(allocations |> take-before(x), x.l) + x.principal == principal-owed(x.l))
+      principal-paid(allocations |> take-before(x, _), x.l) + x.principal == principal-owed(x.l), _)
 end
 
 component Servicer(allocations : Outgoing(Allocation))

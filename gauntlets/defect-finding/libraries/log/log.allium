@@ -58,4 +58,4 @@ contract DurableAppendLog(Entry : Type, order : Order) extends AppendLog(Entry, 
      times as it was appended and acknowledged>
 end
 
--- Written in the surface of 2026-12-18 (surface: 2026-12-18): commas between effects and guard conditions, `asserts`.
+-- Written in the surface of 2026-12-18 (surface: 2026-12-19): commas between effects and guard conditions, `asserts`.

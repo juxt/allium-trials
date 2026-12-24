@@ -7,40 +7,40 @@ dimension Money of Natural
 @[check fast := 1, thorough := 2]
 entity Loan
 given principal(l : Loan) : Money
-  |> filter(m -> m > 0)
+  |> filter(m -> m > 0, _)
 given payment(l : Loan) : Money
-  |> filter(m -> m > 0)
+  |> filter(m -> m > 0, _)
 
 type Instalment = due(l : Loan, n : Natural, m : Money)
 type Closing    = scheduled(l : Loan, count : Natural)
 
 def instalments-of(h : Sequence(Event(Instalment)), l : Loan) : Sequence(Event(Instalment)) =
-  h |> filter(i -> i.l == l)
+  h |> filter(i -> i.l == l, _)
 
 def none-yet : Money = 0
 
 def total(h : Sequence(Event(Instalment)), l : Loan) : Money =
-  instalments-of(h, l) |> map(i -> i.m) |> reduce(none-yet, (s, m) -> s + m)
+  instalments-of(h, l) |> map(i -> i.m, _) |> reduce(none-yet, (s, m) -> s + m, _)
 
 contract Schedules(
   instalments : Sequence(Event(Instalment)),
   closings    : Sequence(Event(Closing)))
 
   guarantee never-beyond-principal :
-    Loan |> all(l -> total(instalments, l) <= principal(l))
+    Loan |> all(l -> total(instalments, l) <= principal(l), _)
 
   guarantee closes-at-principal :
-    closings |> all(c -> total(instalments, c.l) == principal(c.l))
+    closings |> all(c -> total(instalments, c.l) == principal(c.l), _)
 
   guarantee no-instalment-above-payment :
-    instalments |> all(i -> i.m <= payment(i.l))
+    instalments |> all(i -> i.m <= payment(i.l), _)
 
   guarantee no-empty-instalment :
-    instalments |> all(i -> i.m > 0)
+    instalments |> all(i -> i.m > 0, _)
 
   -- A closed schedule's count is the number of instalments it issued, numbered from one.
   guarantee count-matches :
-    closings |> all(c -> (instalments-of(instalments, c.l) |> count) == c.count)
+    closings |> all(c -> (instalments-of(instalments, c.l) |> count) == c.count, _)
 end
 
 type Stage = open | closed

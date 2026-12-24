@@ -22,38 +22,38 @@ entity Payment
 given from(p : Payment) : Account
 given currency(p : Payment) : Currency
 given cost(p : Payment) : Money
-  |> filter(m -> m > 0)
+  |> filter(m -> m > 0, _)
 
 type Debit   = debited(p : Payment, a : Account, m : Money)
 type Fee     = charged(p : Payment, a : Account, m : Money)
 
 def fees-of(h : Sequence(Event(Fee)), a : Account) : Sequence(Event(Fee)) =
-  h |> filter(f -> f.a == a)
+  h |> filter(f -> f.a == a, _)
 
 def no-fee : Money = 0
 
 def fees-paid(h : Sequence(Event(Fee)), a : Account) : Money =
-  fees-of(h, a) |> map(f -> f.m) |> reduce(no-fee, (s, m) -> s + m)
+  fees-of(h, a) |> map(f -> f.m, _) |> reduce(no-fee, (s, m) -> s + m, _)
 
 contract Charging(
   debits : Sequence(Event(Debit)),
   fees   : Sequence(Event(Fee)))
 
   guarantee one-fee-per-payment :
-    Payment |> all(p -> fees |> filter(f -> f.p == p) |> count <= 1)
+    Payment |> all(p -> fees |> filter(f -> f.p == p, _) |> count <= 1, _)
 
   guarantee fees-within-cap :
-    Account |> all(a -> fees-paid(fees, a) <= cap(a))
+    Account |> all(a -> fees-paid(fees, a) <= cap(a), _)
 
   guarantee domestic-pays-at-most-domestic-fee :
-    fees |> all(f -> currency(f.p) == ccy(f.a) implies f.m <= domestic-fee(f.a))
+    fees |> all(f -> currency(f.p) == ccy(f.a) implies f.m <= domestic-fee(f.a), _)
 
   guarantee foreign-pays-at-most-foreign-fee :
-    fees |> all(f -> currency(f.p) != ccy(f.a) implies f.m <= foreign-fee(f.a))
+    fees |> all(f -> currency(f.p) != ccy(f.a) implies f.m <= foreign-fee(f.a), _)
 
   -- An account is debited the payment's cost and its fee together, once.
   guarantee debit-is-cost-and-fee :
-    debits |> all(d -> fees |> filter(f -> f.p == d.p) |> all(f -> d.m == cost(d.p) + f.m))
+    debits |> all(d -> fees |> filter(f -> f.p == d.p, _) |> all(f -> d.m == cost(d.p) + f.m, _), _)
 end
 
 type Stage = new | quoted | settled

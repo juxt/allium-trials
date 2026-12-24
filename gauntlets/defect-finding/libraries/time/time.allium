@@ -122,14 +122,14 @@ contract Cancellable(Key : Type, clock : Clock)
     Key |> all(k -> merge([o.heard, o.fired]) |> all(e -> match e
       o.fires(j) ->
         j != k or not(merge([o.heard, o.fired])
-                        |> take-before(e)
+                        |> take-before(e, _)
                         |> reduce(false, (cancelled, x) -> match x
                                                              o.cancel(i)     -> i == k or cancelled
                                                              o.set(i)        -> i != k and cancelled
                                                              o.set-for(i, _) -> i != k and cancelled
                                                              o.crash         -> false
-                                                             _               -> cancelled end))
-      _ -> true end))
+                                                             _               -> cancelled end, _))
+      _ -> true end, _), _)
 end
 
 -- A timer tied to a clock that never fires early. A duration is given in the timer's own ticks (decided 2026-12-17,
@@ -163,8 +163,8 @@ component AnyTimeTimeout(Key : Type) satisfies Timeout(Key)
   end
 
   on crash
-    () -> Key |> all(k -> armed(k) := false)
-          Key |> all(k -> escaped(k) := false)
+    () -> Key |> all(k -> armed(k) := false, _)
+          Key |> all(k -> escaped(k) := false, _)
   end
 
   action escapes-cancel

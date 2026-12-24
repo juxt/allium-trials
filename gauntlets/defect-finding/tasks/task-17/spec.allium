@@ -25,11 +25,11 @@ contract Leadership(
 
   -- No term is granted twice.
   guarantee one-holder-per-term :
-    grants |> all(g -> (grants |> filter(x -> x.term == g.term) |> count) == 1)
+    grants |> all(g -> (grants |> filter(x -> x.term == g.term, _) |> count) == 1, _)
 
   -- Once a write of some term is applied, no write of an earlier term is applied after it.
   guarantee terms-never-go-back :
-    accepted |> all(a -> accepted |> take-before(a) |> all(b -> b.term <= a.term))
+    accepted |> all(a -> accepted |> take-before(a, _) |> all(b -> b.term <= a.term, _), _)
 end
 
 component Coordinator(grants : Outgoing(Grant), state-store : RecordStore)
@@ -111,18 +111,18 @@ component Cluster(world : World, tolerance : Natural)
     grants   := grants.sent,
     accepted := applies.sent)
 
-  grants  = queue(Grant, capacity := bounded(2)) |> carried-by(world.to-nodes)
-  writes  = queue(Write, capacity := bounded(12)) |> carried-by(world.to-register)
+  grants  = queue(Grant, capacity := bounded(2)) |> carried-by(world.to-nodes, _)
+  writes  = queue(Write, capacity := bounded(12)) |> carried-by(world.to-register, _)
   applies  = queue(Applied, capacity := unbounded)
   refusals = queue(Refused, capacity := unbounded)
-  terms   = TransactionalStore |> fails-with(world.coordinator-machine)
-  fence   = TransactionalStore |> fails-with(world.register-machine)
+  terms   = TransactionalStore |> fails-with(world.coordinator-machine, _)
+  fence   = TransactionalStore |> fails-with(world.register-machine, _)
 
-  coordinator = Coordinator(grants := grants, state-store := terms) |> fails-with(world.coordinator-machine)
+  coordinator = Coordinator(grants := grants, state-store := terms) |> fails-with(world.coordinator-machine, _)
   nodes       = Nodes(grants := grants, writes := writes)
   register    = Register(writes := writes, fence := fence, tolerance := tolerance, applies := applies,
                          refusals := refusals)
-                  |> fails-with(world.register-machine)
+                  |> fails-with(world.register-machine, _)
 end
 
 def ideal = world(
@@ -133,8 +133,8 @@ def ideal = world(
   power               := no-cuts)
 
 def lossy(w : World) : World =
-  w |> with(to-nodes    := w.to-nodes |> with(loss := at-most(1, whole-run)),
-            to-register := w.to-register |> with(loss := at-most(1, whole-run)))
+  w |> with(to-nodes    := w.to-nodes |> with(loss := at-most(1, whole-run), _),
+            to-register := w.to-register |> with(loss := at-most(1, whole-run), _), _)
 
 @[check fast := 12, thorough := 20]
 def production = Cluster(world := lossy(ideal), tolerance := 1)
