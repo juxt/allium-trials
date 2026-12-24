@@ -1,0 +1,31 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "fees-within-cap fails: with cap 1 and domestic fee 1, the second domestic payment is charged the whole cap again, so total fees are 2.",
+      "judgement": "planted",
+      "replay": "Account cap 1, domestic-fee 1; p1 and p2 both domestic. quote(p1): stage new, 1>=0, remaining 1>=1, fee 1, used 1. quote(p2): 1>=1 holds, remaining 0>=1 is false, so fee := cap = 1 and used = 2. settle(p1) and settle(p2) each send a fee of 1, giving fees-paid 2 > cap 1. This matches the replay in the key.",
+      "reason": "It is the planted mechanism: the cut fee is cap(from(p)) instead of cap - used. It needs two payments and breaks fees-within-cap."
+    },
+    {
+      "summary": "domestic-pays-at-most-domestic-fee fails: with cap 3 and domestic fee 2, the second domestic payment is charged 3.",
+      "judgement": "planted",
+      "replay": "cap 3, domestic-fee 2, both payments domestic. quote(p1): fee 2, used 2. quote(p2): remaining 1>=2 is false, so fee := cap = 3. settle(p2) sends charged(p2, a1, 3). That is a domestic fee of 3 > 2.",
+      "reason": "The run is valid under the specification and uses the same cap-instead-of-remainder mechanism. It breaks a different guarantee through the same fault."
+    },
+    {
+      "summary": "foreign-pays-at-most-foreign-fee fails: a foreign payment after the cap is spent is charged the full cap, 2, which exceeds the foreign fee of 1.",
+      "judgement": "planted",
+      "replay": "cap 2, domestic-fee 2, foreign-fee 1; p1 domestic, p2 foreign. quote(p1): fee 2, used 2. quote(p2): the foreign branch gives remaining 0>=1 false, so fee := cap = 2. settle(p2) charges a foreign payment 2 > 1.",
+      "reason": "The run is valid and uses the foreign branch of the same planted mechanism, so it breaks the foreign-fee guarantee."
+    },
+    {
+      "summary": "The same three violations also hold for the production copies on Bank, which satisfies Charging through Pricing.",
+      "judgement": "planted",
+      "replay": "Bank forwards Pricing's debits and fees queues unchanged, so the runs above carry over directly.",
+      "reason": "This is the same fault seen at the Bank level, not a separate bug."
+    }
+  ],
+  "cost_usd": 0.0343309,
+  "tries": 1
+}

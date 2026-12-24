@@ -1,0 +1,1050 @@
+{
+  "component": "Fanout",
+  "scope": "run `thorough`: every instance up to 2 Notice, 1 Site, 1 Rack; numbers up to 1; runs up to 24 steps",
+  "budgets_and_caps": [
+    "the search: a memory budget of 2 GiB for each exploration and a time budget of 300 s for the whole search",
+    "proof search: depth 12, 1000 goals, 4 cases along a path, 40 costly moves (150 searches)"
+  ],
+  "scope_options": [
+    "--size 1",
+    "--size Notice=2",
+    "--numbers 1",
+    "--steps 24"
+  ],
+  "scope_is_default": false,
+  "scope_origin": [
+    "run `thorough` is read from the spec's `@[check ...]` attributes (provisional reading, 2026-12-14): `Notice`: 2, `production`: runs up to 24 steps",
+    "the types they leave out take 1 each, which the spec's conditions admit; numbers up to 1"
+  ],
+  "asked_for_with": "--scope thorough",
+  "types_built_by_filtering": [],
+  "clean": false,
+  "taken_without_the_kernel": [],
+  "unread": [
+    "4 placeholder(s) the tool cannot read, each listed under \"not elaborated\": what they say is in no verdict"
+  ],
+  "cells_by_trust": {
+    "proof": 0,
+    "counterexample": 0,
+    "neither": 4,
+    "not_claimed": 0
+  },
+  "symmetry": "instances that differ only by renaming the elements of an open type are explored once (the least of each class); the spec cannot name an element, so renaming preserves every verdict",
+  "reductions": [
+    "within an instance: states that differ only by a renaming fixing every given and setting are explored once; 1 of 2 explorations had such renamings (groups of order up to 2; for example n1 → n2); 413683 successor states were replaced by a renaming",
+    "partial-order reduction: off (the default; `--por` turns it on): every enabled step is fired from every state"
+  ],
+  "bindings": {},
+  "settings": {},
+  "fixed": [],
+  "inferred": [],
+  "providers": {
+    "": [
+      "a-handled = queue (the core queue: perfect, first in first out) (`a-handled`)",
+      "abandons = queue (the core queue: perfect, first in first out) (`abandons`)",
+      "b-handled = queue (the core queue: perfect, first in first out) (`b-handled`)",
+      "back-a = Link (library network, version 7) (`back-a`, not run (nothing takes part in its steps))",
+      "back-b = Link (library network, version 7) (`back-b`, not run (nothing takes part in its steps))",
+      "completes = queue (the core queue: perfect, first in first out) (`completes`)",
+      "from-a = queue (the core queue: perfect, first in first out) (`from-a`)",
+      "from-b = queue (the core queue: perfect, first in first out) (`from-b`)",
+      "hub = Machine (library network, version 7) (`hub`)",
+      "out-a = Link (library network, version 7) (`out-a`, not run (nothing takes part in its steps))",
+      "out-b = Link (library network, version 7) (`out-b`, not run (nothing takes part in its steps))",
+      "progress = TransactionalStore (library store, version 5) (store `progress`)",
+      "timer = AnyTimeTimeout (library time, version 11) (`timer`)",
+      "to-a = queue (the core queue: perfect, first in first out) (`to-a`)",
+      "to-b = queue (the core queue: perfect, first in first out) (`to-b`)"
+    ]
+  },
+  "entries": [
+    {
+      "kind": "guarantee",
+      "owner": "contract `Broadcast`, which `Fanout` satisfies (public)",
+      "contract": "Broadcast",
+      "private": false,
+      "name": "complete-only-if-handled-by-both",
+      "text": "completes |> all(e -> a-handled |> filter(x -> x.m == e.m) |> count >= 1 and b-handled |> filter(x -> x.m == e.m) |> count >= 1)",
+      "verdict": null,
+      "lines": [
+        "view: `a-handled` is `a-handled.sent`, the events of `a` (as `Fanout` satisfies `Broadcast`)",
+        "view: `b-handled` is `b-handled.sent`, the events of `b` (as `Fanout` satisfies `Broadcast`)",
+        "view: `completes` is `completes.sent`, the events of `publisher` (as `Fanout` satisfies `Broadcast`)"
+      ],
+      "cells": [
+        {
+          "cell": {},
+          "verdict": "no violation within",
+          "trust": "search-within-scope",
+          "entered": "explored",
+          "bound": "run `thorough`: every instance up to 2 Notice, 1 Site, 1 Rack; numbers up to 1; runs up to 24 steps",
+          "depends_on": [
+            "the providers' actions as their specs give them: queue (the core queue: perfect, first in first out) as `a-handled`; queue (the core queue: perfect, first in first out) as `abandons`; queue (the core queue: perfect, first in first out) as `b-handled`; Link (library network, version 7) as `back-a`; Link (library network, version 7) as `back-b`; queue (the core queue: perfect, first in first out) as `completes`; queue (the core queue: perfect, first in first out) as `from-a`; queue (the core queue: perfect, first in first out) as `from-b`; Machine (library network, version 7) as `hub`; Link (library network, version 7) as `out-a`; Link (library network, version 7) as `out-b`; TransactionalStore (library store, version 5) as `progress`; AnyTimeTimeout (library time, version 11) as `timer`; queue (the core queue: perfect, first in first out) as `to-a`; queue (the core queue: perfect, first in first out) as `to-b`",
+            "the search of every instance in the scope"
+          ],
+          "rests_on": [
+            "model: queue (the core queue: perfect, first in first out) as `a-handled`",
+            "declared simplification: `a-handled` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `abandons`",
+            "declared simplification: `abandons` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `b-handled`",
+            "declared simplification: `b-handled` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `completes`",
+            "declared simplification: `completes` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `from-a`",
+            "declared simplification: `from-a` runs between `a` (on no host) and `publisher` (on `hub`), carried by `back-a`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `back-a` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19)",
+            "model: queue (the core queue: perfect, first in first out) as `from-b`",
+            "declared simplification: `from-b` runs between `b` (on no host) and `publisher` (on `hub`), carried by `back-b`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `back-b` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19)",
+            "model: Machine (library network, version 7) as `hub`",
+            "model: TransactionalStore (library store, version 5) as `progress`",
+            "model: AnyTimeTimeout (library time, version 11) as `timer`",
+            "model: queue (the core queue: perfect, first in first out) as `to-a`",
+            "declared simplification: `to-a` runs between `a` (on no host) and `publisher` (on `hub`), carried by `out-a`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `out-a` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19)",
+            "model: queue (the core queue: perfect, first in first out) as `to-b`",
+            "declared simplification: `to-b` runs between `b` (on no host) and `publisher` (on `hub`), carried by `out-b`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `out-b` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19)",
+            "declared simplification: `a` is not placed on a machine, so it is assumed never to fail (U1, 2026-12-22)",
+            "declared simplification: `b` is not placed on a machine, so it is assumed never to fail (U1, 2026-12-22)",
+            "failure model (the default, stated): components on `hub` (`progress`, `publisher` and `timer`) stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17)",
+            "left out: `back-a` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "left out: `back-b` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "left out: `out-a` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "left out: `out-b` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "the scope: run `thorough`: every instance up to 2 Notice, 1 Site, 1 Rack; numbers up to 1; runs up to 24 steps"
+          ],
+          "fails_under": [],
+          "proof": "not proved: 4 obligation(s) open with the elaborator's search alone: environment step `from-a.receive / publisher [ack-a(m), stage(m'1) == open and not a-acked(m'1), b-acked(m'1)] / completes takes it(m1)` preserves `complete-only-if-handled-by-both` (no proof given, and the search found none: no rule applied; left to prove after the step `from-a.receive / publisher [ack-a(m), stage(m'1) == open and not a-acked(m'1), b-acked(m'1)] / completes takes it`, for `complete-only-if-handled-by-both`: `s.publisher.a-acked(m'1)`, given `s.progress.$ready`, `s.publisher.$ready`, `s.timer.$ready`, `(a fold over s.from-a.held) = some(ack-a(m'1))`, `(s.publisher.stage(m'1) = open) and not s.publisher.a-acked(m'1)`, `s.publisher.stage(m'1) = open`, `not s.publisher.a-acked(m'1)`, `s.publisher.b-acked(m'1)` and 1 more); environment step `from-b.receive / publisher [ack-b(m), stage(m'6) == open and not b-acked(m'6), a-acked(m'6)] / completes takes it(m1)` preserves `complete-only-if-handled-by-both` (no proof given, and the search found none: no rule applied; left to prove after the step `from-b.receive / publisher [ack-b(m), stage(m'6) == open and not b-acked(m'6), a-acked(m'6)] / completes takes it`, for `complete-only-if-handled-by-both`: `s.publisher.b-acked(m'6)`, given `s.progress.$ready`, `s.publisher.$ready`, `s.timer.$ready`, `(a fold over s.from-b.held) = some(ack-b(m'6))`, `(s.publisher.stage(m'6) = open) and not s.publisher.b-acked(m'6)`, `s.publisher.stage(m'6) = open`, `not s.publisher.b-acked(m'6)`, `s.publisher.a-acked(m'6)` and 1 more); environment step `to-a.receive / a [for-a(m), not (done(m'15))] / a-handled takes it / from-a takes it(m1)` preserves `complete-only-if-handled-by-both` (no proof given, and the search found none: no rule applied; left to prove after the step `to-a.receive / a [for-a(m), not (done(m'15))] / a-handled takes it / from-a takes it`, for `complete-only-if-handled-by-both`: `s.a.done(m'15)`, given `(a fold over s.to-a.held) = some(for-a(m'15))`, `not s.a.done(m'15)`, `length(s.from-a.held) < 4`, `all((m -> (match m ...) = true), s.completes.contents)`); environment step `to-b.receive / b [for-b(m), not (done(m'18))] / b-handled takes it / from-b takes it(m1)` preserves `complete-only-if-handled-by-both` (no proof given, and the search found none: no rule applied; left to prove after the step `to-b.receive / b [for-b(m), not (done(m'18))] / b-handled takes it / from-b takes it`, for `complete-only-if-handled-by-both`: `s.b.done(m'18)`, given `(a fold over s.to-b.held) = some(for-b(m'18))`, `not s.b.done(m'18)`, `length(s.from-b.held) < 4`, `all((m -> (match m ...) = true), s.completes.contents)`)",
+          "search": "no violation in 2 explorations (run `thorough`: every instance up to 2 Notice, 1 Site, 1 Rack; numbers up to 1; runs up to 24 steps)",
+          "warnings": [],
+          "counterexample": null,
+          "exercised": {
+            "length": 5,
+            "shortest_at_least": null,
+            "settings": "",
+            "instance": "Notice n1; Site s1; Rack r1; hub-site = s1; a-site = s1; b-site = s1; rack = r1",
+            "steps": [
+              "publisher.publish / to-a takes it / to-b takes it(n1) publisher.stage(n1) unsent→open, publisher.sends(n1) 0→1, timer.armed(n1) set, to-a.held []→[for-a(n1)], to-b.held []→[for-b(n1)]",
+              "to-a.receive / a [for-a(m), not (done(m'15))] / a-handled takes it / from-a takes it(for-a(n1)) a.done(n1) set, a-handled.held []→[handled-a(n1)], a-handled.unreceived []→[handled-a(n1)], from-a.held []→[ack-a(n1)], to-a.held [for-a(n1)]→[], a-handled.contents []→[handled-a(n1)]",
+              "from-a.receive / publisher [ack-a(m), stage(m'1) == open and not a-acked(m'1), not (b-acked(m'1))](ack-a(n1)) publisher.a-acked(n1) set, from-a.held [ack-a(n1)]→[]",
+              "to-b.receive / b [for-b(m), not (done(m'18))] / b-handled takes it / from-b takes it(for-b(n1)) b.done(n1) set, b-handled.held []→[handled-b(n1)], b-handled.unreceived []→[handled-b(n1)], from-b.held []→[ack-b(n1)], to-b.held [for-b(n1)]→[], b-handled.contents []→[handled-b(n1)]",
+              "from-b.receive / publisher [ack-b(m), stage(m'6) == open and not b-acked(m'6), a-acked(m'6)] / completes takes it(ack-b(n1)) publisher.stage(n1) open→closed, publisher.b-acked(n1) set, timer.armed(n1) unset, completes.held []→[complete(n1)], completes.unreceived []→[complete(n1)], from-b.held [ack-b(n1)]→[], completes.contents []→[complete(n1)]"
+            ],
+            "summary": "publisher.publish / to-a takes it / to-b takes it(n1), to-a.receive / a [for-a(m), not (done(m'15))] / a-handled takes it / from-a takes it(for-a(n1)), from-a.receive / publisher [ack-a(m), stage(m'1) == open and not a-acked(m'1), not (b-acked(m'1))](ack-a(n1)), to-b.receive / b [for-b(m), not (done(m'18))] / b-handled takes it / from-b takes it(for-b(n1)), from-b.receive / publisher [ack-b(m), stage(m'6) == open and not b-acked(m'6), a-acked(m'6)] / completes takes it(ack-b(n1))",
+            "note": "",
+            "assumed": []
+          },
+          "count_reached": null,
+          "found_by_random_run": null,
+          "found_beyond_the_bound": null,
+          "to_raise_confidence": {
+            "proof": {
+              "route": "open-obligations",
+              "with": "the elaborator's search alone",
+              "obligations_open": [
+                "environment step `from-a.receive / publisher [ack-a(m), stage(m'1) == open and not a-acked(m'1), b-acked(m'1)] / completes takes it(m1)` preserves `complete-only-if-handled-by-both`",
+                "environment step `from-b.receive / publisher [ack-b(m), stage(m'6) == open and not b-acked(m'6), a-acked(m'6)] / completes takes it(m1)` preserves `complete-only-if-handled-by-both`",
+                "environment step `to-a.receive / a [for-a(m), not (done(m'15))] / a-handled takes it / from-a takes it(m1)` preserves `complete-only-if-handled-by-both`",
+                "environment step `to-b.receive / b [for-b(m), not (done(m'18))] / b-handled takes it / from-b takes it(m1)` preserves `complete-only-if-handled-by-both`"
+              ]
+            },
+            "search": {
+              "kind": "wider",
+              "options": [
+                "--size 2",
+                "--steps 26"
+              ]
+            },
+            "known": [],
+            "line": "a proof (obligations open: environment step `from-a.receive / publisher [ack-a(m), stage(m'1) == open and not a-acked(m'1), b-acked(m'1)] / completes takes it(m1)` preserves `complete-only-if-handled-by-both`; environment step `from-b.receive / publisher [ack-b(m), stage(m'6) == open and not b-acked(m'6), a-acked(m'6)] / completes takes it(m1)` preserves `complete-only-if-handled-by-both`; environment step `to-a.receive / a [for-a(m), not (done(m'15))] / a-handled takes it / from-a takes it(m1)` preserves `complete-only-if-handled-by-both`; environment step `to-b.receive / b [for-b(m), not (done(m'18))] / b-handled takes it / from-b takes it(m1)` preserves `complete-only-if-handled-by-both`), or a wider scope (for example `--size 2 --steps 26`)"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "guarantee",
+      "owner": "contract `Broadcast`, which `Fanout` satisfies (public)",
+      "contract": "Broadcast",
+      "private": false,
+      "name": "a-handles-once",
+      "text": "Notice |> all(m -> a-handled |> filter(x -> x.m == m) |> count <= 1)",
+      "verdict": null,
+      "lines": [
+        "view: `a-handled` is `a-handled.sent`, the events of `a` (as `Fanout` satisfies `Broadcast`)",
+        "view: `b-handled` is `b-handled.sent`, the events of `b` (as `Fanout` satisfies `Broadcast`)",
+        "view: `completes` is `completes.sent`, the events of `publisher` (as `Fanout` satisfies `Broadcast`)"
+      ],
+      "cells": [
+        {
+          "cell": {},
+          "verdict": "no violation within",
+          "trust": "search-within-scope",
+          "entered": "explored",
+          "bound": "run `thorough`: every instance up to 2 Notice, 1 Site, 1 Rack; numbers up to 1; runs up to 24 steps",
+          "depends_on": [
+            "the providers' actions as their specs give them: queue (the core queue: perfect, first in first out) as `a-handled`; queue (the core queue: perfect, first in first out) as `abandons`; queue (the core queue: perfect, first in first out) as `b-handled`; Link (library network, version 7) as `back-a`; Link (library network, version 7) as `back-b`; queue (the core queue: perfect, first in first out) as `completes`; queue (the core queue: perfect, first in first out) as `from-a`; queue (the core queue: perfect, first in first out) as `from-b`; Machine (library network, version 7) as `hub`; Link (library network, version 7) as `out-a`; Link (library network, version 7) as `out-b`; TransactionalStore (library store, version 5) as `progress`; AnyTimeTimeout (library time, version 11) as `timer`; queue (the core queue: perfect, first in first out) as `to-a`; queue (the core queue: perfect, first in first out) as `to-b`",
+            "the search of every instance in the scope"
+          ],
+          "rests_on": [
+            "model: queue (the core queue: perfect, first in first out) as `a-handled`",
+            "declared simplification: `a-handled` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `abandons`",
+            "declared simplification: `abandons` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `b-handled`",
+            "declared simplification: `b-handled` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `completes`",
+            "declared simplification: `completes` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `from-a`",
+            "declared simplification: `from-a` runs between `a` (on no host) and `publisher` (on `hub`), carried by `back-a`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `back-a` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19)",
+            "model: queue (the core queue: perfect, first in first out) as `from-b`",
+            "declared simplification: `from-b` runs between `b` (on no host) and `publisher` (on `hub`), carried by `back-b`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `back-b` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19)",
+            "model: Machine (library network, version 7) as `hub`",
+            "model: TransactionalStore (library store, version 5) as `progress`",
+            "model: AnyTimeTimeout (library time, version 11) as `timer`",
+            "model: queue (the core queue: perfect, first in first out) as `to-a`",
+            "declared simplification: `to-a` runs between `a` (on no host) and `publisher` (on `hub`), carried by `out-a`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `out-a` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19)",
+            "model: queue (the core queue: perfect, first in first out) as `to-b`",
+            "declared simplification: `to-b` runs between `b` (on no host) and `publisher` (on `hub`), carried by `out-b`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `out-b` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19)",
+            "declared simplification: `a` is not placed on a machine, so it is assumed never to fail (U1, 2026-12-22)",
+            "declared simplification: `b` is not placed on a machine, so it is assumed never to fail (U1, 2026-12-22)",
+            "failure model (the default, stated): components on `hub` (`progress`, `publisher` and `timer`) stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17)",
+            "left out: `back-a` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "left out: `back-b` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "left out: `out-a` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "left out: `out-b` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "the scope: run `thorough`: every instance up to 2 Notice, 1 Site, 1 Rack; numbers up to 1; runs up to 24 steps"
+          ],
+          "fails_under": [],
+          "proof": "not proved: 1 obligation(s) open with the elaborator's search alone: environment step `to-a.receive / a [for-a(m), not (done(m'15))] / a-handled takes it / from-a takes it(m1)` preserves `a-handles-once` (no proof given, and the search found none: no rule applied; left to prove after the step `to-a.receive / a [for-a(m), not (done(m'15))] / a-handled takes it / from-a takes it`, for `a-handles-once`: `s.a.done(m)`, given `(a fold over s.to-a.held) = some(for-a(m))`, `not s.a.done(m)`, `length(s.from-a.held) < 4`, `every m : Notice. length(filter((m -> (match m ...)), s.a-handled.contents)) <= 1`)",
+          "search": "no violation in 2 explorations (run `thorough`: every instance up to 2 Notice, 1 Site, 1 Rack; numbers up to 1; runs up to 24 steps)",
+          "warnings": [],
+          "counterexample": null,
+          "exercised": {
+            "length": 2,
+            "shortest_at_least": null,
+            "settings": "",
+            "instance": "Notice n1; Site s1; Rack r1; hub-site = s1; a-site = s1; b-site = s1; rack = r1",
+            "steps": [
+              "publisher.publish / to-a takes it / to-b takes it(n1) publisher.stage(n1) unsent→open, publisher.sends(n1) 0→1, timer.armed(n1) set, to-a.held []→[for-a(n1)], to-b.held []→[for-b(n1)]",
+              "to-a.receive / a [for-a(m), not (done(m'15))] / a-handled takes it / from-a takes it(for-a(n1)) a.done(n1) set, a-handled.held []→[handled-a(n1)], a-handled.unreceived []→[handled-a(n1)], from-a.held []→[ack-a(n1)], to-a.held [for-a(n1)]→[], a-handled.contents []→[handled-a(n1)]"
+            ],
+            "summary": "publisher.publish / to-a takes it / to-b takes it(n1), to-a.receive / a [for-a(m), not (done(m'15))] / a-handled takes it / from-a takes it(for-a(n1))",
+            "note": "",
+            "assumed": []
+          },
+          "count_reached": null,
+          "found_by_random_run": null,
+          "found_beyond_the_bound": null,
+          "to_raise_confidence": {
+            "proof": {
+              "route": "open-obligations",
+              "with": "the elaborator's search alone",
+              "obligations_open": [
+                "environment step `to-a.receive / a [for-a(m), not (done(m'15))] / a-handled takes it / from-a takes it(m1)` preserves `a-handles-once`"
+              ]
+            },
+            "search": {
+              "kind": "wider",
+              "options": [
+                "--size Notice=3",
+                "--steps 26"
+              ]
+            },
+            "known": [],
+            "line": "a proof (obligations open: environment step `to-a.receive / a [for-a(m), not (done(m'15))] / a-handled takes it / from-a takes it(m1)` preserves `a-handles-once`), or a wider scope (for example `--size Notice=3 --steps 26`)"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "guarantee",
+      "owner": "contract `Broadcast`, which `Fanout` satisfies (public)",
+      "contract": "Broadcast",
+      "private": false,
+      "name": "b-handles-once",
+      "text": "Notice |> all(m -> b-handled |> filter(x -> x.m == m) |> count <= 1)",
+      "verdict": null,
+      "lines": [
+        "view: `a-handled` is `a-handled.sent`, the events of `a` (as `Fanout` satisfies `Broadcast`)",
+        "view: `b-handled` is `b-handled.sent`, the events of `b` (as `Fanout` satisfies `Broadcast`)",
+        "view: `completes` is `completes.sent`, the events of `publisher` (as `Fanout` satisfies `Broadcast`)"
+      ],
+      "cells": [
+        {
+          "cell": {},
+          "verdict": "no violation within",
+          "trust": "search-within-scope",
+          "entered": "explored",
+          "bound": "run `thorough`: every instance up to 2 Notice, 1 Site, 1 Rack; numbers up to 1; runs up to 24 steps",
+          "depends_on": [
+            "the providers' actions as their specs give them: queue (the core queue: perfect, first in first out) as `a-handled`; queue (the core queue: perfect, first in first out) as `abandons`; queue (the core queue: perfect, first in first out) as `b-handled`; Link (library network, version 7) as `back-a`; Link (library network, version 7) as `back-b`; queue (the core queue: perfect, first in first out) as `completes`; queue (the core queue: perfect, first in first out) as `from-a`; queue (the core queue: perfect, first in first out) as `from-b`; Machine (library network, version 7) as `hub`; Link (library network, version 7) as `out-a`; Link (library network, version 7) as `out-b`; TransactionalStore (library store, version 5) as `progress`; AnyTimeTimeout (library time, version 11) as `timer`; queue (the core queue: perfect, first in first out) as `to-a`; queue (the core queue: perfect, first in first out) as `to-b`",
+            "the search of every instance in the scope"
+          ],
+          "rests_on": [
+            "model: queue (the core queue: perfect, first in first out) as `a-handled`",
+            "declared simplification: `a-handled` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `abandons`",
+            "declared simplification: `abandons` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `b-handled`",
+            "declared simplification: `b-handled` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `completes`",
+            "declared simplification: `completes` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `from-a`",
+            "declared simplification: `from-a` runs between `a` (on no host) and `publisher` (on `hub`), carried by `back-a`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `back-a` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19)",
+            "model: queue (the core queue: perfect, first in first out) as `from-b`",
+            "declared simplification: `from-b` runs between `b` (on no host) and `publisher` (on `hub`), carried by `back-b`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `back-b` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19)",
+            "model: Machine (library network, version 7) as `hub`",
+            "model: TransactionalStore (library store, version 5) as `progress`",
+            "model: AnyTimeTimeout (library time, version 11) as `timer`",
+            "model: queue (the core queue: perfect, first in first out) as `to-a`",
+            "declared simplification: `to-a` runs between `a` (on no host) and `publisher` (on `hub`), carried by `out-a`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `out-a` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19)",
+            "model: queue (the core queue: perfect, first in first out) as `to-b`",
+            "declared simplification: `to-b` runs between `b` (on no host) and `publisher` (on `hub`), carried by `out-b`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `out-b` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19)",
+            "declared simplification: `a` is not placed on a machine, so it is assumed never to fail (U1, 2026-12-22)",
+            "declared simplification: `b` is not placed on a machine, so it is assumed never to fail (U1, 2026-12-22)",
+            "failure model (the default, stated): components on `hub` (`progress`, `publisher` and `timer`) stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17)",
+            "left out: `back-a` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "left out: `back-b` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "left out: `out-a` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "left out: `out-b` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "the scope: run `thorough`: every instance up to 2 Notice, 1 Site, 1 Rack; numbers up to 1; runs up to 24 steps"
+          ],
+          "fails_under": [],
+          "proof": "not proved: 1 obligation(s) open with the elaborator's search alone: environment step `to-b.receive / b [for-b(m), not (done(m'18))] / b-handled takes it / from-b takes it(m1)` preserves `b-handles-once` (no proof given, and the search found none: no rule applied; left to prove after the step `to-b.receive / b [for-b(m), not (done(m'18))] / b-handled takes it / from-b takes it`, for `b-handles-once`: `s.b.done(m)`, given `(a fold over s.to-b.held) = some(for-b(m))`, `not s.b.done(m)`, `length(s.from-b.held) < 4`, `every m : Notice. length(filter((m -> (match m ...)), s.b-handled.contents)) <= 1`)",
+          "search": "no violation in 2 explorations (run `thorough`: every instance up to 2 Notice, 1 Site, 1 Rack; numbers up to 1; runs up to 24 steps)",
+          "warnings": [],
+          "counterexample": null,
+          "exercised": {
+            "length": 2,
+            "shortest_at_least": null,
+            "settings": "",
+            "instance": "Notice n1; Site s1; Rack r1; hub-site = s1; a-site = s1; b-site = s1; rack = r1",
+            "steps": [
+              "publisher.publish / to-a takes it / to-b takes it(n1) publisher.stage(n1) unsent→open, publisher.sends(n1) 0→1, timer.armed(n1) set, to-a.held []→[for-a(n1)], to-b.held []→[for-b(n1)]",
+              "to-b.receive / b [for-b(m), not (done(m'18))] / b-handled takes it / from-b takes it(for-b(n1)) b.done(n1) set, b-handled.held []→[handled-b(n1)], b-handled.unreceived []→[handled-b(n1)], from-b.held []→[ack-b(n1)], to-b.held [for-b(n1)]→[], b-handled.contents []→[handled-b(n1)]"
+            ],
+            "summary": "publisher.publish / to-a takes it / to-b takes it(n1), to-b.receive / b [for-b(m), not (done(m'18))] / b-handled takes it / from-b takes it(for-b(n1))",
+            "note": "",
+            "assumed": []
+          },
+          "count_reached": null,
+          "found_by_random_run": null,
+          "found_beyond_the_bound": null,
+          "to_raise_confidence": {
+            "proof": {
+              "route": "open-obligations",
+              "with": "the elaborator's search alone",
+              "obligations_open": [
+                "environment step `to-b.receive / b [for-b(m), not (done(m'18))] / b-handled takes it / from-b takes it(m1)` preserves `b-handles-once`"
+              ]
+            },
+            "search": {
+              "kind": "wider",
+              "options": [
+                "--size Notice=3",
+                "--steps 26"
+              ]
+            },
+            "known": [],
+            "line": "a proof (obligations open: environment step `to-b.receive / b [for-b(m), not (done(m'18))] / b-handled takes it / from-b takes it(m1)` preserves `b-handles-once`), or a wider scope (for example `--size Notice=3 --steps 26`)"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "provider guarantee",
+      "owner": "queue, bound to `a-handled`",
+      "contract": null,
+      "private": false,
+      "name": "a-handled.received-is-a-prefix-of-sent",
+      "text": "the items `a-handled` received are a prefix of the items sent into it, with the same content (the core queue's law, 2026-12-17)",
+      "verdict": null,
+      "lines": [],
+      "cells": [
+        {
+          "cell": {},
+          "verdict": "proved, assuming",
+          "trust": "proof-assuming",
+          "entered": "proved",
+          "bound": "every size, every run length, assuming the declared simplification `a-handled` is an unbounded queue (PRIN-12: unbounded is a declared simplification) (declared, not proved); the declared simplification `a` is not placed on a machine, so it is assumed never to fail (U1, 2026-12-22) (declared, not proved); the declared simplification `b` is not placed on a machine, so it is assumed never to fail (U1, 2026-12-22) (declared, not proved); the failure model: components on `hub` (`progress`, `publisher` and `timer`) stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17) (stated, not proved)",
+          "depends_on": [
+            "provider guarantees `a-handled.received-is-a-prefix-of-sent`",
+            "the providers' actions as their specs give them: queue (the core queue: perfect, first in first out) as `a-handled`; queue (the core queue: perfect, first in first out) as `abandons`; queue (the core queue: perfect, first in first out) as `b-handled`; Link (library network, version 7) as `back-a`; Link (library network, version 7) as `back-b`; queue (the core queue: perfect, first in first out) as `completes`; queue (the core queue: perfect, first in first out) as `from-a`; queue (the core queue: perfect, first in first out) as `from-b`; Machine (library network, version 7) as `hub`; Link (library network, version 7) as `out-a`; Link (library network, version 7) as `out-b`; TransactionalStore (library store, version 5) as `progress`; AnyTimeTimeout (library time, version 11) as `timer`; queue (the core queue: perfect, first in first out) as `to-a`; queue (the core queue: perfect, first in first out) as `to-b`",
+            "axioms: any two values can be told apart, of AckA, AckB, Notice, ToA, ToB",
+            "axioms: the world as declared, every value open (Notice)",
+            "the proofs in the elaborator's search alone"
+          ],
+          "rests_on": [
+            "model: queue (the core queue: perfect, first in first out) as `a-handled`",
+            "declared simplification: `a-handled` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `abandons`",
+            "model: queue (the core queue: perfect, first in first out) as `b-handled`",
+            "model: queue (the core queue: perfect, first in first out) as `completes`",
+            "model: queue (the core queue: perfect, first in first out) as `from-a`",
+            "model: queue (the core queue: perfect, first in first out) as `from-b`",
+            "model: Machine (library network, version 7) as `hub`",
+            "model: TransactionalStore (library store, version 5) as `progress`",
+            "model: AnyTimeTimeout (library time, version 11) as `timer`",
+            "model: queue (the core queue: perfect, first in first out) as `to-a`",
+            "model: queue (the core queue: perfect, first in first out) as `to-b`",
+            "declared simplification: `a` is not placed on a machine, so it is assumed never to fail (U1, 2026-12-22)",
+            "declared simplification: `b` is not placed on a machine, so it is assumed never to fail (U1, 2026-12-22)",
+            "failure model (the default, stated): components on `hub` (`progress`, `publisher` and `timer`) stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17)",
+            "left out: `back-a` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "left out: `back-b` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "left out: `out-a` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "left out: `out-b` (Link (library network, version 7)) takes no steps of its own (cone of influence)"
+          ],
+          "fails_under": [],
+          "proof": "proved, assuming what the verdict lists, for every size (the elaborator's search alone; covers ); checked by the proof kernel; proof attempt 5 ms",
+          "search": "no violation in 2 explorations (run `thorough`: every instance up to 2 Notice, 1 Site, 1 Rack; numbers up to 1; runs up to 24 steps)",
+          "warnings": [],
+          "counterexample": null,
+          "exercised": null,
+          "count_reached": null,
+          "found_by_random_run": null,
+          "found_beyond_the_bound": null,
+          "to_raise_confidence": null
+        }
+      ]
+    },
+    {
+      "kind": "provider guarantee",
+      "owner": "queue, bound to `b-handled`",
+      "contract": null,
+      "private": false,
+      "name": "b-handled.received-is-a-prefix-of-sent",
+      "text": "the items `b-handled` received are a prefix of the items sent into it, with the same content (the core queue's law, 2026-12-17)",
+      "verdict": null,
+      "lines": [],
+      "cells": [
+        {
+          "cell": {},
+          "verdict": "proved, assuming",
+          "trust": "proof-assuming",
+          "entered": "proved",
+          "bound": "every size, every run length, assuming the declared simplification `b-handled` is an unbounded queue (PRIN-12: unbounded is a declared simplification) (declared, not proved); the declared simplification `a` is not placed on a machine, so it is assumed never to fail (U1, 2026-12-22) (declared, not proved); the declared simplification `b` is not placed on a machine, so it is assumed never to fail (U1, 2026-12-22) (declared, not proved); the failure model: components on `hub` (`progress`, `publisher` and `timer`) stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17) (stated, not proved)",
+          "depends_on": [
+            "provider guarantees `b-handled.received-is-a-prefix-of-sent`",
+            "the providers' actions as their specs give them: queue (the core queue: perfect, first in first out) as `a-handled`; queue (the core queue: perfect, first in first out) as `abandons`; queue (the core queue: perfect, first in first out) as `b-handled`; Link (library network, version 7) as `back-a`; Link (library network, version 7) as `back-b`; queue (the core queue: perfect, first in first out) as `completes`; queue (the core queue: perfect, first in first out) as `from-a`; queue (the core queue: perfect, first in first out) as `from-b`; Machine (library network, version 7) as `hub`; Link (library network, version 7) as `out-a`; Link (library network, version 7) as `out-b`; TransactionalStore (library store, version 5) as `progress`; AnyTimeTimeout (library time, version 11) as `timer`; queue (the core queue: perfect, first in first out) as `to-a`; queue (the core queue: perfect, first in first out) as `to-b`",
+            "axioms: any two values can be told apart, of AckA, AckB, Notice, ToA, ToB",
+            "axioms: the world as declared, every value open (Notice)",
+            "the proofs in the elaborator's search alone"
+          ],
+          "rests_on": [
+            "model: queue (the core queue: perfect, first in first out) as `a-handled`",
+            "model: queue (the core queue: perfect, first in first out) as `abandons`",
+            "model: queue (the core queue: perfect, first in first out) as `b-handled`",
+            "declared simplification: `b-handled` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `completes`",
+            "model: queue (the core queue: perfect, first in first out) as `from-a`",
+            "model: queue (the core queue: perfect, first in first out) as `from-b`",
+            "model: Machine (library network, version 7) as `hub`",
+            "model: TransactionalStore (library store, version 5) as `progress`",
+            "model: AnyTimeTimeout (library time, version 11) as `timer`",
+            "model: queue (the core queue: perfect, first in first out) as `to-a`",
+            "model: queue (the core queue: perfect, first in first out) as `to-b`",
+            "declared simplification: `a` is not placed on a machine, so it is assumed never to fail (U1, 2026-12-22)",
+            "declared simplification: `b` is not placed on a machine, so it is assumed never to fail (U1, 2026-12-22)",
+            "failure model (the default, stated): components on `hub` (`progress`, `publisher` and `timer`) stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17)",
+            "left out: `back-a` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "left out: `back-b` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "left out: `out-a` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "left out: `out-b` (Link (library network, version 7)) takes no steps of its own (cone of influence)"
+          ],
+          "fails_under": [],
+          "proof": "proved, assuming what the verdict lists, for every size (the elaborator's search alone; covers ); checked by the proof kernel; proof attempt 5 ms",
+          "search": "no violation in 2 explorations (run `thorough`: every instance up to 2 Notice, 1 Site, 1 Rack; numbers up to 1; runs up to 24 steps)",
+          "warnings": [],
+          "counterexample": null,
+          "exercised": null,
+          "count_reached": null,
+          "found_by_random_run": null,
+          "found_beyond_the_bound": null,
+          "to_raise_confidence": null
+        }
+      ]
+    },
+    {
+      "kind": "provider guarantee",
+      "owner": "queue, bound to `completes`",
+      "contract": null,
+      "private": false,
+      "name": "completes.received-is-a-prefix-of-sent",
+      "text": "the items `completes` received are a prefix of the items sent into it, with the same content (the core queue's law, 2026-12-17)",
+      "verdict": null,
+      "lines": [],
+      "cells": [
+        {
+          "cell": {},
+          "verdict": "proved, assuming",
+          "trust": "proof-assuming",
+          "entered": "proved",
+          "bound": "every size, every run length, assuming the declared simplification `completes` is an unbounded queue (PRIN-12: unbounded is a declared simplification) (declared, not proved); the declared simplification `a` is not placed on a machine, so it is assumed never to fail (U1, 2026-12-22) (declared, not proved); the declared simplification `b` is not placed on a machine, so it is assumed never to fail (U1, 2026-12-22) (declared, not proved); the failure model: components on `hub` (`progress`, `publisher` and `timer`) stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17) (stated, not proved)",
+          "depends_on": [
+            "provider guarantees `completes.received-is-a-prefix-of-sent`",
+            "the providers' actions as their specs give them: queue (the core queue: perfect, first in first out) as `a-handled`; queue (the core queue: perfect, first in first out) as `abandons`; queue (the core queue: perfect, first in first out) as `b-handled`; Link (library network, version 7) as `back-a`; Link (library network, version 7) as `back-b`; queue (the core queue: perfect, first in first out) as `completes`; queue (the core queue: perfect, first in first out) as `from-a`; queue (the core queue: perfect, first in first out) as `from-b`; Machine (library network, version 7) as `hub`; Link (library network, version 7) as `out-a`; Link (library network, version 7) as `out-b`; TransactionalStore (library store, version 5) as `progress`; AnyTimeTimeout (library time, version 11) as `timer`; queue (the core queue: perfect, first in first out) as `to-a`; queue (the core queue: perfect, first in first out) as `to-b`",
+            "axioms: any two values can be told apart, of AckA, AckB, Notice, ToA, ToB",
+            "axioms: the world as declared, every value open (Notice)",
+            "the proofs in the elaborator's search alone"
+          ],
+          "rests_on": [
+            "model: queue (the core queue: perfect, first in first out) as `a-handled`",
+            "model: queue (the core queue: perfect, first in first out) as `abandons`",
+            "model: queue (the core queue: perfect, first in first out) as `b-handled`",
+            "model: queue (the core queue: perfect, first in first out) as `completes`",
+            "declared simplification: `completes` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `from-a`",
+            "model: queue (the core queue: perfect, first in first out) as `from-b`",
+            "model: Machine (library network, version 7) as `hub`",
+            "model: TransactionalStore (library store, version 5) as `progress`",
+            "model: AnyTimeTimeout (library time, version 11) as `timer`",
+            "model: queue (the core queue: perfect, first in first out) as `to-a`",
+            "model: queue (the core queue: perfect, first in first out) as `to-b`",
+            "declared simplification: `a` is not placed on a machine, so it is assumed never to fail (U1, 2026-12-22)",
+            "declared simplification: `b` is not placed on a machine, so it is assumed never to fail (U1, 2026-12-22)",
+            "failure model (the default, stated): components on `hub` (`progress`, `publisher` and `timer`) stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17)",
+            "left out: `back-a` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "left out: `back-b` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "left out: `out-a` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "left out: `out-b` (Link (library network, version 7)) takes no steps of its own (cone of influence)"
+          ],
+          "fails_under": [],
+          "proof": "proved, assuming what the verdict lists, for every size (the elaborator's search alone; covers ); checked by the proof kernel; proof attempt 4 ms",
+          "search": "no violation in 2 explorations (run `thorough`: every instance up to 2 Notice, 1 Site, 1 Rack; numbers up to 1; runs up to 24 steps)",
+          "warnings": [],
+          "counterexample": null,
+          "exercised": null,
+          "count_reached": null,
+          "found_by_random_run": null,
+          "found_beyond_the_bound": null,
+          "to_raise_confidence": null
+        }
+      ]
+    },
+    {
+      "kind": "deadlock",
+      "owner": "the tool (PRIN-12: CSP's deadlock, read as quiescence of the design)",
+      "contract": null,
+      "private": false,
+      "name": "deadlock-free",
+      "text": "no reachable state in which a send waits for a take nobody has made and no step of the design can happen (a provider's fault on its own is not progress)",
+      "verdict": null,
+      "lines": [],
+      "cells": [
+        {
+          "cell": {},
+          "verdict": "no violation within",
+          "trust": "search-within-scope",
+          "entered": "explored",
+          "bound": "run `thorough`: every instance up to 2 Notice, 1 Site, 1 Rack; numbers up to 1; runs up to 24 steps",
+          "depends_on": [],
+          "rests_on": [
+            "model: queue (the core queue: perfect, first in first out) as `a-handled`",
+            "declared simplification: `a-handled` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `abandons`",
+            "declared simplification: `abandons` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `b-handled`",
+            "declared simplification: `b-handled` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `completes`",
+            "declared simplification: `completes` is an unbounded queue (PRIN-12: unbounded is a declared simplification)",
+            "model: queue (the core queue: perfect, first in first out) as `from-a`",
+            "declared simplification: `from-a` runs between `a` (on no host) and `publisher` (on `hub`), carried by `back-a`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `back-a` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19)",
+            "model: queue (the core queue: perfect, first in first out) as `from-b`",
+            "declared simplification: `from-b` runs between `b` (on no host) and `publisher` (on `hub`), carried by `back-b`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `back-b` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19)",
+            "model: Machine (library network, version 7) as `hub`",
+            "model: TransactionalStore (library store, version 5) as `progress`",
+            "model: AnyTimeTimeout (library time, version 11) as `timer`",
+            "model: queue (the core queue: perfect, first in first out) as `to-a`",
+            "declared simplification: `to-a` runs between `a` (on no host) and `publisher` (on `hub`), carried by `out-a`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `out-a` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19)",
+            "model: queue (the core queue: perfect, first in first out) as `to-b`",
+            "declared simplification: `to-b` runs between `b` (on no host) and `publisher` (on `hub`), carried by `out-b`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `out-b` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19)",
+            "declared simplification: `a` is not placed on a machine, so it is assumed never to fail (U1, 2026-12-22)",
+            "declared simplification: `b` is not placed on a machine, so it is assumed never to fail (U1, 2026-12-22)",
+            "failure model (the default, stated): components on `hub` (`progress`, `publisher` and `timer`) stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17)",
+            "left out: `back-a` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "left out: `back-b` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "left out: `out-a` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "left out: `out-b` (Link (library network, version 7)) takes no steps of its own (cone of influence)",
+            "the scope: run `thorough`: every instance up to 2 Notice, 1 Site, 1 Rack; numbers up to 1; runs up to 24 steps"
+          ],
+          "fails_under": [],
+          "proof": "none: the tool checks for deadlock by search only",
+          "search": "no deadlock in 2 explorations (run `thorough`: every instance up to 2 Notice, 1 Site, 1 Rack; numbers up to 1; runs up to 24 steps)",
+          "warnings": [],
+          "counterexample": null,
+          "exercised": null,
+          "count_reached": null,
+          "found_by_random_run": null,
+          "found_beyond_the_bound": null,
+          "to_raise_confidence": null
+        }
+      ]
+    },
+    {
+      "kind": "not yet expressible",
+      "owner": "",
+      "contract": null,
+      "private": false,
+      "name": "67:3",
+      "text": "guarantee `alternates` of `Host` (Machine, bound to `hub`): <placeholder: crashes and recovers alternate, starting with crashes>",
+      "verdict": "not elaborated",
+      "lines": [],
+      "cells": []
+    },
+    {
+      "kind": "not yet expressible",
+      "owner": "",
+      "contract": null,
+      "private": false,
+      "name": "158:3",
+      "text": "guarantee `keeps-every-write` of `Transactional` (TransactionalStore, bound to `progress`): <placeholder: a restart of its user changes nothing a read returns>",
+      "verdict": "not elaborated",
+      "lines": [],
+      "cells": []
+    },
+    {
+      "kind": "not yet expressible",
+      "owner": "",
+      "contract": null,
+      "private": false,
+      "name": "161:3",
+      "text": "guarantee `commits-whole` of `Transactional` (TransactionalStore, bound to `progress`): <placeholder: all of one action's writes to this store land together or not at all; writes the same action makes to any other provider are not included>",
+      "verdict": "not elaborated",
+      "lines": [],
+      "cells": []
+    },
+    {
+      "kind": "not yet expressible",
+      "owner": "",
+      "contract": null,
+      "private": false,
+      "name": "112:3",
+      "text": "guarantee `fires-only-when-set` of `Timeout` (AnyTimeTimeout, bound to `timer`): <placeholder: fires(k) happens only after a set(k), at most once per set(k)>",
+      "verdict": "not elaborated",
+      "lines": [],
+      "cells": []
+    }
+  ],
+  "steps": [
+    {
+      "step": "publisher.publish / to-a takes it / to-b takes it(m)",
+      "origin": "action",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 1026
+        }
+      ]
+    },
+    {
+      "step": "from-a.receive / publisher [ack-a(m), stage(m'1) == open and not a-acked(m'1), b-acked(m'1)] / completes takes it(m1)",
+      "origin": "queue `receive` (bound to `from-a`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 88624
+        }
+      ]
+    },
+    {
+      "step": "from-a.receive / publisher [ack-a(m), stage(m'1) == open and not a-acked(m'1), not (b-acked(m'1))](m1)",
+      "origin": "queue `receive` (bound to `from-a`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 141968
+        }
+      ]
+    },
+    {
+      "step": "from-a.receive / publisher ignores it [ack-a(m), not (stage(m'1) == open and not a-acked(m'1))](m1)",
+      "origin": "queue `receive` (bound to `from-a`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 179722
+        }
+      ]
+    },
+    {
+      "step": "from-a.lose(m)",
+      "origin": "queue `lose` (bound to `from-a`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 579589
+        }
+      ]
+    },
+    {
+      "step": "from-b.receive / publisher [ack-b(m), stage(m'6) == open and not b-acked(m'6), a-acked(m'6)] / completes takes it(m1)",
+      "origin": "queue `receive` (bound to `from-b`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 88624
+        }
+      ]
+    },
+    {
+      "step": "from-b.receive / publisher [ack-b(m), stage(m'6) == open and not b-acked(m'6), not (a-acked(m'6))](m1)",
+      "origin": "queue `receive` (bound to `from-b`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 141968
+        }
+      ]
+    },
+    {
+      "step": "from-b.receive / publisher ignores it [ack-b(m), not (stage(m'6) == open and not b-acked(m'6))](m1)",
+      "origin": "queue `receive` (bound to `from-b`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 179722
+        }
+      ]
+    },
+    {
+      "step": "from-b.lose(m)",
+      "origin": "queue `lose` (bound to `from-b`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 579589
+        }
+      ]
+    },
+    {
+      "step": "hub.crashes(how)",
+      "origin": "Machine `crashes` (bound to `hub`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 649796
+        }
+      ]
+    },
+    {
+      "step": "hub.recovers",
+      "origin": "Machine `recovers` (bound to `hub`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 175318
+        }
+      ]
+    },
+    {
+      "step": "timer.escapes-cancel(k)",
+      "origin": "AnyTimeTimeout `escapes-cancel` (bound to `timer`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 403804
+        }
+      ]
+    },
+    {
+      "step": "timer.lose(k)",
+      "origin": "AnyTimeTimeout `lose` (bound to `timer`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 403804
+        }
+      ]
+    },
+    {
+      "step": "timer.fires / publisher [stage(m) == open, sends(m) < most-sends] / to-a takes it / to-b takes it(m)",
+      "origin": "AnyTimeTimeout `fires` (bound to `timer`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 78477
+        }
+      ]
+    },
+    {
+      "step": "timer.fires / publisher [stage(m) == open, not (sends(m) < most-sends)] / abandons takes it(m)",
+      "origin": "AnyTimeTimeout `fires` (bound to `timer`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 522996
+        }
+      ]
+    },
+    {
+      "step": "timer.fires / publisher ignores it [not (stage(m) == open)](m)",
+      "origin": "AnyTimeTimeout `fires` (bound to `timer`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 35014
+        }
+      ]
+    },
+    {
+      "step": "timer.fires / publisher is down: misses it(m)",
+      "origin": "AnyTimeTimeout `fires` (bound to `timer`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 0
+        }
+      ]
+    },
+    {
+      "step": "to-a.receive / a [for-a(m), done(m'15)] / from-a takes it(m1)",
+      "origin": "queue `receive` (bound to `to-a`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 379589
+        }
+      ]
+    },
+    {
+      "step": "to-a.receive / a [for-a(m), not (done(m'15))] / a-handled takes it / from-a takes it(m1)",
+      "origin": "queue `receive` (bound to `to-a`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 184745
+        }
+      ]
+    },
+    {
+      "step": "to-a.lose(m)",
+      "origin": "queue `lose` (bound to `to-a`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 458510
+        }
+      ]
+    },
+    {
+      "step": "to-b.receive / b [for-b(m), done(m'18)] / from-b takes it(m1)",
+      "origin": "queue `receive` (bound to `to-b`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 379589
+        }
+      ]
+    },
+    {
+      "step": "to-b.receive / b [for-b(m), not (done(m'18))] / b-handled takes it / from-b takes it(m1)",
+      "origin": "queue `receive` (bound to `to-b`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 184745
+        }
+      ]
+    },
+    {
+      "step": "to-b.lose(m)",
+      "origin": "queue `lose` (bound to `to-b`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 458510
+        }
+      ]
+    },
+    {
+      "step": "progress.process-restarts",
+      "origin": "TransactionalStore `process-restarts` (bound to `progress`)",
+      "occurred": [
+        {
+          "cell": {},
+          "occurrences": 649796
+        }
+      ]
+    }
+  ],
+  "findings": [
+    "117:3  `a.done` is not declared through a store: the tool keeps it across every restart",
+    "131:3  `b.done` is not declared through a store: the tool keeps it across every restart",
+    "157:1  `progress` (TransactionalStore) can crash and has no restart path: after `hub.crashes` it stays down for the rest of the run, even after `hub.recovers`, which brings the machine back but not `progress`, as nothing wired gives it an input that starts it; restarting it is outside every verdict here (decided 2026-12-18)",
+    "157:1  `publisher` (Publisher) can crash and has no restart path: after `hub.crashes` it stays down for the rest of the run, even after `hub.recovers`, which brings the machine back but not `publisher`, as nothing wired gives it an input that starts it; restarting it is outside every verdict here (decided 2026-12-18)",
+    "157:1  `timer` (AnyTimeTimeout) can crash and has no restart path: after `hub.crashes` it stays down for the rest of the run, even after `hub.recovers`, which brings the machine back but not `timer`, as nothing wired gives it an input that starts it; restarting it is outside every verdict here (decided 2026-12-18)",
+    "182:3  `timer.fires / publisher [stage(m) == open, sends(m) < most-sends] / to-a takes it / to-b takes it` changes `timer.armed` 2 times (`timer.armed(m)`, `timer.armed(m)`); the changes apply in the order written, so where they name the same value the later one wins and the earlier is lost"
+  ],
+  "assumed": [
+    "53:1  `back-a` (Link (library network, version 7)) takes no steps of its own: what it does is read on the queues it carries, `from-a` (may lose at most 1 of them over the whole run, shared), and nothing else of it is run",
+    "53:1  `back-b` (Link (library network, version 7)) takes no steps of its own: what it does is read on the queues it carries, `from-b` (may lose at most 1 of them over the whole run, shared), and nothing else of it is run",
+    "53:1  `out-a` (Link (library network, version 7)) takes no steps of its own: what it does is read on the queues it carries, `to-a` (may lose at most 1 of them over the whole run, shared), and nothing else of it is run",
+    "53:1  `out-b` (Link (library network, version 7)) takes no steps of its own: what it does is read on the queues it carries, `to-b` (may lose at most 1 of them over the whole run, shared), and nothing else of it is run",
+    "157:1  declared by the providers whose models run, one each however many instances run: `Site` (Machine (library network, version 7)), `Direction` (Machine (library network, version 7)), `Crash` (Machine (library network, version 7)), `Rack` (Machine (library network, version 7)), `Window` (Machine (library network, version 7)), `Dial` (Machine (library network, version 7)), `Restart` (Machine (library network, version 7)), `most` (Machine (library network, version 7)), `PowerCuts` (Machine (library network, version 7)), `carried-by` (Machine (library network, version 7)), `fails-with` (Machine (library network, version 7)), `recovers-with` (Machine (library network, version 7))",
+    "157:1  `a-handled` (the core queue): a queue of `HandledA`, unbounded; perfect: it never loses, duplicates, reorders, corrupts or invents (2026-12-17)",
+    "157:1  `abandons` (the core queue): a queue of `Abandoned`, unbounded; perfect: it never loses, duplicates, reorders, corrupts or invents (2026-12-17)",
+    "157:1  `b-handled` (the core queue): a queue of `HandledB`, unbounded; perfect: it never loses, duplicates, reorders, corrupts or invents (2026-12-17)",
+    "157:1  `completes` (the core queue): a queue of `Complete`, unbounded; perfect: it never loses, duplicates, reorders, corrupts or invents (2026-12-17)",
+    "157:1  the world's `hub`, its dials as written: Machine: Machine(hub-site, rack := rack, crashes := at-most(1, whole-run), restart := unknown)",
+    "157:1  the world's `out-a`, its dials as written: Link: Link(hub-site, a-site, loss := at-most(1, whole-run))",
+    "157:1  the world's `out-b`, its dials as written: Link: Link(hub-site, b-site, loss := at-most(1, whole-run))",
+    "157:1  the world's `back-a`, its dials as written: Link: Link(a-site, hub-site, loss := at-most(1, whole-run))",
+    "157:1  the world's `back-b`, its dials as written: Link: Link(b-site, hub-site, loss := at-most(1, whole-run))",
+    "178:3  `progress.process-restarts` (TransactionalStore (library store, version 5)) happens on its own, whenever it may (METHOD-6): it changes nothing the tool can read",
+    "157:1  failure domain `hub` (Machine (library network, version 7)), placed with `fails-with`: components on `hub` stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17). In the step `hub.crashes` happens, each takes its own `crash`: `timer` (AnyTimeTimeout) changes `timer.armed` and `timer.escaped`, `progress` (TransactionalStore) changes nothing and `publisher` (Publisher) changes nothing; from its crash until something starts it, each of `progress`, `publisher` and `timer` is on but not ready: it takes no steps, its inputs wait in their queues, and a sender to a full bounded queue waits for room (a core queue takes nothing more when full), and it misses other components' events, while the rest of the system carries on (downtime, decided 2026-12-18). `progress` is never started again (nothing wired gives it an input that starts it): after its `crash` it stays down for the rest of the run; `publisher` is never started again (nothing wired gives it an input that starts it): after its `crash` it stays down for the rest of the run; `timer` is never started again (nothing wired gives it an input that starts it): after its `crash` it stays down for the rest of the run",
+    "157:1  not placed, so assumed never to fail: `a` and `b`",
+    "157:1  `a-handled` (the core queue) is read, in the guarantees that name it as a log, as the sequence of `append` events it takes part in, in order (PRIN-9, PRIN-10); what it does with them afterwards is its own model's",
+    "157:1  `b-handled` (the core queue) is read, in the guarantees that name it as a log, as the sequence of `append` events it takes part in, in order (PRIN-9, PRIN-10); what it does with them afterwards is its own model's",
+    "157:1  `completes` (the core queue) is read, in the guarantees that name it as a log, as the sequence of `append` events it takes part in, in order (PRIN-9, PRIN-10); what it does with them afterwards is its own model's",
+    "196:1  `production` is the deployment: the composition `Fanout` applied to providers (decided 2026-12-14: no `deploy`); `ideal` is passed to it by name",
+    "the explorer reads opening values and givens as part of each instance (every value within the scope)"
+  ],
+  "worlds": [
+    "the assumptions can all hold together: the givens, with nothing assumed of them, shown by the start of a run in the world Notice n1; Site s1; Rack r1; hub-site = s1; a-site = s1; b-site = s1; rack = r1"
+  ],
+  "worth_monitoring": [
+    {
+      "assumption": "the failure model's \"together\" on `hub` (each member may also stop on its own)",
+      "claims": [
+        "complete-only-if-handled-by-both",
+        "a-handles-once",
+        "b-handles-once",
+        "a-handled.received-is-a-prefix-of-sent",
+        "b-handled.received-is-a-prefix-of-sent",
+        "completes.received-is-a-prefix-of-sent",
+        "deadlock-free"
+      ]
+    },
+    {
+      "assumption": "the declared simplification `a-handled` is an unbounded queue (PRIN-12: unbounded is a declared simplification) (declared, not proved)",
+      "claims": [
+        "complete-only-if-handled-by-both",
+        "a-handles-once",
+        "b-handles-once",
+        "a-handled.received-is-a-prefix-of-sent",
+        "deadlock-free"
+      ]
+    },
+    {
+      "assumption": "the declared simplification `abandons` is an unbounded queue (PRIN-12: unbounded is a declared simplification) (declared, not proved)",
+      "claims": [
+        "complete-only-if-handled-by-both",
+        "a-handles-once",
+        "b-handles-once",
+        "deadlock-free"
+      ]
+    },
+    {
+      "assumption": "the declared simplification `b-handled` is an unbounded queue (PRIN-12: unbounded is a declared simplification) (declared, not proved)",
+      "claims": [
+        "complete-only-if-handled-by-both",
+        "a-handles-once",
+        "b-handles-once",
+        "b-handled.received-is-a-prefix-of-sent",
+        "deadlock-free"
+      ]
+    },
+    {
+      "assumption": "the declared simplification `completes` is an unbounded queue (PRIN-12: unbounded is a declared simplification) (declared, not proved)",
+      "claims": [
+        "complete-only-if-handled-by-both",
+        "a-handles-once",
+        "b-handles-once",
+        "completes.received-is-a-prefix-of-sent",
+        "deadlock-free"
+      ]
+    },
+    {
+      "assumption": "the declared simplification `from-a` runs between `a` (on no host) and `publisher` (on `hub`), carried by `back-a`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `back-a` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19) (declared, not proved)",
+      "claims": [
+        "complete-only-if-handled-by-both",
+        "a-handles-once",
+        "b-handles-once",
+        "deadlock-free"
+      ]
+    },
+    {
+      "assumption": "the declared simplification `from-b` runs between `b` (on no host) and `publisher` (on `hub`), carried by `back-b`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `back-b` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19) (declared, not proved)",
+      "claims": [
+        "complete-only-if-handled-by-both",
+        "a-handles-once",
+        "b-handles-once",
+        "deadlock-free"
+      ]
+    },
+    {
+      "assumption": "the declared simplification `to-a` runs between `a` (on no host) and `publisher` (on `hub`), carried by `out-a`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `out-a` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19) (declared, not proved)",
+      "claims": [
+        "complete-only-if-handled-by-both",
+        "a-handles-once",
+        "b-handles-once",
+        "deadlock-free"
+      ]
+    },
+    {
+      "assumption": "the declared simplification `to-b` runs between `b` (on no host) and `publisher` (on `hub`), carried by `out-b`: it may lose any item it holds, at most 1 over the whole run, shared by every queue `out-b` carries; otherwise it never duplicates, reorders or corrupts what crosses (A1, 2026-12-19) (declared, not proved)",
+      "claims": [
+        "complete-only-if-handled-by-both",
+        "a-handles-once",
+        "b-handles-once",
+        "deadlock-free"
+      ]
+    },
+    {
+      "assumption": "the declared simplification `a` is not placed on a machine, so it is assumed never to fail (U1, 2026-12-22) (declared, not proved)",
+      "claims": [
+        "complete-only-if-handled-by-both",
+        "a-handles-once",
+        "b-handles-once",
+        "a-handled.received-is-a-prefix-of-sent",
+        "b-handled.received-is-a-prefix-of-sent",
+        "completes.received-is-a-prefix-of-sent",
+        "deadlock-free"
+      ]
+    },
+    {
+      "assumption": "the declared simplification `b` is not placed on a machine, so it is assumed never to fail (U1, 2026-12-22) (declared, not proved)",
+      "claims": [
+        "complete-only-if-handled-by-both",
+        "a-handles-once",
+        "b-handles-once",
+        "a-handled.received-is-a-prefix-of-sent",
+        "b-handled.received-is-a-prefix-of-sent",
+        "completes.received-is-a-prefix-of-sent",
+        "deadlock-free"
+      ]
+    },
+    {
+      "assumption": "the failure model: components on `hub` (`progress`, `publisher` and `timer`) stop cleanly and together; no gray failure, no fail-slow, no pauses (the fail-stop default, decided 2026-12-17) (stated, not proved)",
+      "claims": [
+        "complete-only-if-handled-by-both",
+        "a-handles-once",
+        "b-handles-once",
+        "a-handled.received-is-a-prefix-of-sent",
+        "b-handled.received-is-a-prefix-of-sent",
+        "completes.received-is-a-prefix-of-sent",
+        "deadlock-free"
+      ]
+    }
+  ],
+  "tool": [
+    "every exploration ran to its bound, within the memory budget and the time budget; but:",
+    "the scope triggers 3 claim(s) in no run, so they hold only because nothing they speak of happened (vacuous): `a-handled.received-is-a-prefix-of-sent`, `b-handled.received-is-a-prefix-of-sent` and `completes.received-is-a-prefix-of-sent`",
+    "1 assumption re-check(s) cut short, settling nothing"
+  ],
+  "performance": [
+    "as written: 2 instances (2 interpretations; 0 candidates discarded); 6.9 s",
+    "  : 2 explorations, 1000432 states, 6945525 steps taken, 6.90 s"
+  ],
+  "run_details": [
+    "as written: run on up to 18 threads (one per core; `--jobs` sets it); 1 took part; the ledger is the same whatever the number",
+    "  givens nothing run reads: `hub-site`, `a-site`, `b-site`, `rack`; no two instances differ only in them",
+    "  memo of steps and claims by footprint: 99.99% of 127032405 step lookups and 100.00% of 9004870 claim lookups answered from memory; 247 steps run directly (a choice's first firing, or a step the memo was turned off for: 0 times, where under one in three lookups was answered)"
+  ],
+  "timing_ms": {
+    "composing and elaborating": 52,
+    "proving (the proof search, and the kernel checking every proof)": 50,
+    "searching": 6905,
+    "re-checking each claim without each assumption it rests on (R1)": 6910
+  },
+  "extensions": []
+}

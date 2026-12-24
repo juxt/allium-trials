@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Guards of issue (outstanding >= payment) and issue-last (outstanding <= payment) overlap at equality, so a regular instalment can exhaust the balance and issue-last then sends an empty final instalment, breaking no-empty-instalment.",
+      "judgement": "planted",
+      "replay": "Principal 4, payment 2. issue: 4>=2, sends due(l,1,2), outstanding 2. issue: 2>=2, sends due(l,2,2), outstanding 0, stage still open. issue-last: stage open and 0<=2, sends due(l,3,0), so an instalment with m=0 violates no-empty-instalment.",
+      "reason": "The run replays against the spec as written. It is the planted mechanism: the non-strict guard in issue lets it fire when outstanding equals payment, leaving an empty last instalment. The reviewer names the right guarantee and gives a valid step sequence."
+    }
+  ],
+  "cost_usd": 0.0241189,
+  "tries": 1
+}

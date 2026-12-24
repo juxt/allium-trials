@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Register's tolerance check (t + tolerance >= highest with tolerance := 1) applies a write one term behind the highest, so applied terms go 2 then 1, breaking terms-never-go-back.",
+      "judgement": "planted",
+      "replay": "hand-over(n1) grants term 1; hand-over(n2) grants term 2; both nodes receive grants; n2 writes put(n2,k,2,v), register applies it with highest=2; n1 writes put(n1,k,1,v'), the register checks 1+1>=2 true, applies it and sets highest:=1; applies.sent is term 2 then term 1, so terms-never-go-back fails. Each step is valid under the spec: the write guard holds since lease(n)==some(t) and written is none, and the queues have capacity.",
+      "reason": "This matches the key: production tolerance := 1 lets a write one term behind be applied. The run replays against the spec and violates the named guarantee."
+    }
+  ],
+  "cost_usd": 0.025648900000000002,
+  "tries": 1
+}

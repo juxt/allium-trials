@@ -1,0 +1,5 @@
+-- the manifest of library `postgres-16` (provisional format, 2026-12-11)
+-- version 1 (2026-12-24, G11): a table used through two connections at REPEATABLE READ or SERIALIZABLE; write skew at
+-- REPEATABLE READ; the simplifications are stated in the source.
+library postgres-16
+version 1

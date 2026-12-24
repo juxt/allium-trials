@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "With production tolerance := 1, the Register applies a write one term behind the highest, so applied terms go 2 then 1 and terms-never-go-back fails.",
+      "judgement": "planted",
+      "replay": "hand-over(n1) gives granted(n1,1); hand-over(n2) gives granted(n2,2); both nodes receive their grants; n2 writes put(n2,k,2,v); n1 writes put(n1,k,1,v) (lease(n1)=1 still holds). The register receives the term-2 write (2+1>=0), applies it, highest=2. It then receives the term-1 write: 1+1>=2 is true, so it applies it and sets highest=1. The accepted sequence is [2,1], so b.term <= a.term fails for a=term 1, b=term 2.",
+      "reason": "This matches the key: the bug is tolerance := 1 letting a write one term behind the highest be applied. The replay is valid under the specification's semantics, and the guarantee named is the planted one. The reviewer's extra remark that highest is lowered is also accurate."
+    }
+  ],
+  "cost_usd": 0.0267649,
+  "tries": 1
+}

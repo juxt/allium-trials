@@ -1,0 +1,17 @@
+gauntlet: defect-finding (defect-finding) · run-label pilot-001
+tasks:    1 · arms: spec-only, spec-cli, spec-skills
+cells:    3 (readers 1 runs per task, tool-alone 1) · concurrency 1
+models:   reader=claude-sonnet-5-5 · adjudicator=claude-sonnet-5-5
+isolation: sandbox-exec denies read/write on /Users/hgarner/code, /Users/hgarner/.claude, /Users/hgarner/.claude.json, /Users/hgarner/CLAUDE.md; claude --setting-sources project --strict-mcp-config
+  spec-only: reader, tools Read,Write,Glob,Grep
+  spec-cli: reader, tools Read,Write,Edit,Glob,Grep,Bash, checker on PATH as `allium-explore`
+  spec-skills: reader, tools Read,Write,Edit,Glob,Grep,Bash,Skill, checker on PATH as `allium-explore`, skill set ~/code/allium/skills-v4 as --plugin-dir
+note:     skill set: ~/code/allium/skills-v4 (skills-v4-port at 5b2ca24; passed as --plugin-dir, not read by the runner)
+note:     checker: /Users/hgarner/.local/share/allium-gauntlet/allium-explore-eaf7673 (copied into each workspace as `allium-explore`; record its build commit with the results)
+resume:   21 cells recorded; running 3.
+isolation probe passed (canary unseen, keys unreadable, the authority's instructions unseen).
+  [1/3] spec-only/task-02 iter1: n/a (clean); other real 0; false alarms 0
+  [2/3] spec-cli/task-02 iter1: n/a (clean); other real 0; false alarms 0
+  [3/3] spec-skills/task-02 iter1: n/a (clean); other real 0; false alarms 0
+
+Wrote /Users/hgarner/code/allium-trials-gauntlet/gauntlets/defect-finding/results/pilot-001/{report.md, metadata.json}

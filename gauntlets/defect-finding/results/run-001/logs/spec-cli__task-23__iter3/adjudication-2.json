@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Register's highest term is kept in a Memory store (cache); cache.process-restarts resets highest to 0, so a deposed node's stale term-1 write is applied after term 2, violating terms-never-go-back.",
+      "judgement": "planted",
+      "replay": "Grant term 1 to n1, term 2 to n2; both nodes receive grants. n2 writes term 2, n1 writes term 1 (both puts queued). Register applies term-2 put (highest=2). cache.process-restarts sets highest to 0. Register receives term-1 put: 1+0>=0 is true, so it is applied. accepted = [2,1], violating terms-never-go-back.",
+      "reason": "Matches the key exactly: the fence lives in a Memory store that forgets on process restart, giving the same 9-step interleaving. The run is valid under the specification's semantics (write actions are guarded only by lease and written, queue is FIFO, and the cache is separate from the machine crash)."
+    }
+  ],
+  "cost_usd": 0.026470900000000002,
+  "tries": 1
+}

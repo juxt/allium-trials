@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "SubscriberB deduplicates only on the last notice it handled (`last`), so a resent earlier notice is handled again after a later notice. This breaks b-handles-once.",
+      "judgement": "planted",
+      "replay": "1. publish n1: to-b = [n1], timer set. 2. publish n2: to-b = [n1, n2]. 3. The AnyTime timer fires for n1. n1 is open and sends is 1, below the limit of 3, and b has not acked, so for-b(n1) is resent: to-b = [n1, n2, n1], which fits the capacity of 4. 4. B takes n1: last is none, so it handles n1 and sets last = n1. 5. B takes n2: it handles n2 and sets last = n2. 6. B takes the resent n1: last is n2, not n1, so it emits handled-b(n1) a second time. b-handled now holds two events for n1, so b-handles-once fails. The run is valid under the specification.",
+      "reason": "The run replays against the specification and exercises the planted mechanism, last-only dedup in B. It differs from the key's run only in that the resend comes from the timer firing before any ack arrives, instead of after an ack goes untaken. The mechanism and the broken guarantee are the same. The proposed fix of a per-notice done(m) in B is correct."
+    }
+  ],
+  "cost_usd": 0.0333189,
+  "tries": 1
+}

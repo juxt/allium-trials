@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "The per-loan `left` balance is never reset, so a later repayment on the same loan reports the earlier credit again as its own credit. This breaks `whole-amount-allocated`.",
+      "judgement": "planted",
+      "replay": "Take one loan owing nothing, with two repayments of 1. Apply r1: left = 0+1 = 1. The buckets are all 0 because every due amount is 0, and to-credit = 1, so the allocation sums to 1. Apply r2: left = 1+1 = 2, the buckets are 0, and to-credit = 2. The allocation sums to 2 but amount(r2) = 1, so `whole-amount-allocated` fails.",
+      "reason": "The spec confirms this. `left` is kept per loan and starts at 0. `apply` adds the amount to it and never zeroes it after setting to-credit. The reviewer's run matches the key's mechanism and its two-repayment scenario."
+    }
+  ],
+  "cost_usd": 0.0286089,
+  "tries": 1
+}

@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "fees-due is never decremented in apply, so a second repayment on the same loan pays the same fees again, overpaying the fees bucket (no-bucket-overpaid).",
+      "judgement": "planted",
+      "replay": "Loan L with fees-owed 1, interest-owed 0, principal-owed 5, and two repayments r1 and r2 of amount 1 on L. apply(r1): left 1 >= fees-due 1, so to-fees = 1 and left = 0. Interest and principal get 0. The final match is true, and it lowers only interest-due and principal-due, so fees-due stays 1. apply(r2): to-fees = 1 again. fees-paid = 2 > fees-owed = 1, so no-bucket-overpaid fails.",
+      "reason": "The final state-update match in apply omits the fees-due update. This is the planted missing-update bug, and the trace replays exactly against the specification with two repayments."
+    }
+  ],
+  "cost_usd": 0.028474899999999997,
+  "tries": 1
+}

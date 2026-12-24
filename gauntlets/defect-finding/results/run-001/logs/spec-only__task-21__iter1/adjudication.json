@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "quote compares payment currency with global `home` instead of the account's currency `ccy(from(p))`, so a domestic payment can be charged the foreign fee (and a foreign payment the domestic fee).",
+      "judgement": "planted",
+      "replay": "Run 1: home=GBP, account A in EUR with domestic-fee 1, foreign-fee 5, cap 10. Payment p from A in EUR, cost>0. quote: currency(p) != home is true, so fee(p)=5 (cap leaves 10 >= 5). settle sends charged(p,A,5). currency(p)==ccy(A) and 5 > domestic-fee 1, so domestic-pays-at-most-domestic-fee fails. This matches the key's mechanism (the key's run uses domestic fee 0, foreign fee 1, cap 1). Run 2: payment in home currency GBP from the EUR account is foreign but gets the domestic fee 5 > foreign-fee 1, so foreign-pays-at-most-foreign-fee fails. That also replays correctly, with the same mechanism.",
+      "reason": "Run 1 replays against the spec and breaks the key's guarantee through the planted wrong-reference-currency mechanism. Run 2 is the mirror case and is also valid. The proposed fix is correct."
+    }
+  ],
+  "cost_usd": 0.025864899999999996,
+  "tries": 1
+}

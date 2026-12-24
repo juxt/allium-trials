@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "`issued` is a single global counter in Servicer, so instalment numbers and the closing count run across loans, breaking count-matches.",
+      "judgement": "planted",
+      "replay": "Two loans L1, L2 with principal 1, payment 1. issue-last(L1): issued becomes 1, sends due(L1,1,1) and scheduled(L1,1); count of L1 instalments is 1, matches. issue-last(L2): issued becomes 2, sends due(L2,2,1) and scheduled(L2,2); L2 has one instalment but closing count is 2, so count-matches fails.",
+      "reason": "This matches the key: the shared counter makes the closing count for L2 equal 2 while only one instalment was issued for L2. The replay is valid under the specification's semantics, and effects within issue-last happen in order, so issued is incremented before scheduled(l, issued) is sent."
+    }
+  ],
+  "cost_usd": 0.022210900000000002,
+  "tries": 1
+}

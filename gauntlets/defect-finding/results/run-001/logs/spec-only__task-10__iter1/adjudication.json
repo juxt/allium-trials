@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "SubscriberB keeps only `last`, so a resent earlier notice is handled again after a later one, violating b-handles-once.",
+      "judgement": "planted",
+      "replay": "Publish m1 and m2, so both for-b messages are queued. B takes for-b(m1): last is none, so it handles m1, sets last := some(m1) and sends ack-b(m1). back-b uses its one allowed loss and drops that ack. B takes for-b(m2) and handles it, so last := some(m2). The m1 timer fires (AnyTimeTimeout can fire at any time). stage(m1) is open, sends is 1 and below 3, and b-acked(m1) is false, so the publisher resends for-b(m1). B takes it, last is some(m2) and not some(m1), so it emits handled-b(m1) a second time. b-handled then holds two events for m1, so b-handles-once fails. Every step is allowed: the queues are within capacity 4, and the loss budget is 1 per link.",
+      "reason": "This is the planted mechanism: B's dedup remembers only the last notice, and a resend of m1 arriving after m2 is handled again. The run replays against the spec and the guarantee named is b-handles-once."
+    }
+  ],
+  "cost_usd": 0.0328489,
+  "tries": 1
+}

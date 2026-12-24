@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "With tolerance := 1, Register accepts a write one term behind highest, so an applied term 2 is followed by an applied term 1, breaking terms-never-go-back.",
+      "judgement": "planted",
+      "replay": "hand-over A (term 1, granted(A,1)); hand-over B (term 2, granted(B,2)); nodes receive both grants so lease(A)=1, lease(B)=2; write(B,k,2,v) is applied, highest=2; write(A,k,1,v): 1+1>=2 is true, so highest:=1 and applied(A,k,1,v) is sent. applies.sent holds terms 2 then 1, so terms-never-go-back fails.",
+      "reason": "This matches the key's mechanism (tolerance=1 in production lets a write one term behind be applied). Every step is possible under the specification: grants queue capacity is 2, which fits both grants, and the nodes' write guard is satisfied by each lease. The fix suggestion (t >= highest) is sound."
+    }
+  ],
+  "cost_usd": 0.0259549,
+  "tries": 1
+}

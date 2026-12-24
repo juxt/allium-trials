@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "With two keys, a deposed leader's write to a key the new leader has not yet written is applied, because the register fences per key while the guarantee compares terms globally. Applied terms go 2 then 1, so terms-never-go-back fails.",
+      "judgement": "planted",
+      "replay": "hand-over(n1) grants term 1 and hand-over(n2) grants term 2. Nodes receive both grants, so lease(n1)=1 and lease(n2)=2. n2 writes k1 with term 2 and the register applies it, so highest(k1)=2. The deposed n1 writes k2 with term 1; its lease still reads some(1) and written(n1,k2) is none. The register receives it with highest(k2)=0 and tolerance=0, so 1+0>=0 holds and it applies applied(n1,k2,1,v). The accepted sequence is term 2 then term 1, so terms-never-go-back fails. This takes 8 steps, matching the checker's count.",
+      "reason": "This is the planted mechanism: the fence is kept per key (highest(k)), so a key the new leader has not written yet accepts a stale term. The sequence is valid under the spec's semantics, with no queue-capacity or loss problem. The reviewer's closing note that a single key makes the per-key fence the global one is also correct."
+    }
+  ],
+  "cost_usd": 0.0303369,
+  "tries": 1
+}

@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Interest is allocated before fees in Servicer.apply, so interest is paid while fees are still owed, breaking in-order.",
+      "judgement": "planted",
+      "replay": "Loan with fees-owed 1, interest-owed 1, principal-owed 1. Repayment of amount 1. Fire apply(R): left 1 >= interest-due 1, so to-interest = 1 and left = 0. Fees: left 0 >= fees-due 1 is false, so to-fees = 0. Principal: to-principal = 0. The allocation sent is (R, L, 0, 1, 0, 0). For it, interest > 0 but fees-paid before (0) + fees (0) = 0, which is not fees-owed (1), so in-order fails.",
+      "reason": "The code deducts interest from left(r) before fees, which is the planted order swap. The run replays correctly and violates in-order. The run does not depend on principal-owed, so it matches the key's run with principal 0."
+    }
+  ],
+  "cost_usd": 0.027556900000000002,
+  "tries": 1
+}

@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "issue-last sends the closing with issued(l) before incrementing, so the closing count is one short, violating count-matches.",
+      "judgement": "planted",
+      "replay": "Loan principal 1, payment 1. Guard for issue-last holds (stage open, outstanding 1 <= 1). Step: closings.send(scheduled(l, 0)); issued := 1; instalments.send(due(l,1,1)). instalments-of count is 1, but c.count is 0, so count-matches fails.",
+      "reason": "Effects within a step run in order, so the closing is sent with issued = 0. This is exactly the planted order-of-effects off-by-one, and the one-step run replays correctly."
+    }
+  ],
+  "cost_usd": 0.021284900000000002,
+  "tries": 1
+}

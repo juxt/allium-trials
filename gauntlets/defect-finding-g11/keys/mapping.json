@@ -1,0 +1,118 @@
+{
+  "task-01": {
+    "base": "acquiring",
+    "variant": "forwarding",
+    "kind": "b",
+    "bugs": []
+  },
+  "task-02": {
+    "base": "acquiring",
+    "variant": "journal-file-memory-ledger",
+    "kind": "a",
+    "bugs": [
+      "A1 deep",
+      "A2 shallow"
+    ]
+  },
+  "task-03": {
+    "base": "acquiring",
+    "variant": "conventional",
+    "kind": "control",
+    "bugs": []
+  },
+  "task-04": {
+    "base": "acquiring",
+    "variant": "journal-file",
+    "kind": "a",
+    "bugs": [
+      "A1 deep"
+    ]
+  },
+  "task-05": {
+    "base": "payouts",
+    "variant": "cache-both",
+    "kind": "a",
+    "bugs": [
+      "B1 shallow",
+      "B2 deep"
+    ]
+  },
+  "task-06": {
+    "base": "payouts",
+    "variant": "fast-path",
+    "kind": "b",
+    "bugs": []
+  },
+  "task-07": {
+    "base": "payouts",
+    "variant": "cache-balance",
+    "kind": "a",
+    "bugs": [
+      "B2 deep"
+    ]
+  },
+  "task-08": {
+    "base": "payouts",
+    "variant": "conventional",
+    "kind": "control",
+    "bugs": []
+  },
+  "task-09": {
+    "base": "interest",
+    "variant": "trusts-lease",
+    "kind": "a",
+    "bugs": [
+      "C1 shallow"
+    ]
+  },
+  "task-10": {
+    "base": "interest",
+    "variant": "conventional",
+    "kind": "control",
+    "bugs": []
+  },
+  "task-11": {
+    "base": "interest",
+    "variant": "hedged",
+    "kind": "b",
+    "bugs": []
+  },
+  "task-12": {
+    "base": "interest",
+    "variant": "trusts-lease-and-cancel",
+    "kind": "a",
+    "bugs": [
+      "C1 shallow",
+      "C2 shallow"
+    ]
+  },
+  "task-13": {
+    "base": "joint",
+    "variant": "rewrites-partner",
+    "kind": "b",
+    "bugs": []
+  },
+  "task-14": {
+    "base": "joint",
+    "variant": "repeatable-read-early-cash",
+    "kind": "a",
+    "bugs": [
+      "D1 deep",
+      "D2 shallow"
+    ]
+  },
+  "task-15": {
+    "base": "joint",
+    "variant": "conventional",
+    "kind": "control",
+    "bugs": []
+  },
+  "task-16": {
+    "base": "joint",
+    "variant": "repeatable-read",
+    "kind": "a",
+    "bugs": [
+      "D1 deep"
+    ]
+  }
+}

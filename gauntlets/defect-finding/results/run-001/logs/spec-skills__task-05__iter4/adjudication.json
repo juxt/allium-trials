@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "On retry exhaustion the sender also emits completed(t), so a transfer is reported complete without ever being credited (guarantee completed-only-if-credited).",
+      "judgement": "planted",
+      "replay": "1. initiate t: debited, credit(t,0) queued, sends=1, timer set. 2. timer fires, sends 1<3: resend, sends=2. 3. timer fires, 2<3: resend, sends=3. 4. timer fires, 3<3 false: step=done, completed(t) sent, unresolved(t) sent. The receiver never took a step, so credits is empty and completions has completed(t). The guarantee fails.",
+      "reason": "This matches the key exactly: a timeout is treated as success. The run replays against the spec, needs no loss, and the effects within each step happen in order."
+    }
+  ],
+  "cost_usd": 0.0281869,
+  "tries": 1
+}

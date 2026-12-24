@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "next-seq only advances on ack, so two transfers initiated before any ack share seq 0. The receiver's seen(s), keyed on the sequence number alone, treats the second as a duplicate, acks it without crediting, and the sender completes it. This breaks completed-only-if-credited.",
+      "judgement": "planted",
+      "replay": "initiate T1 (seq 0), initiate T2 (seq 0). The receiver takes credit(T1,0): it credits T1, sets seen(0) and acks. The receiver takes credit(T2,0): seen(0) is true, so it acks T2 with no credit. The sender takes acked(T1,0) and completes T1. The sender takes acked(T2,0): step(T2) is waiting, so it completes T2. completions holds T2 but credits has no T2, so the guarantee fails.",
+      "reason": "This is the planted mechanism: sequence reuse because next-seq advances on ack, plus de-duplication by sequence number alone. The reviewer's run skips the sender consuming acked(T1) before acked(T2), but the acks queue is FIFO so that step happens first, and the outcome is unchanged. The fix the reviewer suggests (allocate the sequence number in initiate) is correct."
+    }
+  ],
+  "cost_usd": 0.0315789,
+  "tries": 1
+}

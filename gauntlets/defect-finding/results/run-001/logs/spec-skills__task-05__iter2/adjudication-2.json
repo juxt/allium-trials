@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Escalation branch in Sender's timer handler sends completed(t) alongside unresolved(t) when sends are exhausted, so completed-only-if-credited fails with no credit.",
+      "judgement": "planted",
+      "replay": "1. initiate t: debit sent, credit(t,0) queued, timer set, sends=1. 2. timer fires: 1<3, resend, sends=2. 3. timer fires: resend, sends=3. 4. timer fires: 3<3 false, step:=done, completions.send(completed(t)) and escalations.send(unresolved(t)). The receiver never took the instruction, so credits is empty and completed(t) has no matching credit; the guarantee fails.",
+      "reason": "Matches the key exactly: a timeout is treated as delivery. The run replays against the spec and the proposed fix (drop completions.send from the escalation branch) addresses the mechanism."
+    }
+  ],
+  "cost_usd": 0.0271669,
+  "tries": 1
+}

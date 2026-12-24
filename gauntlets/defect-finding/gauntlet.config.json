@@ -1,0 +1,192 @@
+{
+  "_about": "Defect-finding gauntlet (planted-bug review). Run: node gauntlets/run.mjs defect-finding [--dry-run]. See README.md and prereg.md. keys/ is never shown to an arm.",
+  "kind": "defect-finding",
+  "run_label": "run-001",
+  "execution": {
+    "iterations": 5,
+    "_iterations": "Reader runs per (arm, task) cell; at least five (prereg). The tool-alone arm runs once per task (deterministic).",
+    "concurrency": 1,
+    "_concurrency": "Cells at once. Keep 1 unless the machine-wide heavy lock is free: concurrent workspaces share the temp dir.",
+    "reader_model": "claude-sonnet-5-5",
+    "adjudicator_model": "claude-sonnet-5-5",
+    "_models": "G2 (DECISIONS 2026-12-22): readers in every arm and the adjudicator on Sonnet 5.5, through the claude CLI on the subscription, never an API key.",
+    "reader_timeout_s": 1800
+  },
+  "checker": {
+    "path": "~/.local/share/allium-gauntlet/allium-explore-a286d4a",
+    "_path": "Durable release build of allium-tools v4-open (BUILD.txt beside it: commit, sha256). Rebuilt before the full run from the commit with every fix it waits for.",
+    "command": "allium-explore",
+    "sentence": "The checker `allium-explore` is on your path; `allium-explore --help` describes it, and the libraries the spec imports are in `libraries/`.",
+    "args": [
+      "--no-proof-record",
+      "--no-cache"
+    ],
+    "timeout_s": 3600,
+    "_args": "Default memory budget (2048 MiB) and time cap (300 s per design) of the binary; --state-cap is gone at eaf7673."
+  },
+  "isolation": {
+    "claude_config_dir": "~/.claude-gauntlet",
+    "_claude_config_dir": "G1: a separate configuration directory, logged in once by the authority, holding no CLAUDE.md. Passed as CLAUDE_CONFIG_DIR to every claude call.",
+    "deny": [
+      "~/code",
+      "~/.claude",
+      "~/.claude.json",
+      "~/CLAUDE.md"
+    ],
+    "_deny": "sandbox-exec denies read and write on these for every reader, adjudicator and tool run: ~/code holds keys/ and the skill sources; ~/.claude and ~/.claude.json are the authority's own configuration, instructions, memory, plugins and skills.",
+    "_probe": "Before any reader cell: the runner refuses to start if any directory above the workspaces holds a CLAUDE.md; it writes an inert marker to ~/CLAUDE.md (absent otherwise, removed after) and runs one probe session; the run stops if the marker or a line of the authority's ~/.claude/CLAUDE.md reaches the session, if key content appears, if the sandbox does not refuse a read of keys/, or if the session does not complete."
+  },
+  "adjudication": {
+    "second_share": 0.2,
+    "_second_share": "G2: a seeded 20% of reader cells get a second, independent adjudication; agreement is reported."
+  },
+  "skills": {
+    "dir": "/Users/hgarner/code/allium-skills-v4-port/skills-v4",
+    "branch": "skills-v4-port",
+    "_dir": "G8: the skill set for spec-skills (the ported v4 skills) in its own worktree, branch skills-v4-port. Copied into each workspace and loaded with --plugin-dir; the runner checks the worktree's branch and records its commit, never reads the skills, and never commits to or pushes any branch. ~/code/allium is not used. Override with --skills.",
+    "sentence": "The Allium skills are installed in this session; the Skill tool runs them.",
+    "_sentence": "One neutral line added to the spec-skills prompt, the same in every run (agreed after the pilot, 2026-12-22).",
+    "worktree": "/Users/hgarner/code/allium-skills-v4-port"
+  },
+  "pilot": {
+    "tasks": [
+      "task-02",
+      "task-03",
+      "task-08",
+      "task-09",
+      "task-19",
+      "task-24"
+    ],
+    "_pilot": "G3: one run per arm on the six clean variants, one per base (node gauntlets/run.mjs defect-finding --pilot). G5: tool-alone here is the independent check that each base is clean."
+  },
+  "arms": [
+    {
+      "id": "spec-only",
+      "enabled": true,
+      "kind": "reader",
+      "tools": "Read,Write,Glob,Grep",
+      "_what": "R1: spec and libraries, no tool"
+    },
+    {
+      "id": "spec-cli",
+      "enabled": true,
+      "kind": "reader",
+      "tools": "Read,Write,Edit,Glob,Grep,Bash",
+      "checker": true,
+      "_what": "R2: as spec-only, with the checker on the path"
+    },
+    {
+      "id": "spec-skills",
+      "enabled": true,
+      "kind": "reader",
+      "tools": "Read,Write,Edit,Glob,Grep,Bash,Skill",
+      "checker": true,
+      "skills": true,
+      "_what": "as spec-cli, with a skill set loaded as --plugin-dir; the set is a parameter (--skills DIR or $GAUNTLET_SKILLS_DIR), copied into each workspace"
+    },
+    {
+      "id": "tool-alone",
+      "enabled": true,
+      "kind": "tool",
+      "_what": "T: the checker on every scope task.json declares, scored from --json and the exit status"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task-01",
+      "enabled": true
+    },
+    {
+      "id": "task-02",
+      "enabled": true
+    },
+    {
+      "id": "task-03",
+      "enabled": true
+    },
+    {
+      "id": "task-04",
+      "enabled": true
+    },
+    {
+      "id": "task-05",
+      "enabled": true
+    },
+    {
+      "id": "task-06",
+      "enabled": true
+    },
+    {
+      "id": "task-07",
+      "enabled": true
+    },
+    {
+      "id": "task-08",
+      "enabled": true
+    },
+    {
+      "id": "task-09",
+      "enabled": true
+    },
+    {
+      "id": "task-10",
+      "enabled": true
+    },
+    {
+      "id": "task-11",
+      "enabled": true
+    },
+    {
+      "id": "task-12",
+      "enabled": true
+    },
+    {
+      "id": "task-13",
+      "enabled": true
+    },
+    {
+      "id": "task-14",
+      "enabled": true
+    },
+    {
+      "id": "task-15",
+      "enabled": true
+    },
+    {
+      "id": "task-16",
+      "enabled": true
+    },
+    {
+      "id": "task-17",
+      "enabled": true
+    },
+    {
+      "id": "task-18",
+      "enabled": true
+    },
+    {
+      "id": "task-19",
+      "enabled": true
+    },
+    {
+      "id": "task-20",
+      "enabled": true
+    },
+    {
+      "id": "task-21",
+      "enabled": true
+    },
+    {
+      "id": "task-22",
+      "enabled": true
+    },
+    {
+      "id": "task-23",
+      "enabled": true
+    },
+    {
+      "id": "task-24",
+      "enabled": true
+    }
+  ]
+}

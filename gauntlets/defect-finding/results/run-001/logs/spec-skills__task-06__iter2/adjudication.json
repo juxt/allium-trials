@@ -1,0 +1,25 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "The capped fee is set to the whole cap instead of the remainder, so a second payment past the cap is charged the full cap again. This breaks fees-within-cap.",
+      "judgement": "planted",
+      "replay": "Account a1 has cap 1 and domestic-fee 1; p1 and p2 are domestic payments from a1. quote(p1): guard 1>=0 holds, remaining 1>=1, fee=1, used=1. quote(p2): guard 1>=1 holds, remaining 0>=1 is false, so fee=cap=1 and used=2. settle(p1) and settle(p2) send fees totalling 2, which exceeds cap 1. fees-within-cap fails.",
+      "reason": "This is exactly the planted stale term: cap(from(p)) is used where cap - used should be. The run replays correctly in 4 steps."
+    },
+    {
+      "summary": "A domestic payment quoted after a foreign payment has used up the cap is charged the full cap, which is above the domestic fee. This breaks domestic-pays-at-most-domestic-fee.",
+      "judgement": "planted",
+      "replay": "a1 has cap 2, domestic-fee 1, foreign-fee 2. quote(foreign p2): remaining 2>=2, fee=2, used=2. quote(domestic p1): guard 2>=2 holds, remaining 0>=1 is false, so fee=cap=2. settle(p1) sends charged(p1, a1, 2), and 2 > domestic-fee 1, so the guarantee fails.",
+      "reason": "The same planted mechanism (fee := cap without subtracting used) breaks a different guarantee. The run replays correctly in 3 steps."
+    },
+    {
+      "summary": "The mirror case: a foreign payment quoted after a domestic payment has used up the cap is charged the full cap, which is above the foreign fee. This breaks foreign-pays-at-most-foreign-fee.",
+      "judgement": "planted",
+      "replay": "a1 has cap 2, domestic-fee 2, foreign-fee 1. quote(domestic p1): remaining 2>=2, fee=2, used=2. quote(foreign p2): guard holds, remaining 0>=1 is false, so fee=cap=2. settle(p2) sends charged(p2, a1, 2), and 2 > foreign-fee 1, so the guarantee fails.",
+      "reason": "This is the same planted mechanism, in the foreign branch. The run replays correctly in 3 steps."
+    }
+  ],
+  "cost_usd": 0.0351869,
+  "tries": 1
+}

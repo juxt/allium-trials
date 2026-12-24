@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Register's tolerance check (t + tolerance >= highest) with tolerance := 1 applies a write one term behind the highest, breaking terms-never-go-back.",
+      "judgement": "planted",
+      "replay": "hand-over A (term 1), hand-over B (term 2); nodes receive both grants; write(B,k,2,v) -> register applies, highest=2; write(A,k,1,v) -> 1+1>=2 true, applied with term 1. applies.sent = [term 2, term 1], so terms-never-go-back fails.",
+      "reason": "Matches the key's mechanism and run exactly: production tolerance := 1 lets a stale write one term behind be applied. The additional remark that highest is lowered is also accurate given the spec's 'highest := t'."
+    }
+  ],
+  "cost_usd": 0.0258749,
+  "tries": 1
+}

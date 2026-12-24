@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Volatile next-seq counter (Memory) resets on process restart while journal and receiver's seen(s) persist, so t2 reuses seq 0 and is completed without being credited.",
+      "judgement": "planted",
+      "replay": "1. initiate t1: seq 0, next-seq 1. 2. counter.process-restarts: next-seq reads 0, journal intact. 3. initiate t2: step(t2) idle, sends credit(t2,0), debited. 4. Receiver takes credit(t1,0): seen(0) false, so credited(t1) and ack. 5. Receiver takes credit(t2,0): seen(0) true, so ack only, no credit for t2. 6. Sender takes ack t1: completes t1. 7. Sender takes ack t2: step waiting, so done and completed(t2) with no credited(t2). completed-only-if-credited is violated. The reviewer's own step order differs (t1 fully acked before the restart), but it also works, since the restart is an enabled action at any time and the receiver's seen(0) persists.",
+      "reason": "Matches the key mechanism: a process restart empties the Memory-backed next-seq while the journal survives, so a sequence number already credited is reused. The reviewer cites the right guarantee and gives a replayable interleaving. The reviewer also mentions crash wiping the counter, which is a side remark; the main process-restart path is valid."
+    }
+  ],
+  "cost_usd": 0.0307569,
+  "tries": 1
+}

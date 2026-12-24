@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "The dues update in apply never lowers fees-due, so a second repayment on the same loan pays the same fees again. This breaks no-bucket-overpaid, and the reviewer says it also breaks in-order.",
+      "judgement": "planted",
+      "replay": "Loan L has fees-owed 1, interest-owed 0 and principal-owed 0, with repayments r1 and r2 of amount 1 each. apply(r1): left 1 >= fees-due 1, so to-fees = 1 and left = 0. The final match lowers only interest-due and principal-due, so fees-due stays 1. apply(r2): to-fees = 1 again. fees-paid = 2 > fees-owed = 1, so no-bucket-overpaid fails. The in-order variant also replays: with fees-owed 1 and interest-owed 1, r2 of amount 2 gets fees 1 and interest 1. The earlier fees paid (1) plus x.fees (1) is 2, not 1, so in-order fails.",
+      "reason": "This is exactly the planted mechanism: fees are missing from the state update, and a second repayment re-pays them. The run replays against the specification and violates no-bucket-overpaid. The in-order failure comes from the same cause."
+    }
+  ],
+  "cost_usd": 0.0296869,
+  "tries": 1
+}

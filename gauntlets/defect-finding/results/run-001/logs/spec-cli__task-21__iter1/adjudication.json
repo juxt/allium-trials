@@ -1,0 +1,19 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Fee class chosen by `currency(p) != home` instead of the account's currency; a payment in the account's own currency (not home) is charged the foreign fee, breaking domestic-pays-at-most-domestic-fee.",
+      "judgement": "planted",
+      "replay": "Currencies c1=home, c2. Account a1 has ccy c2, cap 2, domestic-fee 1, foreign-fee 2. Payment p1 from a1 in c2, cost 1. quote: c2 != home, so the foreign branch gives fee 2 (cap remaining 2 >= 2). settle sends charged(p1,a1,2). Guarantee: currency(p1)==ccy(a1) implies m <= domestic-fee=1; 2 > 1, so it fails. Replays correctly.",
+      "reason": "This is the planted mechanism (wrong reference currency, home instead of the account's currency) and it breaks the keyed guarantee with a valid run."
+    },
+    {
+      "summary": "Same wrong reference currency; a payment in home currency but different from the account's currency is charged the domestic fee, breaking foreign-pays-at-most-foreign-fee.",
+      "judgement": "planted",
+      "replay": "Currencies c1=home, c2. Account a1 has ccy c2, cap 2, domestic-fee 2, foreign-fee 1. Payment p1 in c1, cost 1. quote: c1 == home, so the domestic branch gives fee 2 (remaining cap 2 >= 2). settle sends charged(p1,a1,2). Guarantee: currency(p1) != ccy(a1) implies m <= foreign-fee=1; 2 > 1, so it fails. Replays correctly.",
+      "reason": "The same planted defect breaks the sibling guarantee. It is a valid run, and the same mechanism as the key's, so it counts as planted."
+    }
+  ],
+  "cost_usd": 0.0282789,
+  "tries": 1
+}

@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "issue-last sends the closing with issued(l) before incrementing, so the closing count is one short of the instalments issued (count-matches violated).",
+      "judgement": "planted",
+      "replay": "Principal 1, payment 1: issue-last fires (outstanding 1 <= payment 1, stage open). It sends scheduled(L, 0), then issued becomes 1 and due(L,1,1) is sent. Instalments for L number 1, closing count is 0, so count-matches fails.",
+      "reason": "Matches the key: the closing is sent before issued is incremented, due to in-order effects. The reviewer's run (principal 5, payment 5) replays the same way, and the longer example (principal 10, payment 4) gives count 2 against 3 instalments."
+    }
+  ],
+  "cost_usd": 0.0208589,
+  "tries": 1
+}

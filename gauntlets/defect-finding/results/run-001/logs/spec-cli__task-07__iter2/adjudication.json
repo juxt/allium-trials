@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "count-matches broken: issue-last sends the closing with issued(l) before incrementing, so the closing count is one too low (0 for a single-instalment loan).",
+      "judgement": "planted",
+      "replay": "Loan l, principal 1, payment 1. Step 1: issue-last fires (stage open, outstanding 1 <= payment 1). It sends scheduled(l, 0) first, then increments issued to 1 and sends due(l, 1, 1). The closing has count 0 but there is 1 instalment for l, so count-matches fails.",
+      "reason": "Matches the planted mechanism (order of effects in issue-last); the run replays correctly under in-order effects and names count-matches."
+    }
+  ],
+  "cost_usd": 0.0208929,
+  "tries": 1
+}

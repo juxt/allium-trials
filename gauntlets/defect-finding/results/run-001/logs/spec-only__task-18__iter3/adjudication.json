@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Interest is allocated before fees in Servicer.apply, so interest can be paid while fees are still owed, breaking in-order.",
+      "judgement": "planted",
+      "replay": "Take loan L with fees 1, interest 1, principal 1 (the key uses principal 0, which gives the same result), and repayment R of 1. In apply(R), left=1 >= interest-due=1, so to-interest=1 and left=0. Then left=0 < fees-due=1, so to-fees=0. Principal and credit are 0. The guard fees-due>=0, interest-due>=1, principal-due>=0 holds, so the allocation is sent as allocated(R,L,0,1,0,0). For that allocation x.interest>0, but fees-paid before it (0) + x.fees (0) = 0, which is not fees-owed (1). in-order is violated.",
+      "reason": "The run replays exactly against the spec and matches the key's mechanism (interest taken before fees) and the key's guarantee (in-order)."
+    }
+  ],
+  "cost_usd": 0.027992899999999998,
+  "tries": 1
+}

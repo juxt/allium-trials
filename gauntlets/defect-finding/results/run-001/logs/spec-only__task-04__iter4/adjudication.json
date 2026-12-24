@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Two payments from one account are quoted before either settles, so both are priced against the full cap headroom. Together their fees exceed the cap, which breaks fees-within-cap.",
+      "judgement": "planted",
+      "replay": "Take cap 5, domestic fee 3, two domestic payments p1 and p2 from account A. Quote p1: used is 0, headroom 5 >= 3, so fee(p1)=3. Quote p2: used is still 0, so fee(p2)=3. Settle p1: charged 3, used=3. Settle p2: charged 3, used=6. fees-paid = 6 > cap 5, so fees-within-cap fails. Each step's guard is satisfied, and settle has no check or clamp.",
+      "reason": "This is the planted mechanism: used is updated at settle rather than quote, so the check and the update are split. The run is valid under the specification and matches the key's run with different numbers. The reviewer's suggested fix is also sensible."
+    }
+  ],
+  "cost_usd": 0.0238629,
+  "tries": 1
+}

@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Per-loan `left` is never reset, so the credit from an earlier repayment is added into the next repayment's allocation, which breaks whole-amount-allocated.",
+      "judgement": "planted",
+      "replay": "Loan L has fees 0, interest 0 and principal 1. r1 has amount 2 and r2 has amount 1, both on L. Apply r1: left=2, to-fees=0, to-interest=0, to-principal=1, left=1, credit=1, which sums to 2 and is fine. Principal-due becomes 0. Apply r2: left=1+1=2, all three buckets get 0, credit=left=2. The allocation sums to 2 but amount(r2)=1, so whole-amount-allocated fails.",
+      "reason": "Replaying the steps against the spec gives the same result. `left` persists per loan, and the leftover from r1 inflates r2's credit. This is the planted mechanism: an earlier repayment's credit is counted again in the next allocation, with two repayments on one loan."
+    }
+  ],
+  "cost_usd": 0.030556899999999998,
+  "tries": 1
+}

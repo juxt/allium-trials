@@ -1,0 +1,54 @@
+
+-- The scheduler. It keeps each account's attempts in its runbook. It gives a job to the primary with a lease. A
+-- finished job cancels its lease, so a lease that runs out belongs to a job still running, and the job goes to the
+-- standby, up to `most-attempts` attempts in all.
+component Scheduler(
+  to-primary     : Outgoing(Job),
+  to-standby     : Outgoing(Job),
+  from-primary   : Incoming(Result),
+  from-standby   : Incoming(Result),
+  lease          : Timeout(Account),
+  runbook        : RecordStore,
+  most-attempts  : Natural,
+  reports        : Outgoing(Report))
+  satisfies Crashable
+
+  state runbook.run(a : Account)     : Progress     := idle
+  state runbook.attempt(a : Account) : Natural := 0
+
+  action start
+    a -> when run(a) == idle
+         then to-primary.send(job(a, 1))
+              lease.set(a)
+              run(a) := running
+              attempt(a) := 1
+         end
+  end
+
+  on from-primary.receive
+    result(a, _) -> run(a) := done
+                    lease.cancel(a)
+                    reports.send(posted(a))
+  end
+
+  on from-standby.receive
+    result(a, _) -> run(a) := done
+                    lease.cancel(a)
+                    reports.send(posted(a))
+  end
+
+  on lease.fires
+    a ->
+      match attempt(a) < most-attempts
+        true  -> to-standby.send(job(a, attempt(a) + 1))
+                 lease.set(a)
+                 attempt(a) := attempt(a) + 1
+        false -> run(a) := abandoned
+                 reports.send(gave-up(a))
+      end
+  end
+
+  on crash
+    () -> ()
+  end
+end

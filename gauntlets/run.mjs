@@ -97,6 +97,12 @@ const readJSON = (p) => JSON.parse(readText(p));
 
 // ---- resolve config + overrides ----
 const cfg = readJSON(path.join(ROOT, "gauntlet.config.json"));
+// A gauntlet of another kind brings its own loop (gauntlets/lib/<kind>.mjs); requirements-capture is the default.
+if (cfg.kind === "defect-finding") {
+  const { runDefectFinding } = await import("./lib/defect-finding.mjs");
+  await runDefectFinding({ ROOT, name, cfg, argv });
+  process.exit(0);
+}
 const ex = cfg.execution || {};
 const mode = opt("mode", ex.mode || "parallel");
 const iterations = Number(opt("iterations", ex.iterations || 3));

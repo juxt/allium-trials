@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "A sender process restart resets the Memory-backed next-seq to 0 while the journal survives. The next transfer reuses seq 0, the receiver treats it as a duplicate and only acks, and the sender completes the transfer without a credit.",
+      "judgement": "planted",
+      "replay": "1. initiate t1: seq 0 is sent, next-seq becomes 1. 2. The receiver handles credit(t1,0): seen(0) is set, credited(t1) is emitted, and the ack is sent. 3. The sender takes the ack and emits completed(t1). 4. counter.process-restarts sets next-seq to 0, while the journal keeps step(t1)=done. 5. initiate t2: step(t2) is idle, so credit(t2,0) is sent. 6. The receiver finds seen(0) true, so it sends only acked(t2,0) and no credited(t2). 7. The sender takes the ack, step(t2) is waiting, so it emits completed(t2). completions then holds t2 with no credit for t2, which violates completed-only-if-credited.",
+      "reason": "The run is valid under the specification. The ledger is a TransactionalStore and survives, and the journal survives the restart, so initiate(t2) is enabled. The ordering differs slightly from the key, which has t1's ack taken after the restart, but the mechanism is the same: the volatile counter is reset and a sequence number is reused. The guarantee broken is the one in the key."
+    }
+  ],
+  "cost_usd": 0.0322089,
+  "tries": 1
+}

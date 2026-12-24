@@ -1,0 +1,38 @@
+
+-- The ledger. It books an account's interest the first time a posting for it arrives, and confirms every posting it
+-- receives, booked or not, to the worker that sent it.
+component Ledger(
+  from-primary : Incoming(Posting),
+  from-standby : Incoming(Posting),
+  to-primary   : Outgoing(Confirmed),
+  to-standby   : Outgoing(Confirmed),
+  book         : RecordStore,
+  postings     : Outgoing(Posting))
+  satisfies Crashable
+
+  state book.booked(a : Account) : Boolean := false
+
+  on from-primary.receive
+    posting(a, n, m) ->
+      match booked(a)
+        true  -> to-primary.send(confirmed(a, n))
+        false -> booked(a) := true
+                 postings.send(posting(a, n, m))
+                 to-primary.send(confirmed(a, n))
+      end
+  end
+
+  on from-standby.receive
+    posting(a, n, m) ->
+      match booked(a)
+        true  -> to-standby.send(confirmed(a, n))
+        false -> booked(a) := true
+                 postings.send(posting(a, n, m))
+                 to-standby.send(confirmed(a, n))
+      end
+  end
+
+  on crash
+    () -> ()
+  end
+end

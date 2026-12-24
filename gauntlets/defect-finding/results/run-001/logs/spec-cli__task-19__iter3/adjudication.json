@@ -1,0 +1,19 @@
+{
+  "planted": "n/a",
+  "findings": [
+    {
+      "summary": "whole-amount-allocated breaks because apply reads start-of-step state, so left(r) is never reduced and credit equals the full amount",
+      "judgement": "false alarm",
+      "replay": "Loan fees-owed=1, interest-owed=0, principal-owed=0; Repayment amount=1. Run apply(r) with effects in order. to-fees := min(left, fees-due) = 1. left := 1-1 = 0. to-interest := 0 and to-principal := 0, with left unchanged. to-credit := 0. The sent allocation is fees=1, interest=0, principal=0, credit=0, and the sum is 1 = amount.",
+      "reason": "The finding depends on effects reading start-of-step state. The stated semantics say effects within a step happen in order, so later effects see earlier writes. Under that semantics left(r) is reduced correctly and the guarantee holds."
+    },
+    {
+      "summary": "no-bucket-overpaid (and in-order) breaks because the dues are decremented by 0 under start-of-step reads, so two repayments both pay the same fees",
+      "judgement": "false alarm",
+      "replay": "Loan fees-owed=1; r1 and r2 each amount 1. apply(r1) sends fees=1 and then sets fees-due to 0. apply(r2) sees fees-due=0 and sends fees=0, with credit or principal handled by the later buckets. fees-paid stays at 1, which is <= fees-owed.",
+      "reason": "With in-order effects, to-fees(r) holds its computed value when the final match runs, so the dues are lowered by the correct amounts. Sending the allocation before the dues update does not matter, because the event fields are per-repayment values that the dues update does not touch. The claimed overpayment cannot happen."
+    }
+  ],
+  "cost_usd": 0.030732899999999997,
+  "tries": 1
+}

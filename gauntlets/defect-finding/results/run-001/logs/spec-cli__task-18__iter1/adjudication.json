@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "apply computes interest before fees, so interest is paid while fees are still owed, breaking in-order.",
+      "judgement": "planted",
+      "replay": "Loan with fees-owed 1, interest-owed 1, principal-owed 0, and a repayment of 1. In apply, left(r)=1 >= interest-due=1, so to-interest=1 and left=0. Then left(0) >= fees-due(1) is false, so to-fees=left=0. Principal is 0 and credit is 0. The final check passes and the servicer sends allocated(R, L, 0, 1, 0, 0). For that event x.interest>0 but fees-paid before x + x.fees = 0, which is not fees-owed = 1, so in-order fails.",
+      "reason": "The replay matches the key: the planted change takes interest before fees, and the run is valid under the spec and violates in-order."
+    }
+  ],
+  "cost_usd": 0.027030899999999997,
+  "tries": 1
+}

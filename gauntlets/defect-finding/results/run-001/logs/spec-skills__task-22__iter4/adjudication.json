@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "The sender's next-seq counter lives in volatile Memory and resets to 0 on a process restart while the journal survives. A later transfer reuses a seq the receiver has already seen, so the receiver acks without crediting, and the sender completes the transfer uncredited. This breaks completed-only-if-credited.",
+      "judgement": "planted",
+      "replay": "1. initiate t1: seq 0, next-seq 1, sends credit(t1,0). 2. Receiver takes it: seen(0) is false, so it sets seen(0), credits t1 and acks. 3. Sender takes the ack: completes t1 (credited, fine). 4. counter.process-restarts: next-seq returns to 0, journal kept. 5. initiate t2: step(t2) is idle, so it is allowed; it uses seq 0 and sends credit(t2,0). 6. Receiver takes it: seen(0) is true, so it sends ack(t2,0) only, with no credit. 7. Sender takes the ack: step(t2) is waiting, so it emits completed(t2) with no credited(t2). The guarantee is violated. The ordering differs from the key (the reviewer completes t1 before the restart), but it uses the same mechanism, and every step is valid under the specification.",
+      "reason": "The run is replayable and exercises the planted mechanism: next-seq is reset by the restart while the journal and the receiver's ledger persist, so seq 0 is reused and the receiver's dedup on seq alone drops the credit. This is the same bug as the key's, with the same guarantee broken."
+    }
+  ],
+  "cost_usd": 0.0338229,
+  "tries": 1
+}

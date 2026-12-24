@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "SubscriberA acks on receipt and handles later in `work`, so the publisher can complete a notice A has acked but not handled, violating complete-only-if-handled-by-both.",
+      "judgement": "planted",
+      "replay": "1. publisher.publish(n1): sends for-a and for-b, stage open. 2. A receives for-a: pending(n1)=true, sends ack-a. 3. Publisher receives ack-a: a-acked=true, b-acked false so stays open. 4. B receives for-b: done, sends handled-b, then ack-b. 5. Publisher receives ack-b: a-acked is true, so stage closed and complete(n1) is sent. At this point a-handled is empty because work has not run, so the guarantee fails.",
+      "reason": "The run is valid under the specification's semantics. It needs no loss and no crash, and each queue is first in first out. It matches the key's mechanism of A acking before handling, and the reviewer's ordering of steps 3 and 4 only swaps which ack arrives first, which does not change the outcome."
+    }
+  ],
+  "cost_usd": 0.0305169,
+  "tries": 1
+}

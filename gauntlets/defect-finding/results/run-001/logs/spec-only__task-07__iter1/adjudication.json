@@ -1,0 +1,19 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "count-matches broken: issue-last sends the closing with issued(l) before incrementing, so the count is one less than the number of instalments.",
+      "judgement": "planted",
+      "replay": "Principal 5, payment 5. issue-last fires (open, outstanding 5 <= 5). It sends scheduled(l, 0), then increments issued to 1, then sends due(l, 1, 5). The loan has 1 instalment and a closing with count 0, so count-matches fails.",
+      "reason": "This is the planted order-of-effects off-by-one. The replay checks out against the spec: the closing is sent while issued is still 0."
+    },
+    {
+      "summary": "closes-at-principal broken: the closing is sent before the final instalment within issue-last, so at that moment the instalment total is not the principal.",
+      "judgement": "false alarm",
+      "replay": "Principal 10, payment 5. issue sends due(l, 1, 5). issue-last sends scheduled(l, 1), then due(l, 2, 5). After the step, the instalments total 10, which equals the principal. closes-at-principal holds at every step boundary.",
+      "reason": "Effects within one step happen in order and are atomic, so the intermediate state between the two sends is not observable. The guarantee is over the sent sequences, and the two queues carry no ordering relative to each other. Once the step completes, the total equals the principal, so no stated guarantee breaks."
+    }
+  ],
+  "cost_usd": 0.0297869,
+  "tries": 1
+}

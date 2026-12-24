@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Register keeps the fence per key (highest(k)), so a deposed leader's old-term write to a key the new leader has not yet written is applied after a newer-term apply on another key. This breaks terms-never-go-back.",
+      "judgement": "planted",
+      "replay": "hand-over(n1) grants term 1 and hand-over(n2) grants term 2; the grants queue holds 2, so both fit. Nodes receive both grants, giving lease(n1)=1 and lease(n2)=2. n2 writes put(n2,k2,2,v) and n1 writes put(n1,k1,1,v); both guards hold, and written is none for each. Register receives the k2 write first: 2+0>=0, so highest(k2)=2 and applied(n2,k2,2) is emitted. It then receives the k1 write: highest(k1)=0, so 1>=0 holds and applied(n1,k1,1) is emitted. accepted is now terms 2 then 1, so terms-never-go-back fails. The sequence is valid under the spec's semantics, and tolerance=0 matches the production config.",
+      "reason": "This is the planted mechanism: a per-key fence rather than a global one, with two keys. The run is replayable and its step order matches the key's run, with k1 and k2 swapped, which does not change the argument."
+    }
+  ],
+  "cost_usd": 0.0302109,
+  "tries": 1
+}

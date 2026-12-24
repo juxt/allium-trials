@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "SubscriberA acks on receipt and handles later in `work`, so the publisher can complete a notice A has acknowledged but not yet handled, breaking complete-only-if-handled-by-both.",
+      "judgement": "planted",
+      "replay": "publish m sends for-a and for-b, stage open. A receives for-a(m): pending true, sends ack-a(m), no handled-a yet. B receives for-b(m): sends handled-b(m), then ack-b(m). Publisher receives ack-a: a-acked true, b-acked false. Publisher receives ack-b: b-acked true, a-acked true, so stage closed and complete(m) is sent. A's work(m) has not run, so completes holds complete(m) while a-handled has no handled-a(m). The guarantee fails.",
+      "reason": "This matches the key run exactly. The ack/handle ordering in SubscriberA is the planted race, and the action `work` is not forced to run before the ack is consumed. The run needs no loss or crash."
+    }
+  ],
+  "cost_usd": 0.0305529,
+  "tries": 1
+}

@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "When outstanding equals payment, issue (guard >=) and issue-last (guard <=) are both enabled. Issuing a regular instalment leaves stage open with outstanding 0, so issue-last then sends a zero instalment, violating no-empty-instalment.",
+      "judgement": "planted",
+      "replay": "Principal 1, payment 1: issue fires (1>=1), sends due(l,1,1), outstanding 0, stage open. issue-last then fires (open, 0<=1), sends due(l,2,0). Instalment with m=0 violates no-empty-instalment. The reviewer's principal=2 trace also replays: two issues, then issue-last sends due(l,3,0).",
+      "reason": "This matches the planted mechanism, the non-strict guard on issue (>=). The boundary overlap is replayable against the spec, and the reviewer names the right guarantee and gives a valid step sequence."
+    }
+  ],
+  "cost_usd": 0.0226509,
+  "tries": 1
+}

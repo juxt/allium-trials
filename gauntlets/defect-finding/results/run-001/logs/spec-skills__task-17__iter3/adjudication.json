@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "With tolerance := 1, Register accepts a write one term behind the highest, so applied terms go 2 then 1 and terms-never-go-back fails.",
+      "judgement": "planted",
+      "replay": "hand-over(n1) sends granted(n1,1); hand-over(n2) sends granted(n2,2), and the grants queue (capacity 2) holds both. Nodes receive both grants, so lease(n1)=1 and lease(n2)=2. write(n2,k1,2,v) is sent first, then write(n1,k1,1,v), and both guards hold. The writes queue is FIFO, so the register receives term 2 first: 2+1>=0, so it applies it and sets highest=2. It then receives term 1: 1+1>=2, so it applies it and sets highest=1. The applied sequence is term 2 then term 1, which violates terms-never-go-back.",
+      "reason": "The run is valid under the specification's semantics and uses the planted mechanism, the tolerance slack in the register's acceptance check. It matches the key's run."
+    }
+  ],
+  "cost_usd": 0.0286729,
+  "tries": 1
+}

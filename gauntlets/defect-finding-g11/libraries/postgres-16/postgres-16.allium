@@ -1,0 +1,227 @@
+-- allium: 4
+-- LIBRARY postgres-16, version 1 (2026-12-24, G11): a PostgreSQL 16 table of `Key` to `Value`, used through two
+-- connections, each running one transaction at a time, at REPEATABLE READ or SERIALIZABLE. Names are working names
+-- (provisional), as `Kafka-3-7-1-reference` was.
+-- source: https://www.postgresql.org/docs/16/transaction-iso.html (13.2.2 Repeatable Read Isolation Level: "prevents
+--         all of the phenomena described in Table 13.1 except for serialization anomalies"; 13.2.3 Serializable
+--         Isolation Level: the two-class SUM example, where "if either transaction were running at the Repeatable Read
+--         isolation level, both would be allowed to commit")
+-- source: https://wiki.postgresql.org/wiki/SSI (write skew)
+--
+-- What it does. A transaction sees the table as it was when it began (its snapshot), with its own writes on top. At
+-- REPEATABLE READ, a transaction that writes a key another transaction wrote and committed since it began is rolled back
+-- ("could not serialize access due to concurrent update"); two transactions that read each other's keys and write
+-- different keys both commit, which is write skew. At SERIALIZABLE, a transaction is also rolled back when a key it read
+-- was written and committed by another transaction since it began.
+--
+-- Simplifications, each stated:
+-- - The snapshot is taken at `begin`. PostgreSQL takes it at the transaction's first statement; nothing is read between
+--   the two here.
+-- - A write-write conflict is found at `commit`. PostgreSQL finds it at the second UPDATE (waiting first if the other
+--   transaction has not committed); either way the second transaction is rolled back and the first commits. A commit
+--   takes two steps here: the server takes the `commit`, then the commit goes through or is rolled back.
+-- - SERIALIZABLE is modelled by checking, at commit, every key the transaction read or wrote (backward validation).
+--   This rolls back at least as often as PostgreSQL's SSI and admits only serializable runs, so a design safe in every
+--   serial order is safe here. It may roll back runs that PostgreSQL would commit.
+-- - The server does not crash and loses nothing committed (synchronous commit, no failover).
+
+library postgres-16
+
+type Level      = repeatable-read | serializable
+type Connection = first | second
+
+type Statement(Key : Type, Value : Type) = begin | read(k : Key) | write(k : Key, v : Value) | commit
+type Reply(Key : Type, Value : Type)     = began | value-of(k : Key, v : Value) | wrote(k : Key) | committed
+                                         | rolled-back
+
+-- The server: a table and two connections. A statement on a connection with no open transaction other than `begin` is
+-- answered `rolled-back`.
+component Postgres-16-reference(
+  Key           : Type,
+  Value         : Type,
+  start         : Key -> Value,
+  level         : Level,
+  first-in      : Incoming(Statement(Key, Value)),
+  first-out     : Outgoing(Reply(Key, Value)),
+  second-in     : Incoming(Statement(Key, Value)),
+  second-out    : Outgoing(Reply(Key, Value)))
+
+  state value(k : Key)                      : Value    := start(k)
+  state open(c : Connection)                : Boolean  := false
+  state committing(c : Connection)          : Boolean  := false
+  state seen(c : Connection, k : Key)       : Value    := start(k)
+  state pending(c : Connection, k : Key)    : Value?   := none
+  state read-as(c : Connection, k : Key)    : Value?   := none
+  state stale(c : Connection, k : Key)      : Boolean  := false
+  state doom(c : Connection, k : Key)       : Boolean  := false
+
+  on first-in.receive
+    s -> match s
+           begin       -> open(first) := true
+                          committing(first) := false
+                          Key |> iter(k -> seen(first, k) := value(k), _)
+                          Key |> iter(k -> pending(first, k) := none, _)
+                          Key |> iter(k -> read-as(first, k) := none, _)
+                          Key |> iter(k -> stale(first, k) := false, _)
+                          Key |> iter(k -> doom(first, k) := false, _)
+                          first-out.send(began)
+           read(k)     ->
+             match open(first) == true and committing(first) == false
+               true  -> match level == serializable and stale(first, k) == true
+                          true  -> doom(first, k) := true
+                          false -> ()
+                        end
+                        match pending(first, k)
+                          some(v) -> read-as(first, k) := some(v)
+                                     first-out.send(value-of(k, v))
+                          none    -> read-as(first, k) := some(seen(first, k))
+                                     first-out.send(value-of(k, seen(first, k)))
+                        end
+               false -> first-out.send(rolled-back)
+             end
+           write(k, v) ->
+             match open(first) == true and committing(first) == false
+               true  -> pending(first, k) := some(v)
+                        match stale(first, k) == true
+                          true  -> doom(first, k) := true
+                          false -> ()
+                        end
+                        first-out.send(wrote(k))
+               false -> first-out.send(rolled-back)
+             end
+           commit      ->
+             match open(first) == true and committing(first) == false
+               true  -> committing(first) := true
+               false -> first-out.send(rolled-back)
+             end
+         end
+  end
+
+  -- The commit on the first connection succeeds: its writes become the table's, and an open transaction on the other
+  -- connection that wrote (or, at SERIALIZABLE, read) one of those keys can no longer commit.
+  action first-commits
+    () -> when committing(first) == true and Key |> all(k -> doom(first, k) == false, _)
+          then Key |> iter(k -> value(k) := match pending(first, k)
+                                              some(v) -> v
+                                              none    -> value(k)
+                                            end, _)
+               Key |> iter(k -> stale(second, k) := match pending(first, k)
+                                                       some(_) -> true
+                                                       none    -> stale(second, k)
+                                                     end, _)
+               Key |> iter(k -> doom(second, k) := match pending(first, k)
+                                                      some(_) ->
+                                                        match pending(second, k)
+                                                          some(_) -> true
+                                                          none    ->
+                                                            match read-as(second, k)
+                                                              some(_) ->
+                                                                match level == serializable
+                                                                  true  -> true
+                                                                  false -> doom(second, k)
+                                                                end
+                                                              none    -> doom(second, k)
+                                                            end
+                                                        end
+                                                      none    -> doom(second, k)
+                                                    end, _)
+               open(first) := false
+               committing(first) := false
+               first-out.send(committed)
+          end
+  end
+
+  -- The commit on the first connection fails: "could not serialize access", and nothing it wrote is kept.
+  action first-rolls-back
+    () -> when committing(first) == true and not(Key |> all(k -> doom(first, k) == false, _))
+          then open(first) := false
+               committing(first) := false
+               first-out.send(rolled-back)
+          end
+  end
+
+  on second-in.receive
+    s -> match s
+           begin       -> open(second) := true
+                          committing(second) := false
+                          Key |> iter(k -> seen(second, k) := value(k), _)
+                          Key |> iter(k -> pending(second, k) := none, _)
+                          Key |> iter(k -> read-as(second, k) := none, _)
+                          Key |> iter(k -> stale(second, k) := false, _)
+                          Key |> iter(k -> doom(second, k) := false, _)
+                          second-out.send(began)
+           read(k)     ->
+             match open(second) == true and committing(second) == false
+               true  -> match level == serializable and stale(second, k) == true
+                          true  -> doom(second, k) := true
+                          false -> ()
+                        end
+                        match pending(second, k)
+                          some(v) -> read-as(second, k) := some(v)
+                                     second-out.send(value-of(k, v))
+                          none    -> read-as(second, k) := some(seen(second, k))
+                                     second-out.send(value-of(k, seen(second, k)))
+                        end
+               false -> second-out.send(rolled-back)
+             end
+           write(k, v) ->
+             match open(second) == true and committing(second) == false
+               true  -> pending(second, k) := some(v)
+                        match stale(second, k) == true
+                          true  -> doom(second, k) := true
+                          false -> ()
+                        end
+                        second-out.send(wrote(k))
+               false -> second-out.send(rolled-back)
+             end
+           commit      ->
+             match open(second) == true and committing(second) == false
+               true  -> committing(second) := true
+               false -> second-out.send(rolled-back)
+             end
+         end
+  end
+
+  -- The commit on the second connection succeeds: its writes become the table's, and an open transaction on the other
+  -- connection that wrote (or, at SERIALIZABLE, read) one of those keys can no longer commit.
+  action second-commits
+    () -> when committing(second) == true and Key |> all(k -> doom(second, k) == false, _)
+          then Key |> iter(k -> value(k) := match pending(second, k)
+                                              some(v) -> v
+                                              none    -> value(k)
+                                            end, _)
+               Key |> iter(k -> stale(first, k) := match pending(second, k)
+                                                       some(_) -> true
+                                                       none    -> stale(first, k)
+                                                     end, _)
+               Key |> iter(k -> doom(first, k) := match pending(second, k)
+                                                      some(_) ->
+                                                        match pending(first, k)
+                                                          some(_) -> true
+                                                          none    ->
+                                                            match read-as(first, k)
+                                                              some(_) ->
+                                                                match level == serializable
+                                                                  true  -> true
+                                                                  false -> doom(first, k)
+                                                                end
+                                                              none    -> doom(first, k)
+                                                            end
+                                                        end
+                                                      none    -> doom(first, k)
+                                                    end, _)
+               open(second) := false
+               committing(second) := false
+               second-out.send(committed)
+          end
+  end
+
+  -- The commit on the second connection fails: "could not serialize access", and nothing it wrote is kept.
+  action second-rolls-back
+    () -> when committing(second) == true and not(Key |> all(k -> doom(second, k) == false, _))
+          then open(second) := false
+               committing(second) := false
+               second-out.send(rolled-back)
+          end
+  end
+end

@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "With tolerance := 1 the Register applies a write one term behind highest, so applied terms go 2 then 1, breaking terms-never-go-back.",
+      "judgement": "planted",
+      "replay": "hand-over(n1) sends granted(n1,1); hand-over(n2) sends granted(n2,2); nodes receive both, so lease(n1)=1 and lease(n2)=2; write(n2,k,2,v) and write(n1,k,1,v) are sent. Register receives term 2: 2+1>=0, applies, highest=2. Register receives term 1: 1+1>=2 is true, applies, highest=1. The accepted sequence is [2,1], so terms-never-go-back fails. Grants are bounded(2), which fits two grants. The queue is FIFO and no loss or crash is needed.",
+      "reason": "This matches the key: production tolerance := 1 lets a write one term behind the highest be applied. The step sequence replays against the specification and exercises the planted mechanism."
+    }
+  ],
+  "cost_usd": 0.0265449,
+  "tries": 1
+}

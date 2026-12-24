@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "SubscriberB keeps only `last`, so a resent older notice that arrives after a newer one is handled a second time, breaking b-handles-once.",
+      "judgement": "planted",
+      "replay": "1. publish m1: for-b(m1) is sent, the timer is set, and sends(m1)=1. 2. publish m2: for-b(m2) is sent. 3. B takes for-b(m1): last is none, so it handles m1 and sets last=m1. 4. B takes for-b(m2): last=m1, so it handles m2 and sets last=m2. 5. The m1 ack is lost on back-b (one loss allowed), or simply not yet taken. The timer for m1 fires with stage open and sends=1<3, and b-acked(m1) is false, so for-b(m1) is resent. Queue capacity of 4 is not exceeded. 6. B takes for-b(m1): last=m2, which is not some(m1), so B emits handled-b(m1) again. b-handled then has two m1 events, so b-handles-once fails.",
+      "reason": "The run is valid under the specification's semantics. It matches the key's mechanism (last-only dedup, a resend after a later notice). The ack loss in the reviewer's step 5 is not needed, but it is permitted and does no harm."
+    }
+  ],
+  "cost_usd": 0.032642899999999996,
+  "tries": 1
+}

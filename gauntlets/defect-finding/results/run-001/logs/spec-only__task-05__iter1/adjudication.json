@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "On give-up path (sends exhausted) the sender emits completed(t) alongside unresolved(t), so completion is reported without a credit.",
+      "judgement": "planted",
+      "replay": "initiate t: debit, credit(t,0) sent, sends=1, timer set. Receiver machine crashes (at-most 1, not Recoverable) so it never processes the instruction. Timer fires: 1<3 resend (sends=2); fires: resend (sends=3); fires: 3<3 false, so step:=done, completed(t) sent, unresolved(t) sent. credits.sent has no credit for t, so completed-only-if-credited fails.",
+      "reason": "This matches the key's mechanism: a timeout is taken as success. The reviewer's crash-based run is valid under the dials (receiver crash allowed, no recovery). The key notes a lost instruction is not even needed, and the reviewer's run reaches the same final state. The fix (drop completed on the give-up path) is correct."
+    }
+  ],
+  "cost_usd": 0.0283789,
+  "tries": 1
+}

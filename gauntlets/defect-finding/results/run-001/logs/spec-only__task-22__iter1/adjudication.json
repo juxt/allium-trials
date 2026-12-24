@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "completed-only-if-credited breaks after a sender restart: the volatile next-seq resets to 0 while the journal and the receiver's seen(seq) ledger survive, so t2 reuses seq 0 and is acked without a credit.",
+      "judgement": "planted",
+      "replay": "1. initiate t1: debit, send credit(t1,0), next-seq=1, step(t1)=waiting. 2. Receiver takes it: seen(0)=false, so it sets seen(0), sends credited(t1) and acked(t1,0). 3. Sender takes the ack and completes t1. 4. Sender machine crashes and restarts (at-most(1), restart unknown). Memory counter empties, so next-seq=0, while the journal keeps step(t1)=done. 5. initiate t2: step(t2)==idle, so it sends credit(t2,0). 6. Receiver finds seen(0)=true and sends acked(t2,0) only, with no credit. 7. Sender takes the ack with step(t2)=waiting and sends completed(t2). Result: completions has t2 and credits has no t2.",
+      "reason": "This is the planted mechanism: next-seq is in Memory while the journal and the receiver's seen persist, so a restart makes a sequence number get reused. It breaks completed-only-if-credited. The run differs slightly from the key, which restarts while t1 is in flight, but the cause and the broken guarantee are the same. The one dependency is that the sender is actually restarted after the crash. The spec's restart := unknown and the Memory store point that way, and the reviewer states the assumption."
+    }
+  ],
+  "cost_usd": 0.0372549,
+  "tries": 1
+}

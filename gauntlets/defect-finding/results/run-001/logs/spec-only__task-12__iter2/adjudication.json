@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Servicer.apply never reduces fees-due, so a later repayment on the same loan pays the fees again and no-bucket-overpaid fails.",
+      "judgement": "planted",
+      "replay": "Loan with fees-owed 1, interest-owed 1, principal-owed 0. R1 of amount 1: to-fees = 1, left = 0, to-interest = 0, to-principal = 0. The final match guard holds, so interest-due and principal-due are reduced, but fees-due stays 1. R2 of amount 1: left 1 >= fees-due 1, so to-fees = 1. Total fees-paid is 2 > fees-owed 1.",
+      "reason": "The final match updates interest-due and principal-due but omits fees-due, which is the planted missing state update. The two-repayment run matches the key and violates no-bucket-overpaid. The reviewer's second scenario (fees 1, principal 1, R1 of 1, R2 of 2) fails the same way."
+    }
+  ],
+  "cost_usd": 0.0298509,
+  "tries": 1
+}

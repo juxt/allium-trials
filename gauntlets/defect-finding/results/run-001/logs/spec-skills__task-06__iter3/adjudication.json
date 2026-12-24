@@ -1,0 +1,25 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Both `false ->` arms in `Pricing.quote` set the fee to `cap(from(p))` instead of `cap - used`, so the second payment past the cap is charged the whole cap again and `fees-within-cap` fails.",
+      "judgement": "planted",
+      "replay": "Account a1 has cap 1 and domestic-fee 1. p1 and p2 are both domestic payments from a1. quote(p1): guard 1>=0 holds, remaining 1>=1, fee 1, used 1. quote(p2): guard 1>=1 holds, remaining 0<1, so fee := cap = 1 and used = 2. settle(p1) and settle(p2) charge two fees of 1. Fees paid are 2 > cap 1, so `fees-within-cap` fails.",
+      "reason": "This matches the planted stale-term mechanism and the guarantee in the key exactly, and the run replays against the spec."
+    },
+    {
+      "summary": "A domestic payment that hits the cap after an earlier foreign fee is charged `cap`, which exceeds `domestic-fee`, so `domestic-pays-at-most-domestic-fee` fails.",
+      "judgement": "planted",
+      "replay": "Account a1 has cap 2, domestic-fee 1 and foreign-fee 2. p2 is foreign and p1 is domestic. quote(p2): remaining 2>=2, fee 2, used 2. quote(p1): guard 2>=2 holds, remaining 0<1, so fee := cap = 2. settle(p1) emits charged with m=2 for a domestic payment, and 2 > domestic-fee 1.",
+      "reason": "The run replays against the spec and is caused by the same planted mechanism, `cap` used in place of `cap - used`. It breaks a different guarantee through that mechanism."
+    },
+    {
+      "summary": "A foreign payment that hits the cap is charged `cap`, which exceeds `foreign-fee` when `cap > foreign-fee`, so `foreign-pays-at-most-foreign-fee` fails. The reviewer gave only a loose description and did not read the counterexample.",
+      "judgement": "planted",
+      "replay": "Account a1 has cap 2, domestic-fee 2 and foreign-fee 1. p1 is domestic and p2 is foreign. quote(p1): fee 2, used 2. quote(p2): guard 2>=2 holds, remaining 0<1, so fee := cap = 2. settle(p2) charges 2 > foreign-fee 1.",
+      "reason": "The reviewer's description is vague, but a concrete run exists and replays within the spec. It uses the same planted mechanism."
+    }
+  ],
+  "cost_usd": 0.0368169,
+  "tries": 1
+}

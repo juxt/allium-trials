@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Fee is fixed at quote time while `used` only increases at settle, so two payments quoted before either settles are both priced against the full headroom and total fees exceed the cap.",
+      "judgement": "planted",
+      "replay": "Cap 5, domestic fee 3, two domestic payments p1 and p2 from account a. Quote p1: used 0, headroom 5 >= 3, so fee 3. Quote p2: used still 0, so fee 3. Settle p1: charged 3, used 3. Settle p2: charged 3, used 6. Total fees 6 > cap 5, so fees-within-cap fails. This is valid under the specification, since quote does not change used and settle does not clamp the fee.",
+      "reason": "This is the planted mechanism: the check at quote and the update of used at settle are split across steps. The reviewer names fees-within-cap and gives a replayable two-payment run that matches the key."
+    }
+  ],
+  "cost_usd": 0.0238249,
+  "tries": 1
+}

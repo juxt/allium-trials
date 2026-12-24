@@ -1,0 +1,48 @@
+
+-- The payouts API. It keeps each payout's entry and the money still free in its database. A request with a key it has
+-- not seen sets the money aside and asks the bank for the transfer; a repeat gets the answer already given, once there
+-- is one.
+component PayoutsApi(
+  requests    : Incoming(Request),
+  responses   : Outgoing(Response),
+  transfers   : Outgoing(Transfer),
+  settlements : Incoming(Settled),
+  debits      : Outgoing(Debit),
+  db          : RecordStore)
+  satisfies Crashable
+
+  state db.entry(r : Payout) : Entry := new
+  state db.available         : Money := opening
+
+  on requests.receive
+    request(r, _) ->
+      match entry(r)
+        new ->
+          match available >= amount(r)
+            true  -> entry(r) := in-flight
+                     available := available - amount(r)
+                     transfers.send(transfer(r, amount(r)))
+            false -> entry(r) := done-refused
+                     responses.send(refused(r))
+          end
+        -- The bank has not reported yet: the answer goes out when it does.
+        in-flight    -> ()
+        done-paid    -> responses.send(paid(r))
+        done-refused -> responses.send(refused(r))
+      end
+  end
+
+  on settlements.receive
+    settled(r) ->
+      match entry(r)
+        in-flight -> entry(r) := done-paid
+                     debits.send(debited(r, amount(r)))
+                     responses.send(paid(r))
+        _         -> ()
+      end
+  end
+
+  on crash
+    () -> ()
+  end
+end

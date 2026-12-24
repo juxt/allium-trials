@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Give-up branch of timer.fires sends completed(t) alongside unresolved(t), so a timeout is reported as completion without any credit, breaking completed-only-if-credited.",
+      "judgement": "planted",
+      "replay": "1. initiate t: debit sent, credit(t,0) queued, sends=1, timer set. 2. timer fires: 1<3, resend, sends=2. 3. timer fires: resend, sends=3. 4. timer fires: 3<3 false, so step=done, completed(t) sent and unresolved(t) sent. The receiver never ran, so credits is empty while completions has completed(t). The guarantee fails.",
+      "reason": "This matches the key exactly: the same mechanism (timeout taken as success), the same guarantee, and the same four-step run. The run replays against the specification without needing loss or a crash."
+    }
+  ],
+  "cost_usd": 0.0273669,
+  "tries": 1
+}

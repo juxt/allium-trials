@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Duplicate acks from one subscriber (A) both increment the shared acks(m) counter, completing the notice at 2 although B never handled it, breaking complete-only-if-handled-by-both.",
+      "judgement": "planted",
+      "replay": "1. publish n1: sends for-a and for-b, stage open, sends=1. 2. timer fires: resend to both, sends=2; to-a holds two for-a(n1). 3. A takes the first copy: done false, so it handles and sends ack-a. 4. Publisher takes ack-a: acks=1. 5. A takes the second copy: done true, sends ack-a again. 6. Publisher takes the second ack-a: acks=2, stage closed, complete(n1) sent. B has handled nothing (its copy is still in the queue), so the guarantee fails. Every step is possible under the specification, with no loss needed.",
+      "reason": "This matches the key's mechanism: a single counter replaces the per-subscriber flags, and duplicate acks from one subscriber count twice. The run replays correctly and breaks the named guarantee."
+    }
+  ],
+  "cost_usd": 0.0294829,
+  "tries": 1
+}

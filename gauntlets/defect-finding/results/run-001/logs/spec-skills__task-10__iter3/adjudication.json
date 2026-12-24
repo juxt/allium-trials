@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "SubscriberB dedups with a single `last` slot, so a resent older notice arriving after a newer one is handled a second time, breaking b-handles-once.",
+      "judgement": "planted",
+      "replay": "publish(n1) puts for-b(n1) in to-b. publish(n2) puts for-b(n2) in to-b. timer.fires(n1) can fire at any time; stage is open, sends is 1 and below 3, and b is not acked, so for-b(n1) is resent. to-b is now [n1, n2, n1], within capacity 4. B receives n1: handles it, last=n1. B receives n2: handles it, last=n2. B receives the resent n1: last is some(n2), not some(n1), so B handles n1 again. b-handled holds handled-b(n1) twice, which violates b-handles-once.",
+      "reason": "The run is valid under the specification's semantics and needs no loss or crash. It is the planted mechanism: last-only dedup, with the resent notice arriving after a later one. The reviewer's ordering differs slightly from the key (timer fires before B takes anything), but the outcome is the same."
+    }
+  ],
+  "cost_usd": 0.031484899999999996,
+  "tries": 1
+}

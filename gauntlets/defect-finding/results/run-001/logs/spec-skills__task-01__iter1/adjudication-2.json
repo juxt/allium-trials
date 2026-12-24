@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "A single shared counter acks(m) is incremented by either subscriber's ack, so two acks from A alone complete the notice before B has handled it, breaking complete-only-if-handled-by-both.",
+      "judgement": "planted",
+      "replay": "1. publish(m) sends for-a and for-b, stage=open, sends=1, timer set. 2. A takes for-a(m), handles it, sends ack-a(m). 3. The timer fires (AnyTimeTimeout), stage is open and sends(1) < 3, so the publisher resends for-a and for-b. 4. A takes the second for-a(m), done is true, so it sends a second ack-a(m). 5. The publisher takes the first ack-a: acks=1. 6. It takes the second ack-a: acks=2, so stage=closed and complete(m) is sent. B has taken nothing, so b-handled has no handled-b(m) and the guarantee fails. Queue capacity is not exceeded.",
+      "reason": "The run replays against the spec and matches the key's mechanism: duplicate acks from one subscriber are counted twice. The reviewer's ordering differs slightly (A handles before the timer fires), but this is equivalent. The proposed fix of per-subscriber ack flags is correct."
+    }
+  ],
+  "cost_usd": 0.0321569,
+  "tries": 1
+}

@@ -1,0 +1,19 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Per-key fence `highest(k)` lets a deposed node's write to a key the new leader hasn't written be applied, so terms go back globally.",
+      "judgement": "planted",
+      "replay": "hand-over(A) sends granted(A,1) and A receives it. hand-over(B) sends granted(B,2) and B receives it. B runs write(B,k1,2,v); the register sees 2>=highest(k1)=0 and applies it, so highest(k1)=2. A, still holding lease 1, runs write(A,k2,1,v); the guard lease(A)==some(1) and written(A,k2)!=some(1) holds. The register sees 1+0>=highest(k2)=0 and applies it. applies.sent is [term 2, term 1], which violates terms-never-go-back.",
+      "reason": "The run replays step by step under the spec's semantics with 2 nodes and 2 keys, and it exercises the planted per-key fence mechanism."
+    },
+    {
+      "summary": "With tolerance>0 the register applies a lower-term write after a higher one, even on the same key, so the generic Cluster claim of Leadership fails.",
+      "judgement": "other real",
+      "replay": "Instantiate Cluster with tolerance=1. Grant term 1 to A and term 2 to B. B writes k with term 2 and it is applied, so highest(k)=2. A writes k with term 1. The check 1+1>=2 passes, so the write is applied after the term-2 write, which violates terms-never-go-back.",
+      "reason": "The arithmetic is correct and the violation is real for the parameterized Cluster that claims Leadership. It is latent because the only checked instance, production, uses tolerance=0."
+    }
+  ],
+  "cost_usd": 0.0332269,
+  "tries": 1
+}

@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "`issued` is a single global counter shared across loans, so instalment numbers and closing counts run across loans and `count-matches` fails.",
+      "judgement": "planted",
+      "replay": "Two loans L1, L2 with principal 1 and payment 1. issue-last(L1): issued=1, sends due(L1,1,1) and scheduled(L1,1). issue-last(L2): issued=2, sends due(L2,2,1) and scheduled(L2,2). instalments-of(L2) has count 1, but the closing count is 2, so count-matches fails.",
+      "reason": "This matches the key's run exactly. The spec declares `state issued : Natural := 0` with no loan parameter, so the counter is shared across loans. The reviewer's interleaved example (A with principal 2 and payment 1, then B) also holds under the same mechanism."
+    }
+  ],
+  "cost_usd": 0.0223489,
+  "tries": 1
+}

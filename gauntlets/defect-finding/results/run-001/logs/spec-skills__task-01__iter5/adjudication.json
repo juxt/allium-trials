@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Publisher uses a single shared acks counter, so two acks from the same subscriber (A re-acking a duplicate resend) reach 2 and complete the notice before B has handled it.",
+      "judgement": "planted",
+      "replay": "1. publish m: sends for-a, for-b, sends=1, timer set. 2. timer fires: stage open, sends<3, resend for-a and for-b, sends=2. 3. A receives first for-a: done=true, emits handled-a, sends ack-a. 4. A receives second for-a: done already true, sends ack-a. 5. Publisher receives first ack-a: acks=1. 6. Publisher receives second ack-a: acks=2, stage closed, complete(m) sent. b-handled is empty (for-b still queued), so complete-only-if-handled-by-both fails. All queues are within capacity 4 and no loss is needed.",
+      "reason": "Matches the key exactly: the counter replaces per-subscriber flags and duplicate acks from one subscriber count twice. The run replays correctly against the specification."
+    }
+  ],
+  "cost_usd": 0.0300829,
+  "tries": 1
+}

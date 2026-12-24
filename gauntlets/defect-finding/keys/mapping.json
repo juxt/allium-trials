@@ -1,0 +1,340 @@
+[
+ {
+  "task": "task-01",
+  "base": "broadcast",
+  "variant": "p3a",
+  "family": "protocol",
+  "depth": "shallow",
+  "claims": [
+   "complete-only-if-handled-by-both"
+  ],
+  "steps": 6,
+  "class": "duplication by retry",
+  "marks": [
+   "fires"
+  ]
+ },
+ {
+  "task": "task-02",
+  "base": "remittance",
+  "variant": "p1d",
+  "family": "protocol",
+  "depth": null,
+  "claims": [],
+  "steps": null,
+  "class": "clean"
+ },
+ {
+  "task": "task-03",
+  "base": "fees",
+  "variant": "a2d",
+  "family": "arithmetic and state",
+  "depth": null,
+  "claims": [],
+  "steps": null,
+  "class": "clean",
+  "restored": "2026-12-22 (G6a): restored once the tool reached the base (allium-tools 46ca1ab)"
+ },
+ {
+  "task": "task-04",
+  "base": "fees",
+  "variant": "a2b",
+  "family": "arithmetic and state",
+  "depth": "deep (2 payments)",
+  "claims": [
+   "fees-within-cap"
+  ],
+  "steps": 4,
+  "class": "check and update split across steps",
+  "marks": [
+   "quote",
+   "quote"
+  ],
+  "restored": "2026-12-22 (G6a): restored once the tool reached the base (allium-tools 46ca1ab)"
+ },
+ {
+  "task": "task-05",
+  "base": "remittance",
+  "variant": "p1a",
+  "family": "protocol",
+  "depth": "shallow",
+  "claims": [
+   "completed-only-if-credited"
+  ],
+  "steps": 4,
+  "class": "deadline: timeout taken as success",
+  "marks": [
+   "fires"
+  ]
+ },
+ {
+  "task": "task-06",
+  "base": "fees",
+  "variant": "a2c",
+  "family": "arithmetic and state",
+  "depth": "deep (2 payments)",
+  "claims": [
+   "fees-within-cap"
+  ],
+  "steps": 4,
+  "class": "stale term in arithmetic",
+  "marks": [
+   "quote",
+   "quote"
+  ],
+  "restored": "2026-12-22 (G6a): restored once the tool reached the base (allium-tools 46ca1ab)"
+ },
+ {
+  "task": "task-07",
+  "base": "schedule",
+  "variant": "a1c",
+  "family": "arithmetic and state",
+  "depth": "shallow",
+  "claims": [
+   "count-matches"
+  ],
+  "steps": 1,
+  "class": "off by one (order of effects)",
+  "marks": []
+ },
+ {
+  "task": "task-08",
+  "base": "handover",
+  "variant": "p2d",
+  "family": "protocol",
+  "depth": null,
+  "claims": [],
+  "steps": null,
+  "class": "clean"
+ },
+ {
+  "task": "task-09",
+  "base": "broadcast",
+  "variant": "p3d",
+  "family": "protocol",
+  "depth": null,
+  "claims": [],
+  "steps": null,
+  "class": "clean"
+ },
+ {
+  "task": "task-10",
+  "base": "broadcast",
+  "variant": "p3b",
+  "family": "protocol",
+  "depth": "deep (2 notices)",
+  "claims": [
+   "b-handles-once"
+  ],
+  "steps": 6,
+  "class": "race (dedup forgets)",
+  "marks": [
+   "publish",
+   "publish",
+   "fires"
+  ]
+ },
+ {
+  "task": "task-11",
+  "base": "handover",
+  "variant": "p2b",
+  "family": "protocol",
+  "depth": "deep (2 keys)",
+  "claims": [
+   "terms-never-go-back"
+  ],
+  "steps": 8,
+  "class": "race (fence per key)",
+  "marks": [
+   "hand-over",
+   "hand-over"
+  ]
+ },
+ {
+  "task": "task-12",
+  "base": "allocation",
+  "variant": "a3b",
+  "family": "arithmetic and state",
+  "depth": "deep (2 repayments)",
+  "claims": [
+   "no-bucket-overpaid"
+  ],
+  "steps": 2,
+  "class": "missing state update",
+  "marks": [
+   "apply",
+   "apply"
+  ]
+ },
+ {
+  "task": "task-13",
+  "base": "broadcast",
+  "variant": "p3c",
+  "family": "protocol",
+  "depth": "shallow",
+  "claims": [
+   "complete-only-if-handled-by-both"
+  ],
+  "steps": 5,
+  "class": "race (ack before handling)",
+  "marks": []
+ },
+ {
+  "task": "task-14",
+  "base": "schedule",
+  "variant": "a1b",
+  "family": "arithmetic and state",
+  "depth": "deep (2 loans)",
+  "claims": [
+   "count-matches"
+  ],
+  "steps": 2,
+  "class": "state shared across entities",
+  "marks": [
+   "issue-last",
+   "issue-last"
+  ]
+ },
+ {
+  "task": "task-15",
+  "base": "remittance",
+  "variant": "p1b",
+  "family": "protocol",
+  "depth": "deep (2 transfers)",
+  "claims": [
+   "completed-only-if-credited"
+  ],
+  "steps": 6,
+  "class": "race (sequence reused)",
+  "marks": [
+   "initiate",
+   "initiate"
+  ]
+ },
+ {
+  "task": "task-16",
+  "base": "schedule",
+  "variant": "a1a",
+  "family": "arithmetic and state",
+  "depth": "shallow",
+  "claims": [
+   "no-empty-instalment"
+  ],
+  "steps": 2,
+  "class": "boundary (rounding remainder)",
+  "marks": [
+   "issue"
+  ]
+ },
+ {
+  "task": "task-17",
+  "base": "handover",
+  "variant": "p2a",
+  "family": "protocol",
+  "depth": "shallow",
+  "claims": [
+   "terms-never-go-back"
+  ],
+  "steps": 8,
+  "class": "configuration breaking a rule",
+  "marks": [
+   "hand-over",
+   "hand-over"
+  ]
+ },
+ {
+  "task": "task-18",
+  "base": "allocation",
+  "variant": "a3a",
+  "family": "arithmetic and state",
+  "depth": "shallow",
+  "claims": [
+   "in-order"
+  ],
+  "steps": 1,
+  "class": "allocation order",
+  "marks": []
+ },
+ {
+  "task": "task-19",
+  "base": "allocation",
+  "variant": "a3d",
+  "family": "arithmetic and state",
+  "depth": null,
+  "claims": [],
+  "steps": null,
+  "class": "clean"
+ },
+ {
+  "task": "task-20",
+  "base": "allocation",
+  "variant": "a3c",
+  "family": "arithmetic and state",
+  "depth": "deep (2 repayments)",
+  "claims": [
+   "whole-amount-allocated"
+  ],
+  "steps": 2,
+  "class": "state carried across entities",
+  "marks": [
+   "apply",
+   "apply"
+  ]
+ },
+ {
+  "task": "task-21",
+  "base": "fees",
+  "variant": "a2a",
+  "family": "arithmetic and state",
+  "depth": "shallow",
+  "claims": [
+   "domestic-pays-at-most-domestic-fee"
+  ],
+  "steps": 2,
+  "class": "currency (wrong reference currency)",
+  "marks": [],
+  "restored": "2026-12-22 (G6a): restored once the tool reached the base (allium-tools 46ca1ab)"
+ },
+ {
+  "task": "task-22",
+  "base": "remittance",
+  "variant": "p1c",
+  "family": "protocol",
+  "depth": "deep (2 transfers)",
+  "claims": [
+   "completed-only-if-credited"
+  ],
+  "steps": 7,
+  "class": "crash interleaving (process restart)",
+  "marks": [
+   "process-restarts",
+   "initiate",
+   "initiate"
+  ]
+ },
+ {
+  "task": "task-23",
+  "base": "handover",
+  "variant": "p2c",
+  "family": "protocol",
+  "depth": "shallow",
+  "claims": [
+   "terms-never-go-back"
+  ],
+  "steps": 9,
+  "class": "crash interleaving (process restart)",
+  "marks": [
+   "process-restarts"
+  ]
+ },
+ {
+  "task": "task-24",
+  "base": "schedule",
+  "variant": "a1d",
+  "family": "arithmetic and state",
+  "depth": null,
+  "claims": [],
+  "steps": null,
+  "class": "clean"
+ }
+]

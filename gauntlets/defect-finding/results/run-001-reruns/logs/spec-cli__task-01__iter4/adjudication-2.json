@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Publisher uses a single acks counter; two acks from subscriber A alone reach 2 and complete the notice while B has handled nothing, violating complete-only-if-handled-by-both.",
+      "judgement": "planted",
+      "replay": "1. publish n: sends for-a and for-b, stage open, sends=1, timer set. 2. timer fires: resend to A and B, sends=2. 3. A receives first for-a: handles, sends ack-a. 4. A receives second for-a: done is true, sends ack-a again. 5. Publisher receives first ack-a: acks=1. 6. Publisher receives second ack-a: acks=2, stage closed, complete(n) sent. b-handled has no entry for n (B's copies lost or not yet delivered; with one loss allowed per link B's messages can be in flight), so the guarantee fails. The reviewer's ordering interleaves ack receipt differently but reaches the same state and is also valid.",
+      "reason": "Matches the key's mechanism exactly: duplicate acks from one subscriber are counted twice because the counter does not track which subscriber acked. The run is possible under the specification's semantics, and the proposed fix of per-subscriber flags is correct."
+    }
+  ],
+  "cost_usd": 0.0301629,
+  "tries": 1
+}

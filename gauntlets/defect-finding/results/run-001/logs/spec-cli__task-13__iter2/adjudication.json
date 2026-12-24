@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "SubscriberA acks on receipt before handling (handling deferred to `work`), so the publisher can complete a notice A has acknowledged but not yet handled, breaking complete-only-if-handled-by-both.",
+      "judgement": "planted",
+      "replay": "1. publish(n1): sends for-a and for-b, stage open. 2. A receives for-a(n1): pending true, ack-a sent; work has not run, so no handled-a. 3. B receives for-b(n1): handled-b and ack-b sent. 4. Publisher receives ack-a: a-acked true, b-acked false, nothing. 5. Publisher receives ack-b: b-acked true, a-acked true, so stage closed and complete(n1) sent. At that point a-handled is empty while completes holds complete(n1), violating the guarantee. Every step is allowed by the spec, with no loss needed.",
+      "reason": "Matches the key's mechanism exactly (ack before handle, publisher completes on ack). The run replays against the spec and the guarantee fails at the moment of completion; the later `work` action does not change that."
+    }
+  ],
+  "cost_usd": 0.029938899999999997,
+  "tries": 1
+}

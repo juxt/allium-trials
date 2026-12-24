@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "fees-within-cap broken: two payments quoted before either settles are both priced against the full remaining cap, so total fees exceed the cap.",
+      "judgement": "planted",
+      "replay": "Cap 1, domestic fee 1, p1 and p2 domestic from a1. quote p1: used=0, fee(p1)=1. quote p2: used still 0, fee(p2)=1. settle p2: fee 1 charged, used=1. settle p1: fee 1 charged, used=2. Fees paid = 2 > cap 1, so fees-within-cap fails. The order of the settles differs from the key, but the mechanism is the same.",
+      "reason": "This matches the planted mechanism: used is updated only at settle, so quotes made before settlement see stale headroom. The run is valid under the specification, and the stage guards allow both quotes and both settles."
+    }
+  ],
+  "cost_usd": 0.0241389,
+  "tries": 1
+}

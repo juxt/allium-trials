@@ -1,0 +1,88 @@
+-- allium: 4
+-- LIBRARY sqs-standard, version 1 (2026-12-24, G11): an Amazon SQS standard queue with two consumers. Names are working
+-- names (provisional), as `Kafka-3-7-1-reference` was.
+-- source: https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues.html ("Standard
+--         queues ensure at-least-once message delivery, but ... more than one copy of a message might be delivered, and
+--         messages may occasionally arrive out of order")
+-- source: https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html ("If
+--         you don't delete it before the timeout expires, the message becomes visible again in the queue and can be
+--         retrieved by another consumer"; "Amazon SQS doesn't guarantee that a message won't be delivered more than once
+--         within the visibility timeout period")
+--
+-- What it does. A message sent waits until it is delivered to a consumer, which then holds it, invisible to the other,
+-- until it deletes it. If it does not delete it before the visibility timeout runs out, the message waits again and may
+-- go to either consumer. Even while a consumer holds it, a copy may be delivered to either consumer. Messages are
+-- delivered in any order.
+--
+-- Simplifications, each stated:
+-- - No clock: the visibility timeout may run out at any point while a consumer holds the message (the consumer's speed
+--   is not known to the queue), as a lease may.
+-- - A delete always removes the message, whichever delivery it answers. SQS asks for the latest receipt handle and may
+--   keep a message deleted with an older one; that is not modelled.
+-- - Sending a message already in the queue (by its identity) does nothing. SQS gives each send its own message id;
+--   a user that sends the same content twice has two messages, and should give them two identities.
+-- - The queue does not lose a message it has accepted, and no message is kept past retention.
+
+library sqs-standard
+
+type Place = absent | waiting | with-first | with-second | gone
+
+component Sqs-standard-reference(
+  Message        : Type,
+  sends          : Incoming(Message),
+  to-first       : Outgoing(Message),
+  to-second      : Outgoing(Message),
+  deletes-first  : Incoming(Message),
+  deletes-second : Incoming(Message))
+
+  state place(m : Message) : Place := absent
+
+  on sends.receive
+    m -> match place(m) == absent
+           true  -> place(m) := waiting
+           false -> ()
+         end
+  end
+
+  action delivers-to-first
+    m -> when place(m) == waiting
+         then place(m) := with-first
+              to-first.send(m)
+         end
+  end
+
+  action delivers-to-second
+    m -> when place(m) == waiting
+         then place(m) := with-second
+              to-second.send(m)
+         end
+  end
+
+  -- The visibility timeout ran out before the consumer holding the message deleted it.
+  action becomes-visible
+    m -> when place(m) == with-first or place(m) == with-second
+         then place(m) := waiting
+         end
+  end
+
+  -- At-least-once delivery: a copy of a message a consumer holds goes to a consumer, inside the visibility timeout.
+  action delivers-copy-to-first
+    m -> when place(m) == with-first or place(m) == with-second
+         then to-first.send(m)
+         end
+  end
+
+  action delivers-copy-to-second
+    m -> when place(m) == with-first or place(m) == with-second
+         then to-second.send(m)
+         end
+  end
+
+  on deletes-first.receive
+    m -> place(m) := gone
+  end
+
+  on deletes-second.receive
+    m -> place(m) := gone
+  end
+end

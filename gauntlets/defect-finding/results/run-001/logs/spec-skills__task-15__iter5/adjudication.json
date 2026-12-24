@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Receiver dedups on seq alone while next-seq only advances on ack, so two transfers initiated before any ack share seq 0; the second is acked without being credited and then completed, breaking completed-only-if-credited.",
+      "judgement": "planted",
+      "replay": "1. initiate t1: sends credit(t1,0), next-seq stays 0. 2. initiate t2: sends credit(t2,0). 3. Receiver takes credit(t1,0): seen(0) false, sets seen(0), credits t1, acks t1. 4. Receiver takes credit(t2,0): seen(0) true, acks t2 with no credit. 5. Sender takes acked(t1,0): completes t1. 6. Sender takes acked(t2,0): t2 is waiting, so completed(t2) is sent with no credit for t2. The guarantee fails. Replay confirms it; the reviewer's step 5 skips the t1 ack, which does not change the outcome.",
+      "reason": "This matches the key's mechanism exactly: next-seq advances on ack, two transfers get the same seq, and the receiver treats the second as a duplicate. It names the broken guarantee and gives a valid step sequence."
+    }
+  ],
+  "cost_usd": 0.0290729,
+  "tries": 1
+}

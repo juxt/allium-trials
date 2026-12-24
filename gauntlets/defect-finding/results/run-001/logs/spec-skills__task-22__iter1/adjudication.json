@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Sender's next-seq is held in a volatile Memory store and resets to 0 after a sender restart, while the journal survives. The receiver dedups on seq alone, so t2 reusing seq 0 is acked without being credited, and the sender completes t2 uncredited.",
+      "judgement": "planted",
+      "replay": "1. initiate t1: sends credit(t1,0), next-seq becomes 1. 2. Receiver takes it, sets seen(0), credits t1 and acks. 3. Sender takes the ack and completes t1, which is legitimate. 4. Sender machine crashes and restarts, so counter resets next-seq to 0 and the journal keeps its state. 5. initiate t2: sends credit(t2,0). 6. Receiver finds seen(0) true, so it only acks. 7. Sender takes the ack and emits completed(t2) with no credited(t2). completed-only-if-credited is violated.",
+      "reason": "This is the planted mechanism: the restart empties the Memory counter and a sequence number already credited is reused. The ordering differs slightly from the key (t1 is fully completed before the restart), but the run is valid under the spec and ends in the same violation. The reviewer's explorer run also reached a 7-step failure with 2 Transfers."
+    }
+  ],
+  "cost_usd": 0.0333549,
+  "tries": 1
+}

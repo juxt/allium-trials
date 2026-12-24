@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Per-key fence in Register lets a deposed node's write to a key the new leader hasn't written be applied, violating the global terms-never-go-back.",
+      "judgement": "planted",
+      "replay": "Grants: hand-over(n1) gives term 1, hand-over(n2) gives term 2; both received by Nodes. n2 writes k1 with term 2: highest(k1)=0, applied, highest(k1)=2. n1 writes k2 with term 1: guard lease(n1)==some(1) and written(n1,k2) none holds; register checks 1+0 >= highest(k2)=0, true, applied. accepted = [term 2, term 1] over applies.sent, so terms-never-go-back fails. Needs 2 nodes and 2 keys, which the check bounds allow.",
+      "reason": "Matches the key's mechanism exactly (per-key highest, deposed write to an unwritten key applied, terms 2 then 1). The replay is valid under the spec semantics, requires no loss or crash, and the proposed fix of a global highest is correct."
+    }
+  ],
+  "cost_usd": 0.0266529,
+  "tries": 1
+}

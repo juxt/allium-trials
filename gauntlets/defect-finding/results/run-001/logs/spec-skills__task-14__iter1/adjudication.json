@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "`issued` is a single counter shared across all loans, so instalment numbers and closing counts run across loans and `count-matches` fails with two loans.",
+      "judgement": "planted",
+      "replay": "Two loans A and B with principal 1 and payment 1. issue-last(A): issued becomes 1, sends due(A,1,1) and scheduled(A,1); A has 1 instalment, count 1, which is correct. issue-last(B): issued becomes 2, sends due(B,2,1) and scheduled(B,2). B has 1 instalment but count is 2, so count-matches fails.",
+      "reason": "This matches the key exactly: the same mechanism, the same two-step run, and the same guarantee (`count-matches`). The reviewer also gives the right fix, making `issued` keyed by loan."
+    }
+  ],
+  "cost_usd": 0.021654899999999998,
+  "tries": 1
+}

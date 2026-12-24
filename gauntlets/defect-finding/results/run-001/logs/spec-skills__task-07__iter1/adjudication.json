@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "count-matches broken: issue-last sends the closing with issued(l) before incrementing issued, so the count is one short.",
+      "judgement": "planted",
+      "replay": "Loan with principal 1, payment 1, open, issued 0. issue-last: outstanding 1 <= payment 1 holds. closings.send(scheduled(l,0)) executes first, then issued becomes 1 and due(l,1,1) is sent. The loan has 1 instalment but the closing count is 0, so count-matches fails.",
+      "reason": "Matches the key: the closing is sent before issued is incremented, so its count is one short. The run is valid under in-order effects."
+    }
+  ],
+  "cost_usd": 0.0206809,
+  "tries": 1
+}

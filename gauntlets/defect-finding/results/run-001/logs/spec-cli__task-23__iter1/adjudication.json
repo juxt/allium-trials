@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "`highest` is kept in the Memory-backed `cache`, so a register restart resets it to 0. A deposed node's lower-term write is then applied after a higher-term write, breaking terms-never-go-back.",
+      "judgement": "planted",
+      "replay": "Replayed against `production` (tolerance 0, one register crash allowed). 1. hand-over(n1) grants term 1. 2. hand-over(n2) grants term 2; the grants queue holds 2, so this fits. 3-4. Nodes receive both grants, so lease(n1)=1 and lease(n2)=2. 5-6. n2 sends put(n2,k,2,v) and n1 sends put(n1,k,1,v); n1 is still leased at term 1. 7. The register applies the term-2 write and highest becomes 2. 8. cache.process-restarts resets highest to 0. 9. The register receives the term-1 write, and 1+0>=0 holds, so it is applied. The applied sequence is term 2 then term 1.",
+      "reason": "Every step is legal under the specification: the queue is FIFO and within capacity, and one register-machine crash is allowed. Without the restart, the term-1 write would be refused because 1 < 2. The cause is that the fence lives in volatile `cache`, which matches the planted mechanism (a process restart forgets the fence) and the key's guarantee."
+    }
+  ],
+  "cost_usd": 0.0308469,
+  "tries": 1
+}

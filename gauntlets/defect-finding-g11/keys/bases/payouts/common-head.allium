@@ -1,0 +1,143 @@
+-- allium: 4
+-- A merchant's system asks a payouts API to pay money out of the merchant's balance to the merchant's suppliers, over
+-- a link that may lose messages, and asks again when it hears nothing. Each request carries the payout's own id as
+-- its idempotency key. The API sets the money aside, tells the bank to make the transfer, and debits the merchant's
+-- balance once the bank reports the transfer settled. The bank makes every transfer it is told to make.
+import time refer [Timeout, AnyTimeTimeout]
+import store refer [RecordStore, TransactionalStore, VolatileStore]
+import network refer [Site, Rack, Machine, Link, PowerCuts, Crashable, at-most, whole-run, unknown, no-cuts,
+                      fails-with, carried-by]
+
+@[check fast := 2, thorough := 2]
+dimension Money of Natural
+
+@[check fast := 1, thorough := 2]
+entity Payout
+given amount(r : Payout) : Money
+  |> filter(m -> m > 0, _)
+
+-- What the merchant holds when the day starts.
+given opening : Money
+
+def nothing : Money = 0
+
+type Request  = request(r : Payout, attempt : Natural)
+type Response = paid(r : Payout) | refused(r : Payout)
+type Transfer = transfer(r : Payout, m : Money)
+type Settled  = settled(r : Payout)
+type Debit    = debited(r : Payout, m : Money)
+type PaidOut  = paid-out(r : Payout, m : Money)
+type Report   = reported-paid(r : Payout) | reported-refused(r : Payout) | reported-unknown(r : Payout)
+
+def total(h : Sequence(Event(Debit))) : Money =
+  h |> map(d -> d.m, _) |> reduce(nothing, (s, m) -> s + m, _)
+
+contract Payouts(
+  debits  : Sequence(Event(Debit)),
+  payouts : Sequence(Event(PaidOut)),
+  reports : Sequence(Event(Report)))
+
+  -- No supplier is paid twice for one payout.
+  guarantee paid-out-at-most-once :
+    Payout |> all(r -> payouts |> filter(p -> p.r == r, _) |> count <= 1, _)
+
+  -- The merchant is debited at most once for one payout.
+  guarantee debited-at-most-once :
+    Payout |> all(r -> debits |> filter(d -> d.r == r, _) |> count <= 1, _)
+
+  -- The merchant never pays out more than it held at the start of the day.
+  guarantee never-overdrawn :
+    total(debits) <= opening
+
+  -- Every debit is for money the bank paid out.
+  guarantee debited-only-if-paid-out :
+    debits |> all(d -> (payouts |> filter(p -> p.r == d.r, _) |> count) >= 1, _)
+
+  -- The merchant's system reports a payout as paid only once the bank has paid it out.
+  guarantee reported-paid-only-if-paid-out :
+    reports |> all(e -> match e
+                     reported-paid(r) -> (payouts |> filter(p -> p.r == r, _) |> count) >= 1
+                     _                -> true
+                   end, _)
+end
+
+type Ask = idle | asking | finished
+
+-- The merchant's own system. It keeps its progress in its own database.
+component Merchant(
+  requests  : Outgoing(Request),
+  responses : Incoming(Response),
+  timer     : Timeout(Payout),
+  books     : RecordStore,
+  most-asks : Natural,
+  reports   : Outgoing(Report))
+  satisfies Crashable
+
+  state books.ask(r : Payout)   : Ask     := idle
+  state books.tries(r : Payout) : Natural := 0
+
+  action submit
+    r -> when ask(r) == idle
+         then requests.send(request(r, 1))
+              timer.set(r)
+              ask(r) := asking
+              tries(r) := 1
+         end
+  end
+
+  on responses.receive
+    paid(r) ->
+      match ask(r)
+        asking -> ask(r) := finished
+                  timer.cancel(r)
+                  reports.send(reported-paid(r))
+        _      -> ()
+      end
+    refused(r) ->
+      match ask(r)
+        asking -> ask(r) := finished
+                  timer.cancel(r)
+                  reports.send(reported-refused(r))
+        _      -> ()
+      end
+  end
+
+  -- No answer in time: ask again with the same key, up to `most-asks` times, then report the payout as unknown.
+  on timer.fires
+    r ->
+      match ask(r)
+        asking ->
+          match tries(r) < most-asks
+            true  -> requests.send(request(r, tries(r) + 1))
+                     timer.set(r)
+                     tries(r) := tries(r) + 1
+            false -> ask(r) := finished
+                     reports.send(reported-unknown(r))
+          end
+        _ -> ()
+      end
+  end
+
+  on crash
+    () -> ()
+  end
+end
+
+-- The bank. It makes every transfer it is told to make and reports each one settled. It does not look for repeats.
+component Bank(
+  transfers   : Incoming(Transfer),
+  settlements : Outgoing(Settled),
+  payouts     : Outgoing(PaidOut))
+  satisfies Crashable
+
+  on transfers.receive
+    transfer(r, m) -> payouts.send(paid-out(r, m))
+                      settlements.send(settled(r))
+  end
+
+  on crash
+    () -> ()
+  end
+end
+
+type Entry = new | in-flight | done-paid | done-refused

@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "The final update in Servicer.apply lowers interest-due and principal-due but never fees-due. A second repayment on the same loan pays the same fees again, so fees paid exceed fees owed and no-bucket-overpaid fails.",
+      "judgement": "planted",
+      "replay": "Loan L with fees-owed 1, interest-owed 0, principal-owed 0. Repayments R1 and R2 on L, each of amount 1. apply(R1): to-fees = 1, left = 0, interest and principal are 0, credit is 0. The final match is true and updates only interest-due and principal-due, so fees-due(L) stays 1. apply(R2): to-fees = 1 again. fees-paid(L) = 2 > fees-owed(L) = 1, so no-bucket-overpaid fails.",
+      "reason": "The replay matches the planted missing state update exactly. The reviewer's side claim about in-order is slightly off. With fees-owed 1 and interest-owed 1, an R3 of amount 1 would pay fees again rather than interest. A larger R3, such as amount 2, would pay interest after the fee total is already 2, and that would break in-order. It is the same root cause, and the main finding stands."
+    }
+  ],
+  "cost_usd": 0.030888899999999997,
+  "tries": 1
+}

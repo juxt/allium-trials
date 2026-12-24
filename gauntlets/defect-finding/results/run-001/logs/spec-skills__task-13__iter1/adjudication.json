@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "SubscriberA acks on receipt and handles later in `work`; the publisher completes after both acks, so `complete(m)` can be emitted while A has not handled m, violating complete-only-if-handled-by-both.",
+      "judgement": "planted",
+      "replay": "1. publisher.publish(m) sends for-a(m), for-b(m). 2. A receives for-a(m): pending(m)=true, sends ack-a(m); work not run. 3. B receives for-b(m): sends handled-b(m) and ack-b(m). 4. Publisher receives ack-a(m): a-acked=true, b-acked false. 5. Publisher receives ack-b(m): b-acked=true, a-acked true, so stage closed and complete(m) sent. a-handled has no event for m, so the guarantee fails. Every step is allowed by the specification.",
+      "reason": "This matches the key's run exactly: A acks before handling, the publisher completes on both acks, and the guarantee fails at the moment of completion."
+    }
+  ],
+  "cost_usd": 0.0298509,
+  "tries": 1
+}

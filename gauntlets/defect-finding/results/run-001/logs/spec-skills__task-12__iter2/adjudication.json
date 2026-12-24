@@ -1,0 +1,19 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Servicer.apply never reduces fees-due, so a second repayment on the same loan pays the fees again, which breaks no-bucket-overpaid.",
+      "judgement": "planted",
+      "replay": "Loan l1 has fees-owed 1. Repayments r1 and r2 are on l1, each with amount 1. apply r1: left 1 >= fees-due 1, so to-fees is 1 and left is 0. Interest and principal get 0. The final match only subtracts to-interest and to-principal, so fees-due stays 1. apply r2 repeats this and sends fees 1. Fees paid are 2 > fees-owed 1, so no-bucket-overpaid fails.",
+      "reason": "This matches the key. The dues update leaves out fees, and the run is a valid 2-repayment replay."
+    },
+    {
+      "summary": "The same missing fees-due update breaks in-order. r2 pays fees again and also pays interest, so fees paid before it plus its own fees is 2, not 1.",
+      "judgement": "planted",
+      "replay": "Loan has fees 1, interest 1, principal 1. r1 has amount 1 and r2 has amount 2. apply r1 allocates fees 1, and fees-due stays 1. apply r2: left 2 >= 1, so fees 1 and left 1. Then interest 1 and left 0. For r2, interest > 0, so in-order needs 1 + 1 == 1, which is false. in-order fails.",
+      "reason": "The run replays correctly and comes from the same missing fees-due update, so it is another guarantee broken by the planted mechanism."
+    }
+  ],
+  "cost_usd": 0.032622899999999996,
+  "tries": 1
+}

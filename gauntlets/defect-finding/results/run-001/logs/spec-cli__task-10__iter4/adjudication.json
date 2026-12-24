@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "SubscriberB deduplicates only against the last handled notice, so a resent older notice arriving after a newer one is handled twice, breaking b-handles-once.",
+      "judgement": "planted",
+      "replay": "1. publish n1: to-b holds [for-b(n1)]. 2. publish n2: to-b holds [for-b(n1), for-b(n2)]. 3. The timer for n1 fires (AnyTimeTimeout may fire at any time). n1 is open, sends(n1)=1 < 3, and b-acked is false, so for-b(n1) is resent: to-b holds [n1, n2, n1], within capacity 4. 4. B takes for-b(n1): last is none, so it handles n1 and sets last=n1. 5. B takes for-b(n2): it handles n2 and sets last=n2. 6. B takes for-b(n1): last=n2 is not n1, so it emits handled-b(n1) a second time. The count for n1 is 2, which violates b-handles-once.",
+      "reason": "The run is valid under the specification's semantics (FIFO queue, timer resend while the notice is open and unacknowledged). It exercises the planted mechanism, B remembering only the last notice. The ordering differs slightly from the key (the resend happens before B takes anything), but the mechanism and the broken guarantee are the same."
+    }
+  ],
+  "cost_usd": 0.0328089,
+  "tries": 1
+}

@@ -1,0 +1,12 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "The register keeps `highest` in the volatile `cache` (Memory) store, so a process restart resets it to 0 and a deposed node's stale lower-term write is applied after a newer term, breaking terms-never-go-back.",
+      "replay": "Grant term 1 to n1 and term 2 to n2. Both nodes receive their grants. n2 writes put(n2,k,2,v) and n1 writes put(n1,k,1,v). The register receives the term-2 put, so highest becomes 2 and applied(term 2) is emitted. cache.process-restarts resets highest to 0. The register receives the term-1 put, and 1+0>=0 holds, so applied(term 1) is emitted after applied(term 2). That violates terms-never-go-back. The queue is FIFO and the writes are sent in order n2 then n1. The restart is a step of the Memory store under fails-with(register-machine).",
+      "reason": "This matches the key's planted mechanism: highest in a Memory cache, forgotten on process restart, giving terms 2 then 1 and a failure of terms-never-go-back. The run is replayable at 9 steps with 2 nodes and 1 key."
+    }
+  ],
+  "cost_usd": 0.027870899999999997,
+  "tries": 1
+}

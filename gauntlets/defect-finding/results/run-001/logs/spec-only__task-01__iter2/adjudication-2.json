@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Publisher uses a single shared acks(m) counter, so two acks from subscriber A reach 2 and the notice is completed although B never handled it.",
+      "judgement": "planted",
+      "replay": "1. publish m: for-a and for-b sent, stage open, sends=1, timer set. 2. out-b loses for-b (within its allowed 1 loss). 3. A handles m, emits handled-a, sends ack-a; publisher gets it and acks(m)=1. 4. Timer fires with stage open and sends 1 < 3, so for-a and for-b are resent. 5. A receives the duplicate for-a, takes the done=true branch and sends ack-a again. The publisher receives it and acks(m)=2, so stage becomes closed, the timer is cancelled and complete(m) is sent. At that moment b-handled has no handled-b(m). The timer is cancelled, so no further resend happens, and if the resent for-b is also lost or the hub crashes, B never handles m. This breaks complete-only-if-handled-by-both. Every step is allowed by the spec.",
+      "reason": "This is the planted mechanism: a duplicate ack from one subscriber counts twice because acks are not tracked per subscriber. The reviewer's run replays against the spec, and the loss and timer steps are feasible. It reaches the same violation as the key's run, with a lost for-b as the setup instead of A's two copies arriving back to back."
+    }
+  ],
+  "cost_usd": 0.0350049,
+  "tries": 1
+}

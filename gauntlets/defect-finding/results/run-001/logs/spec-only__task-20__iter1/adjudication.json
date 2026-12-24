@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "`left(l)` is never reset between repayments, so one repayment's leftover credit is added to the next repayment on the same loan and `whole-amount-allocated` fails.",
+      "judgement": "planted",
+      "replay": "Loan L has fees-owed 1, interest-owed 0 and principal-owed 0. r1 (amount 2): left = 0+2 = 2, to-fees = 1, left = 1, to-interest = 0, to-principal = 0, to-credit = 1. The allocation (1,0,0,1) sums to 2, which is correct, but left(L) stays at 1. r2 (amount 1): left = 1+1 = 2. fees-due is now 0, so to-fees, to-interest and to-principal are all 0, and to-credit = 2. The allocation (0,0,0,2) sums to 2, but amount(r2) = 1, so `whole-amount-allocated` fails.",
+      "reason": "The replay against the spec gives exactly the reviewer's numbers. The carried-over `left` counts r1's credit again in r2's allocation, which is the planted mechanism (left kept per loan, so earlier credit is counted again) and breaks the same guarantee."
+    }
+  ],
+  "cost_usd": 0.0300869,
+  "tries": 1
+}

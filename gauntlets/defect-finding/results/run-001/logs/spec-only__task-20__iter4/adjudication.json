@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "`left(l)` is never reset after an allocation, so credit from an earlier repayment on the same loan is added into the next repayment's allocation, breaking whole-amount-allocated.",
+      "judgement": "planted",
+      "replay": "Loan L has fees-owed 1, interest-owed 0 and principal-owed 0. Repayments r1 (amount 2) and r2 (amount 1) are both on L. Apply r1: left = 2, to-fees = 1, left = 1, to-credit = 1, so the allocation is (1,0,0,1), which sums to 2 and is correct. left(L) stays 1. Apply r2: left = 1 + 1 = 2, fees-due is now 0, so to-fees, to-interest and to-principal are 0 and to-credit = 2. The allocation sums to 2 but amount(r2) = 1, so whole-amount-allocated fails.",
+      "reason": "The trace replays correctly against the spec. It is the planted mechanism: the per-loan `left` carries r1's credit into r2. The scenario differs from the key's (here fees were owed), but it is the same carry-over bug and breaks the same guarantee. The reviewer's remark about the old credit paying down remaining debts is speculative, but it follows from the same cause."
+    }
+  ],
+  "cost_usd": 0.0307829,
+  "tries": 1
+}

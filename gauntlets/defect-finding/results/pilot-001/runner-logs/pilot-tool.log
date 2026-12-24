@@ -1,0 +1,16 @@
+gauntlet: defect-finding (defect-finding) · run-label pilot-001
+tasks:    6 · arms: tool-alone
+cells:    6 (readers 1 runs per task, tool-alone 1) · concurrency 1
+models:   reader=claude-sonnet-5-5 · adjudicator=claude-sonnet-5-5
+isolation: sandbox-exec denies read/write on /Users/hgarner/code, /Users/hgarner/.claude, /Users/hgarner/.claude.json; claude --setting-sources project --strict-mcp-config
+  tool-alone: tool alone: allium-explore on every declared scope, scored from --json and the exit status
+note:     checker: /Users/hgarner/.local/share/allium-gauntlet/allium-explore-eaf7673 (copied into each workspace as `allium-explore`; record its build commit with the results)
+no reader cells: no probe needed.
+  [1/6] tool-alone/task-02 iter1: fails on a clean task (hand check: base bug or false alarm)
+  [2/6] tool-alone/task-03 iter1: no failure
+  [3/6] tool-alone/task-08 iter1: fails on a clean task (hand check: base bug or false alarm)
+  [4/6] tool-alone/task-09 iter1: no failure
+  [5/6] tool-alone/task-19 iter1: no failure
+  [6/6] tool-alone/task-24 iter1: no failure
+
+Wrote /Users/hgarner/code/allium-trials-gauntlet/gauntlets/defect-finding/results/pilot-001/{report.md, metadata.json}

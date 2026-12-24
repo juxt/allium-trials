@@ -1,0 +1,54 @@
+
+type Status = unseen | pending | done | refused
+
+-- The acquirer. It keeps what it has approved, and how much of the day's limit is used, in its journal. A payment is
+-- counted against the limit when the acquirer first accepts it, before it asks the issuer to capture it.
+component Acquirer(
+  auths         : Incoming(Auth),
+  decisions     : Outgoing(Decision),
+  captures      : Outgoing(Capture),
+  outcomes      : Incoming(Outcome),
+  journal       : RecordStore)
+  satisfies Crashable
+
+  state journal.status(p : Payment) : Status  := unseen
+  state journal.used                : Natural := 0
+
+  on auths.receive
+    auth(p, _) ->
+      match status(p)
+        unseen  ->
+          match used < daily-limit
+            true  -> status(p) := pending
+                     used := used + 1
+                     captures.send(capture(p, amount(p)))
+            false -> status(p) := refused
+                     decisions.send(declined(p))
+          end
+        -- The terminal asked again before the issuer answered: ask the issuer again; it charges once.
+        pending -> captures.send(capture(p, amount(p)))
+        done    -> decisions.send(approved(p))
+        refused -> decisions.send(declined(p))
+      end
+  end
+
+  on outcomes.receive
+    captured(p) ->
+      match status(p)
+        pending -> status(p) := done
+                   decisions.send(approved(p))
+        done    -> decisions.send(approved(p))
+        _       -> ()
+      end
+    over-limit(p) ->
+      match status(p)
+        pending -> status(p) := refused
+                   decisions.send(declined(p))
+        _       -> ()
+      end
+  end
+
+  on crash
+    () -> ()
+  end
+end

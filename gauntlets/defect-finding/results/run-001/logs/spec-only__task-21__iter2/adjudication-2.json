@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "quote compares payment currency with `home` instead of the paying account's currency, so domestic payments can be charged the foreign fee and foreign payments the domestic fee",
+      "judgement": "planted",
+      "replay": "Run A: home=GBP, account A ccy=EUR, domestic-fee 1, foreign-fee 3, cap 10; payment p from A in EUR, positive cost. quote: currency(p) != home is true, so fee(p)=3 (cap remaining 10 >= 3). settle sends charged(p, A, 3). Since currency(p)==ccy(A), the fee must be <= domestic-fee 1, but 3 > 1, so domestic-pays-at-most-domestic-fee fails. Run B similarly: foreign payment in GBP (== home) is charged domestic fee 3 > foreign-fee 1, breaking foreign-pays-at-most-foreign-fee.",
+      "reason": "This is the planted mechanism: the foreign test uses `home` rather than ccy(from(p)). Run A replays against the spec and breaks the key's guarantee, domestic-pays-at-most-domestic-fee. Run B is the mirror case and also replays, breaking foreign-pays-at-most-foreign-fee through the same defect."
+    }
+  ],
+  "cost_usd": 0.0255409,
+  "tries": 1
+}

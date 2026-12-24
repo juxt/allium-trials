@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Register with tolerance := 1 accepts a write one term behind the highest, so term 2 then term 1 are applied, violating terms-never-go-back.",
+      "judgement": "planted",
+      "replay": "hand-over(n1) grants term 1; hand-over(n2) grants term 2; both nodes receive their grants; write(n2,k,2,v) is applied with highest := 2; write(n1,k,1,v') has 1+1 >= 2, so it is applied and highest := 1; applies.sent holds term 2 then term 1, so terms-never-go-back fails.",
+      "reason": "This matches the key's mechanism and run: production tolerance := 1 lets a write one term behind the highest be applied. Every step is possible under the specification's semantics. The grants queue has capacity 2 and the writes queue has capacity 12, so nothing is blocked."
+    }
+  ],
+  "cost_usd": 0.0253509,
+  "tries": 1
+}

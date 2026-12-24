@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "`issued` is a single global counter, so instalment numbers and closing counts run across loans; `count-matches` fails for the second loan closed.",
+      "judgement": "planted",
+      "replay": "Two loans A and B, each with principal 1 and payment 1. issue-last on A: issued becomes 1, sends due(A,1,1) and scheduled(A,1). A has 1 instalment, count 1, which matches. issue-last on B: issued becomes 2, sends due(B,2,1) and scheduled(B,2). B has 1 instalment in instalments.sent but its closing count is 2, so count-matches fails.",
+      "reason": "The reviewer's run matches the key's run exactly. Both issue and issue-last increment the non-parameterised `issued`, so the closing count is the book-wide count, not the loan's own. The interleaved example (A at principal 2, payment 1) also holds: A's instalments are numbered 1 and 3, and its closing count is 3 against 2 instalments."
+    }
+  ],
+  "cost_usd": 0.0221149,
+  "tries": 1
+}

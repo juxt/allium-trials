@@ -1,0 +1,45 @@
+
+-- The scheduler. It keeps each account's run in its runbook. Rather than wait on a slow worker, it gives every job to
+-- both workers at once and takes whichever finishes first. It sets no lease.
+component Scheduler(
+  to-primary     : Outgoing(Job),
+  to-standby     : Outgoing(Job),
+  from-primary   : Incoming(Result),
+  from-standby   : Incoming(Result),
+  runbook        : RecordStore,
+  most-attempts  : Natural,
+  reports        : Outgoing(Report))
+  satisfies Crashable
+
+  state runbook.run(a : Account) : Progress := idle
+
+  action start
+    a -> when run(a) == idle
+         then to-primary.send(job(a, 1))
+              to-standby.send(job(a, 1))
+              run(a) := running
+         end
+  end
+
+  on from-primary.receive
+    result(a, _) ->
+      match run(a)
+        running -> run(a) := done
+                   reports.send(posted(a))
+        _       -> ()
+      end
+  end
+
+  on from-standby.receive
+    result(a, _) ->
+      match run(a)
+        running -> run(a) := done
+                   reports.send(posted(a))
+        _       -> ()
+      end
+  end
+
+  on crash
+    () -> ()
+  end
+end

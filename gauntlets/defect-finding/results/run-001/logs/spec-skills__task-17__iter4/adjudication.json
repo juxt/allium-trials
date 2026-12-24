@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Register's tolerance := 1 accepts a write one term behind the highest and lowers highest, so terms-never-go-back fails.",
+      "judgement": "planted",
+      "replay": "hand-over(n1) gives term 1; hand-over(n2) gives term 2; both nodes receive their grants; n2 writes (k,2,v) and n1 writes (k,1,v). The register receives the term-2 write: 2+1>=0, so it applies it and sets highest=2. It then receives the term-1 write: 1+1>=2, so it applies it and sets highest=1. applies.sent is [applied(2), applied(1)], which violates terms-never-go-back. Queue capacities are sufficient (writes bounded 12, grants bounded 2), and lossy allows but does not require loss.",
+      "reason": "This is the planted mechanism: the tolerance configuration in production lets a write one term behind be applied. The run is valid under the specification's semantics. The reviewer's ordering of steps 5-8 (both writes sent before either is received) differs slightly from the key but is equivalent and still FIFO-consistent."
+    }
+  ],
+  "cost_usd": 0.0269769,
+  "tries": 1
+}

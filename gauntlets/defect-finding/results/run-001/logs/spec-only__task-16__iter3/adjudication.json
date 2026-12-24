@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "When outstanding equals payment, issue fires and leaves outstanding 0 with stage open; issue-last then sends an instalment of 0, breaking no-empty-instalment.",
+      "judgement": "planted",
+      "replay": "Loan with principal 2, payment 2. issue: 2 >= 2 holds, sends due(l,1,2), outstanding 0, stage open. issue-last: stage open and 0 <= 2 holds, sends due(l,2,0), closes. Instalment with m = 0 violates no-empty-instalment.",
+      "reason": "Matches the key's mechanism: the issue guard is non-strict (>=), so at outstanding == payment a regular instalment is issued and the last instalment is empty. The reviewer's trace replays correctly against the specification, using principal 2 and payment 2 instead of 1 and 1."
+    }
+  ],
+  "cost_usd": 0.0221529,
+  "tries": 1
+}

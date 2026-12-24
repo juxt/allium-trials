@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Publisher uses one shared acks(m) counter; duplicate acks from the same subscriber (A re-acks every duplicate) reach 2 and complete the notice before B has handled it.",
+      "judgement": "planted",
+      "replay": "publish m (sends to A and B, sends=1). for-b(m) is lost on out-b (one loss allowed) or delayed. A handles for-a(m), acks; publisher acks(m)=1. AnyTimeTimeout fires, stage open and sends 1<3, resend to A and B. A receives duplicate, done(m) true, sends ack-a(m) again; publisher acks(m)=2, stage closed, complete(m) sent. b-handled has no event for m, so complete-only-if-handled-by-both is violated. Every step is allowed by the spec.",
+      "reason": "Matches the key: a single counter where one subscriber's duplicate acks count twice. The reviewer's run is valid, including the loss budget and the timer being allowed to fire at any time after set, and it breaks the same guarantee."
+    }
+  ],
+  "cost_usd": 0.030758900000000002,
+  "tries": 1
+}

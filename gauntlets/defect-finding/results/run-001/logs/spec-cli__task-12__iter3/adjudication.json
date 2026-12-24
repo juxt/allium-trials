@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Servicer.apply never reduces fees-due, so a second repayment on the same loan pays the fees again and fees paid exceed fees owed (no-bucket-overpaid). The reviewer also claims in-order and credit-only-when-clear break as a consequence.",
+      "judgement": "planted",
+      "replay": "Take fees-owed=1, interest-owed=0, principal-owed=0, and two repayments r1 and r2 of amount 1 on the loan. apply(r1): left=1 >= fees-due=1, so to-fees=1 and left=0. Interest and principal get 0, credit is 0. The closing match lowers only interest-due and principal-due, so fees-due stays 1. apply(r2): fees-due is still 1, so to-fees=1 again. Fees paid = 2 > fees-owed = 1, so no-bucket-overpaid fails.",
+      "reason": "The core run replays exactly and matches the key's mechanism, a missing fees-due update that makes a second repayment pay the same fees again. The extra in-order variant does not replay: with fees 1, interest 1 and two repayments of 2, r2 pays fees 1 but interest 0 because interest-due is already 0, so the in-order antecedent does not fire. The reviewer itself says the in-order and credit-only-when-clear claims are unconfirmed, and they do not change the verdict on the main bug."
+    }
+  ],
+  "cost_usd": 0.032214900000000005,
+  "tries": 1
+}

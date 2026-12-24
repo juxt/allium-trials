@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "The register keeps `highest` in the volatile `cache` (Memory) store. A process restart resets it to 0, so a stale lower-term write is applied after a higher-term one, breaking `terms-never-go-back`.",
+      "judgement": "planted",
+      "replay": "1. hand-over(n1) grants term 1. 2. hand-over(n2) grants term 2. 3. n1 receives granted(n1,1) and its lease is 1. 4. n2 receives granted(n2,2) and its lease is 2. 5. n2 sends put(n2,k1,2,v). 6. n1 sends put(n1,k1,1,v), which its lease allows. 7. The register receives the term-2 write, so highest becomes 2 and applied(term 2) is emitted. The queue is FIFO, so this write is received first. 8. cache.process-restarts resets highest to 0. 9. The register receives the term-1 write. 1+0>=0 holds, so applied(term 1) follows applied(term 2) and the guarantee fails. Every step is legal under the specification, and the sequence matches the key.",
+      "reason": "This is the planted mechanism: the fence high-water mark is in Memory, so a process restart forgets it. The reviewer's run replays cleanly against the specification and matches the key's run. The reviewer correctly notes that step 8 is the Memory restart action, not a machine crash."
+    }
+  ],
+  "cost_usd": 0.0316949,
+  "tries": 1
+}

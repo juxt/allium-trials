@@ -1,0 +1,26 @@
+
+-- The card issuer. It charges the cardholder once for each payment, remembering in its ledger which payments it has
+-- charged, and confirms every capture it is asked for.
+component Issuer(
+  captures : Incoming(Capture),
+  outcomes : Outgoing(Outcome),
+  ledger   : RecordStore,
+  charges  : Outgoing(Charge))
+  satisfies Crashable
+
+  state ledger.taken(p : Payment) : Boolean := false
+
+  on captures.receive
+    capture(p, m) ->
+      match taken(p)
+        true  -> outcomes.send(captured(p))
+        false -> taken(p) := true
+                 charges.send(charge(p, m))
+                 outcomes.send(captured(p))
+      end
+  end
+
+  on crash
+    () -> ()
+  end
+end

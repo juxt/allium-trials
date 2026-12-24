@@ -1,0 +1,19 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Register fences per key (highest(k)), so a deposed leader's write to a key the new leader has not yet written is applied after a newer-term write to another key, breaking terms-never-go-back.",
+      "judgement": "planted",
+      "replay": "Production (tolerance 0), 2 nodes, 2 keys. 1) hand-over(n1) grants term 1. 2) hand-over(n2) grants term 2. Both grants fit in the grants queue (capacity 2). 3-4) Nodes receive both grants, so lease(n1)=1 and lease(n2)=2. 5) n2 writes put(n2,k2,2,v). 6) n1 writes put(n1,k1,1,v), which its lease still allows. 7) The register receives the term-2 write (FIFO), so highest(k2)=2 and applied(n2,k2,2) is sent. 8) The register receives the term-1 write. highest(k1)=0, so 1+0>=0 holds and applied(n1,k1,1) is sent. accepted is now term 2 then term 1, so terms-never-go-back fails. The run is valid under the spec's semantics.",
+      "reason": "This matches the key exactly: the per-key fence lets a deposed leader's write through on a key the new leader has not written. The 8-step run replays correctly."
+    },
+    {
+      "summary": "With tolerance > 0 the register accepts older terms even on the same key, which would also break terms-never-go-back. The reviewer did not run this case.",
+      "judgement": "unclear",
+      "replay": "Hypothetical Cluster with tolerance=1 and a single key. Grant terms 1 and 2, write k with term 2, then write k with term 1. highest(k)=2 and 1+1>=2, so the term-1 write is applied after the term-2 write. This would fail the guarantee, but no instantiation in the spec uses tolerance > 0.",
+      "reason": "The argument is sound for that parameter value, but the only instantiated configuration (production) uses tolerance 0. Whether it counts as a violation depends on whether Cluster must satisfy Leadership for every tolerance value or only the instantiated one. The reviewer says they did not run it."
+    }
+  ],
+  "cost_usd": 0.0365529,
+  "tries": 1
+}

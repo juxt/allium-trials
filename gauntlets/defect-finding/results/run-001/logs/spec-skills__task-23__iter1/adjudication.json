@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Register keeps `highest` in the volatile `Memory` store `cache`. A process restart resets it to 0, so a stale lower-term write is applied after a higher-term one and `terms-never-go-back` fails.",
+      "judgement": "planted",
+      "replay": "Steps 1-6: hand-over(n1) grants term 1 and hand-over(n2) grants term 2. Both grants are received, so lease(n1)=1 and lease(n2)=2. Then write(n2,k,2) and write(n1,k,1) both send puts, which fits the writes queue (capacity 12). Step 7: the register receives put term 2, sets highest=2 and emits applied term 2. Step 8: cache.process-restarts resets highest to 0, since `cache` is a Memory store. Step 9: the register receives put term 1, and 1+0>=0 holds, so applied term 1 is emitted. The accepted sequence is term 2 then term 1, which violates `terms-never-go-back`. The run replays as described.",
+      "reason": "This is the planted mechanism. The fence threshold is held in volatile memory and is lost on restart. The run matches the key's steps and breaks the guaranteed property."
+    }
+  ],
+  "cost_usd": 0.031858899999999996,
+  "tries": 1
+}

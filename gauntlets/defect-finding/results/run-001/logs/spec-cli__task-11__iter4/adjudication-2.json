@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "The register's fence is kept per key (highest(k)), so a deposed leader's write to a key the new leader has not yet written is applied after a higher-term apply on another key. This breaks terms-never-go-back.",
+      "judgement": "planted",
+      "replay": "hand-over(n1) grants term 1. hand-over(n2) grants term 2, and the grants queue (bound 2) holds both. Nodes receive both grants, so lease(n1)=1 and lease(n2)=2. write(n2,k2,2) is sent, then write(n1,k1,1) is sent. Both guards pass: the leases match and written is none. The writes queue is FIFO, so the register receives put(n2,k2,2) first. highest(k2)=0 and 2>=0, so it is applied and highest(k2) becomes 2. Next it receives put(n1,k1,1). highest(k1)=0 and 1+0>=0, so it is applied. accepted is [term 2, term 1], which violates terms-never-go-back.",
+      "reason": "Every step is allowed by the specification, and the run needs no loss or crash. It is the planted per-key fence race. It uses k2 then k1 where the key uses k1 then k2, but the mechanism is the same."
+    }
+  ],
+  "cost_usd": 0.0298329,
+  "tries": 1
+}

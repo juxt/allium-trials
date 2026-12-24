@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "fees-within-cap fails because fee is fixed at quote from `used`, which only updates at settle; two payments quoted before either settles are both priced against the full cap.",
+      "judgement": "planted",
+      "replay": "Cap 1, domestic fee 1, two domestic payments p1, p2 from account a. quote(p1): used=0, fee=1. quote(p2): used still 0, fee=1. settle(p1): fee 1 sent, used=1. settle(p2): fee 1 sent (no recheck). Total fees 2 > cap 1, so fees-within-cap fails.",
+      "reason": "Matches the key exactly: the same 4-step run, same mechanism (used updated at settle rather than quote), and the same guarantee broken. The replay against the spec is valid since settle does not recheck used."
+    }
+  ],
+  "cost_usd": 0.0235089,
+  "tries": 1
+}

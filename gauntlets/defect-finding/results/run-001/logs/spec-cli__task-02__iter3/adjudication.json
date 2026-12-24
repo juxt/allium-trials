@@ -1,0 +1,13 @@
+{
+  "planted": "n/a",
+  "findings": [
+    {
+      "summary": "After a sender crash wipes `seq-of` in Memory, the timer handler's `none` branch does nothing, so the transfer stays `waiting` with no retry and no escalation.",
+      "judgement": "false alarm",
+      "replay": "Replayed the steps: initiate, the instruction is lost, the sender machine crashes, `seq-of` returns to none. Step 4 needs the Sender and the timer to run again after the crash. Sender is only `Crashable`, not Recoverable, and both it and the timer `fails-with(world.sender-machine)`. Under the stated semantics they stay down, so the timer never fires and the `none` branch is never reached. The reviewer says the checker reported the same and could not reproduce step 4.",
+      "reason": "No stated guarantee breaks. The three formal guarantees (debited-at-most-once, credited-at-most-once, completed-only-if-credited) hold, as the reviewer also found. Liveness appears only in a header comment, not as a guarantee. Even if a restart were allowed, the `none` branch only stops resending: sends stay bounded and durable, completion still needs an ack that follows a credit, and the receiver still deduplicates by sequence number."
+    }
+  ],
+  "cost_usd": 0.0323169,
+  "tries": 1
+}

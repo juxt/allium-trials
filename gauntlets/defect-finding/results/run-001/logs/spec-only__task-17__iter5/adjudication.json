@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Register accepts writes with t + tolerance >= highest; with tolerance := 1 a write one term behind the highest is applied, so applied terms go 2 then 1 and terms-never-go-back fails.",
+      "judgement": "planted",
+      "replay": "1. hand-over A (term 1), grants.send(granted(A,1)); Nodes set lease(A)=1. 2. hand-over B (term 2), granted(B,2); lease(B)=2. 3. write(B,k,2,v): 2+1>=0, applied, highest=2. 4. write(A,k,1,v'): lease(A)=1, written(A,k) none, so put sent. 5. Register: 1+1>=2 true, applies, highest:=1. accepted = [term 2, term 1], so the guarantee fails.",
+      "reason": "The replay holds step by step under the specification. It matches the key's mechanism (tolerance := 1 admits a write one term behind) and the same run. No losses or crashes are needed, and the queue capacities are not hit."
+    }
+  ],
+  "cost_usd": 0.0271829,
+  "tries": 1
+}

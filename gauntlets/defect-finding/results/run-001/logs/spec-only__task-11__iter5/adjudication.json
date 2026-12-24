@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "The register fences per key (highest(k)), but terms-never-go-back is global across keys. A deposed leader's write to a key the new leader has not yet written is applied.",
+      "judgement": "planted",
+      "replay": "1. hand-over(A) sends granted(A,1), and lease(A)=1. 2. hand-over(B) sends granted(B,2), and lease(B)=2. 3. B writes (k1,2), and the register applies it with highest(k1)=2. 4. A still has lease 1 and writes (k2,1), which the write guard allows since written(A,k2) is none. 5. highest(k2)=0 and 1+0>=0, so it is applied. accepted=[applied(B,k1,2), applied(A,k2,1)], so terms go 2 then 1 and the guarantee fails. The run needs no crashes or losses and fits 2 keys and 2 nodes.",
+      "reason": "This is the planted mechanism: a per-key fence where a global one is needed, shown by a run that replays correctly against the specification and breaks terms-never-go-back."
+    }
+  ],
+  "cost_usd": 0.031678899999999996,
+  "tries": 1
+}

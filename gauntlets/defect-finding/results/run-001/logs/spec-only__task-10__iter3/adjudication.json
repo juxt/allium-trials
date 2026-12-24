@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "SubscriberB remembers only the last handled notice, so a resent older notice is handled twice, breaking b-handles-once.",
+      "judgement": "planted",
+      "replay": "Publish m1 and publish m2; to-b holds for-b(m1), for-b(m2). The timer for m1 fires (AnyTimeTimeout allows this at any time). Stage(m1) is open, sends(m1)=1 < 3 and b-acked(m1) is false, so for-b(m1) is resent and to-b holds m1, m2, m1 (within capacity 4). B takes m1: last=none, so it handles m1 and sets last=m1. B takes m2: it handles m2 and sets last=m2. B takes the resent m1: last=some(m2) != some(m1), so it handles m1 again. b-handled then holds two handled-b(m1) events and b-handles-once fails.",
+      "reason": "The run is valid under the specification's semantics. It exercises the planted mechanism, where B's last-only dedup forgets an earlier notice. It needs two notices, which the thorough check allows. The reviewer's fix of a per-notice done(m) is the right one."
+    }
+  ],
+  "cost_usd": 0.032122899999999996,
+  "tries": 1
+}

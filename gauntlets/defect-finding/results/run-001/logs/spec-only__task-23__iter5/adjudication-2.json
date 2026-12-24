@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "`highest` is held in volatile `Memory` (`cache`), so a `process-restarts` resets it to 0 and the register accepts a stale term-1 write after term 2, breaking `terms-never-go-back`.",
+      "judgement": "planted",
+      "replay": "1. hand-over(A) grants term 1 and A sets lease(A)=1. 2. A writes k1 with term 1; the register applies it and highest=1. 3. hand-over(B) grants term 2; A is not told. 4. B writes k1 with term 2; applied, highest=2. 5. cache.process-restarts resets highest to 0. 6. A writes k2 with term 1 (lease(A)=1, written(A,k2)=none); the check 1+0>=0 passes and it is applied. applies now holds term 2 then term 1, so terms-never-go-back fails.",
+      "reason": "This is the planted mechanism: a process restart of the Memory store loses the fence. Every step is allowed by the spec, and the second key just avoids the written(A,k) guard. The spec has no restriction on process-restarts, and the fix of moving highest into the durable `fence` store is correct."
+    }
+  ],
+  "cost_usd": 0.0303529,
+  "tries": 1
+}

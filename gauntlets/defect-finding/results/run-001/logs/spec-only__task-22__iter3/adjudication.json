@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Volatile next-seq counter (Memory) is reset by process-restarts while the journal survives, so a later transfer reuses an already-seen sequence number. The receiver treats it as a duplicate, acks without crediting, and the sender completes the transfer uncredited.",
+      "judgement": "planted",
+      "replay": "1. initiate t1: seq 0, next-seq becomes 1, credit(t1,0) sent. 2. Receiver takes it: seen(0) is false, so it sets seen(0), sends credited(t1) and acks. Sender takes the ack and completes t1. 3. counter.process-restarts resets next-seq to 0, while the journal (step, seq-of) and the receiver's ledger (seen(0)) persist. 4. initiate t2: step(t2) is idle, so it sends credit(t2,0) and records seq-of(t2)=0. 5. Receiver takes it: seen(0) is true, so it sends acked(t2,0) only, with no credit. 6. Sender takes the ack with step(t2)==waiting, so it sets done and sends completed(t2). Result: completed(t2) exists with no credited(t2), which violates completed-only-if-credited.",
+      "reason": "The run matches the key's mechanism (Memory counter reset by process-restarts, sequence number reused, receiver dedups on seq alone, t2 completed uncredited). The reviewer orders the steps slightly differently from the key, completing t1 before the restart, but the run is still valid under the specification's semantics."
+    }
+  ],
+  "cost_usd": 0.0338389,
+  "tries": 1
+}

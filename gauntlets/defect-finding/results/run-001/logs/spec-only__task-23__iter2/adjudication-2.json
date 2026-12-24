@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "The `highest` fence is kept in the `Memory` store `cache`. `cache.process-restarts` resets it to 0 while the register keeps running, so a stale-term write is applied after a newer one and `terms-never-go-back` fails.",
+      "judgement": "planted",
+      "replay": "1. hand-over(n1) gives term 1. 2. hand-over(n2) gives term 2. 3. Both grants are delivered (the grants queue holds 2). n2 runs write(n2,k,2,v). 4. The register receives put(n2,k,2,v). 2+0>=0 holds, so highest=2 and applied(..,2,..) is sent. 5. cache.process-restarts fires and highest reads 0. 6. n1 still has lease(n1)=some(1) and has not written, so write(n1,k,1,v') is enabled and sent. 7. The register receives it. 1+0>=0 holds, so it applies and sends applied(..,1,..). applies.sent is then terms 2, 1, and `terms-never-go-back` fails.",
+      "reason": "This is the planted mechanism: a process restart forgets the fence held in the Memory store. The run replays against the specification. The lease guards, queue capacities and ordering all permit it, and no crash or message loss is needed. It matches the key's run of terms 2 then 1."
+    }
+  ],
+  "cost_usd": 0.029882899999999997,
+  "tries": 1
+}

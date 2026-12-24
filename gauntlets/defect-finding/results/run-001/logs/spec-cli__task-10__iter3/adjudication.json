@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "SubscriberB dedups only against the last handled notice, so a resent earlier notice is handled again after a later one; b-handles-once breaks.",
+      "judgement": "planted",
+      "replay": "publish n1: to-b=[for-b(n1)], timer set. publish n2: to-b=[n1,n2]. timer fires n1 (AnyTimeTimeout, no acks yet, sends 1<3): resend, to-b=[n1,n2,n1], within capacity 4. B takes n1: handles, last=n1. B takes n2: handles, last=n2. B takes n1: last=n2 != n1, so it handles n1 again. b-handled then has two handled-b(n1) events, violating b-handles-once.",
+      "reason": "The run is valid under the specification with no loss or crash. It exercises the planted mechanism: last-only dedup in B lets a resend arriving after a later notice be handled twice. The ordering differs slightly from the key (the resend is queued before B takes anything) but it is the same mechanism and the same guarantee."
+    }
+  ],
+  "cost_usd": 0.0323609,
+  "tries": 1
+}

@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Two payments from one account quoted before either settles are both priced against the full remaining cap, so total fees exceed cap (fees-within-cap broken).",
+      "judgement": "planted",
+      "replay": "Cap 1, domestic fee 1, two domestic payments P1, P2 from account A. quote P1: used=0, fee=1. quote P2: used still 0, fee=1. settle P1: charged 1, used=1. settle P2: charged 1, used=2. Total fees 2 > cap 1, so fees-within-cap fails.",
+      "reason": "This matches the key's mechanism and run exactly: used is updated at settle rather than quote, so the check and update are split. The spec has no cap re-check in settle, so the run is valid."
+    }
+  ],
+  "cost_usd": 0.022818900000000003,
+  "tries": 1
+}

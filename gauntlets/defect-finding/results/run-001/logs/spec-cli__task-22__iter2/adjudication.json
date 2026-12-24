@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "A process restart of the sender's Memory counter resets next-seq to 0, so a later transfer reuses a seq the receiver already saw. The receiver treats it as a duplicate, acks without crediting, and the sender completes the transfer uncredited. This breaks completed-only-if-credited.",
+      "judgement": "planted",
+      "replay": "1. initiate t1: sends credit(t1,0), next-seq=1. 2. Receiver takes credit(t1,0): seen(0) is false, so it sets seen(0), credits t1 and acks. 3. Sender takes the ack and completes t1, which was credited. 4. counter.process-restarts: Memory is emptied, next-seq reads 0 while the journal survives. 5. initiate t2: step(t2) is idle, so it sends credit(t2,0). 6. Receiver takes credit(t2,0): seen(0) is true, so it only acks (t2,0) and sends no credit. 7. Sender takes acked(t2,0): step(t2) is waiting, so it sets done and emits completed(t2). There is no credited(t2), so the guarantee is violated. The run is valid under the spec.",
+      "reason": "The mechanism is the same as the key's: the Memory counter resets on restart while the journal and the receiver's seen-by-seq ledger persist, so a seq already credited is reused. The interleaving differs from the key's. The reviewer completes t1 before the restart, while the key restarts before the receiver processes t1. The root cause and the violated guarantee are identical, and the run replays step by step."
+    }
+  ],
+  "cost_usd": 0.0340549,
+  "tries": 1
+}

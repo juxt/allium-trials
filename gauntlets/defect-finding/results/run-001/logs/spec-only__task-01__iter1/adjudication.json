@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "The shared acks(m) counter lets two acks from subscriber A alone reach the threshold of 2. The notice is then completed although B has handled nothing, which breaks complete-only-if-handled-by-both.",
+      "judgement": "planted",
+      "replay": "1. publish m sends for-a and for-b, with stage open and sends=1. 2. A handles m and sends ack-a. 3. out-b loses for-b, using its single allowed loss. 4. The publisher takes ack-a, so acks=1. 5. The timer fires and the publisher resends to both, with sends=2. 6. A receives the duplicate for-a, finds done true, and sends ack-a again. 7. The publisher takes the second ack-a, so acks=2, stage becomes closed, and complete(m) is sent. B's resent for-b can still be sitting undelivered in its queue, so b-handled has no entry for m. The run is valid under the specification, and the queue capacity of 4 is not exceeded.",
+      "reason": "This is the planted mechanism: acks are counted without regard to sender, and a subscriber re-acks every duplicate. The run replays against the specification and violates the guarantee."
+    }
+  ],
+  "cost_usd": 0.0332669,
+  "tries": 1
+}

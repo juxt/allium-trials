@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Register's tolerance check `t + tolerance >= highest` with tolerance := 1 accepts a write one term behind the highest, and then lowers `highest`. This breaks terms-never-go-back.",
+      "judgement": "planted",
+      "replay": "hand-over(n1) gives term 1 and sends granted(n1,1). hand-over(n2) gives term 2 and sends granted(n2,2). The grants queue has capacity 2, so both fit. Nodes receive both grants: lease(n1)=1, lease(n2)=2. write(n2,k,2,v) is applied, since 2+1>=0, and highest becomes 2. write(n1,k,1,v') is still enabled because n1 is not told it was deposed. The Register checks 1+1>=2, which is true, so it applies the write and sets highest := 1. applies.sent is [term 2, term 1], so terms-never-go-back fails.",
+      "reason": "The sequence replays against the specification without needing crashes or losses. It matches the key's mechanism, a write one term behind the highest being applied under tolerance := 1. The extra observation that highest gets lowered is also correct."
+    }
+  ],
+  "cost_usd": 0.0287329,
+  "tries": 1
+}

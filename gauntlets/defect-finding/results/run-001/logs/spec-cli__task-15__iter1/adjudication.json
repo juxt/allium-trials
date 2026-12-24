@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Receiver dedupes by seq alone while Sender's next-seq only advances on ack, so two transfers initiated before any ack share seq 0; the receiver treats the second as a duplicate, acks without crediting, and the sender completes it, breaking completed-only-if-credited.",
+      "judgement": "planted",
+      "replay": "1. initiate t1: sends credit(t1,0), next-seq stays 0. 2. initiate t2: step(t2)==idle, sends credit(t2,0). 3. Receiver takes credit(t1,0): seen(0) false, sets it, credits t1, acks (t1,0). 4. Receiver takes credit(t2,0): seen(0) true, acks (t2,0) with no credit. 5. Sender takes acked(t1,0): completes t1. 6. Sender takes acked(t2,0): step(t2)==waiting, completes t2 with no credit, so completed-only-if-credited fails. The reviewer's listing omits the t1 ack step but it does not change the outcome, since t2's ack alone triggers the completion.",
+      "reason": "This is the same mechanism and the same guarantee as the key. The run replays correctly against the specification and needs no loss or crash."
+    }
+  ],
+  "cost_usd": 0.029272899999999998,
+  "tries": 1
+}

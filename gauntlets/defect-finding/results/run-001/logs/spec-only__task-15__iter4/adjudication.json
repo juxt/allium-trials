@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Sequence numbers are reused because next-seq advances only on ack, so the receiver dedupes a second transfer by seq and acks it without crediting; the sender then completes an uncredited transfer (completed-only-if-credited). The reviewer gives two traces: two concurrent transfers, and a sequential case after escalation.",
+      "judgement": "planted",
+      "replay": "Trace 1: initiate t1 sends credit(t1,0) and next-seq stays 0. initiate t2 is allowed (step(t2)==idle) and sends credit(t2,0). The receiver handles credit(t1,0): seen(0)=true, credited(t1), acked(t1,0). It then handles credit(t2,0): seen(0) is true, so it sends only acked(t2,0). The sender receives acked(t1,0) and completes t1, then receives acked(t2,0) with step(t2)==waiting and sends completed(t2). Completions contains t2 and credits has no t2 entry, so the guarantee fails. This matches the key. Trace 2 also looks feasible: AnyTimeTimeout can fire before acks are processed, so the sender can exhaust its 3 sends and escalate without advancing next-seq. t2 then reuses seq 0, hits the same dedupe, and is completed uncredited.",
+      "reason": "Trace 1 replays exactly against the specification and exercises the planted mechanism (seq reuse plus receiver dedupe keyed on seq alone). Trace 2 uses the same mechanism."
+    }
+  ],
+  "cost_usd": 0.035460900000000004,
+  "tries": 1
+}

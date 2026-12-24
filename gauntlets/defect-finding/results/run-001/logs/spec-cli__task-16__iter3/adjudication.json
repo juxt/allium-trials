@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "When outstanding equals payment, issue can fire and leave outstanding 0 with the stage still open; issue-last then sends a zero-value instalment, breaking no-empty-instalment.",
+      "judgement": "planted",
+      "replay": "Principal 1, payment 1. Step 1: issue(l) is enabled because 1 >= 1, so it sends due(l,1,1) and sets outstanding to 0. Step 2: issue-last(l) is enabled because the stage is open and 0 <= 1, so it sends due(l,2,0) and then scheduled(l,2). The instalment with m = 0 violates no-empty-instalment.",
+      "reason": "The run replays against the specification. The guard of issue uses >=, so it is enabled at outstanding == payment, and that is the planted boundary mechanism. The reviewer's fix (issue requires outstanding > payment) matches the strict test the key says was removed."
+    }
+  ],
+  "cost_usd": 0.021912900000000003,
+  "tries": 1
+}

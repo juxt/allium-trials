@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Sender's next-seq lives in Memory and resets to 0 on a process restart while the journal survives. The next transfer reuses seq 0, the receiver's seen(0) treats it as a duplicate and only acks, and the sender completes the transfer without a credit.",
+      "judgement": "planted",
+      "replay": "1. initiate t1: seq 0, next-seq 1, credit(t1,0) sent. 2. Receiver takes it: seen(0) set, credited(t1) sent, ack sent. 3. Sender takes the ack: t1 done, completed(t1). 4. counter.process-restarts: next-seq returns to 0, while journal step(t1)=done and seen(0) persist. 5. initiate t2: step(t2) is idle, so it sends credit(t2,0) and records seq 0. 6. Receiver takes credit(t2,0): seen(0) is true, so it only acks. 7. Sender takes acked(t2,0): step(t2) is waiting, so it sends completed(t2). No credited(t2) exists, so completed-only-if-credited is violated.",
+      "reason": "The run replays against the spec and matches the key's mechanism: a restart empties next-seq, a sequence number gets reused, and the receiver dedups it. The ordering differs slightly from the key (t1 fully completes before the restart), but it breaks the same guarantee through the same cause."
+    }
+  ],
+  "cost_usd": 0.0329569,
+  "tries": 1
+}

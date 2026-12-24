@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "A restart of the in-memory counter resets next-seq to 0 while the receiver's durable `seen` set survives. t2 reuses seq 0, the receiver treats it as a duplicate and only acks, and the sender completes t2 without a credit.",
+      "judgement": "planted",
+      "replay": "1. initiate t1: seq 0, next-seq becomes 1. 2. Receiver takes credit(t1,0): seen(0) is set, credited(t1) is sent, acked(t1,0) is sent. 3. Sender takes the ack and emits completed(t1), which is legitimate. 4. counter.process-restarts: Memory is emptied, so next-seq reads 0 while the journal survives. 5. initiate t2: step(t2) is idle, so it sends credit(t2,0) and sets seq-of(t2)=0. 6. Receiver takes credit(t2,0): seen(0) is true, so it sends only acked(t2,0). 7. Sender takes the ack with t2 waiting and emits completed(t2). There is no credited(t2), so completed-only-if-credited is violated. The run is feasible under the spec.",
+      "reason": "This is the planted mechanism: a process restart empties the Memory-backed next-seq while the journal survives, so a sequence number already credited is reused. The reviewer's ordering differs slightly from the key (t1's ack is consumed before the restart), but it exercises the same mechanism and breaks the same guarantee. The proposed fix of persisting the counter in the durable store is also the right one."
+    }
+  ],
+  "cost_usd": 0.0335809,
+  "tries": 1
+}

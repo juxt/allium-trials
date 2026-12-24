@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "SubscriberB dedups only on the last handled notice (`last`), so a resent older notice that arrives after a later one is handled a second time, breaking b-handles-once.",
+      "judgement": "planted",
+      "replay": "publish(n1): to-b=[for-b(n1)], sends=1, timer set. publish(n2): to-b=[n1,n2]. timer.fires(n1): stage is open, sends 1<3, no acks yet, so it resends to A and B: to-b=[n1,n2,n1] (within capacity 4). B takes for-b(n1): last none, so it handles n1 and sets last=n1. B takes for-b(n2): it handles n2 and sets last=n2. B takes the resent for-b(n1): last=some(n2) != some(n1), so it handles n1 again. b-handled holds two handled-b(n1) events, so b-handles-once fails. No loss or crash is needed.",
+      "reason": "The run replays step by step under the specification's semantics. It matches the key's mechanism: last-only dedup forgets older notices, and a timer resend that arrives after a later notice is handled again. It needs two notices, as the key says."
+    }
+  ],
+  "cost_usd": 0.0321169,
+  "tries": 1
+}

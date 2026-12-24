@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "The final state update in Servicer.apply lowers interest-due and principal-due but never fees-due. A second repayment on the same loan pays the same fees again, so no-bucket-overpaid fails.",
+      "judgement": "planted",
+      "replay": "Take loan L with fees-owed 1 and interest and principal owed 0, plus repayments R1 and R2 on L, each of amount 1. apply(R1): to-fees = 1, left = 0, and the final match updates only interest-due and principal-due, so fees-due(L) stays 1. apply(R2): to-fees = min(1, fees-due = 1) = 1, so it sends fees = 1 again. fees-paid = 2 > fees-owed = 1, so no-bucket-overpaid fails.",
+      "reason": "This is the planted missing-update mechanism: the dues update omits fees. The replay checks out against the spec and breaks the named guarantee. The reviewer's in-order side claim is wrong as stated, because R3 would also be charged fees rather than pay interest. That claim does not change the verdict on the main bug."
+    }
+  ],
+  "cost_usd": 0.029106899999999998,
+  "tries": 1
+}

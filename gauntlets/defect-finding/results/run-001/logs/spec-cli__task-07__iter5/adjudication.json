@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "issue-last sends the closing with issued(l) before incrementing, so the closing count is one short, breaking count-matches.",
+      "judgement": "planted",
+      "replay": "Loan with principal 1, payment 1: outstanding 1 <= payment 1, so issue-last fires. It sends scheduled(l, 0) first, then increments issued to 1 and sends due(l, 1, 1). Instalments for l count 1, closing count is 0, so count-matches fails.",
+      "reason": "Matches the key: the closing is sent before the issued increment, and effects run in order. The replay holds against the specification."
+    }
+  ],
+  "cost_usd": 0.020562900000000002,
+  "tries": 1
+}

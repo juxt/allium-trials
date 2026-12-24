@@ -1,0 +1,25 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "In Pricing.quote, the fallback when headroom is below the fee sets fee(p) := cap(from(p)) instead of cap - used. A second payment past the cap is charged the whole cap again, which breaks fees-within-cap.",
+      "judgement": "planted",
+      "replay": "Account a1 has cap 1, domestic-fee 1, and payments p1 and p2 are both domestic from a1. quote(p1): 1>=0, 1-0>=1, so fee 1 and used 1. quote(p2): 1>=1 passes the guard, 1-1=0>=1 is false, so fee := cap = 1 and used 2. After settle(p2) and settle(p1), fees for a1 total 2, which exceeds cap 1. fees-within-cap fails.",
+      "reason": "This is exactly the planted mechanism and the planted 4-step run."
+    },
+    {
+      "summary": "The same stale cap term makes a domestic payment pay more than the domestic fee, which breaks domestic-pays-at-most-domestic-fee.",
+      "judgement": "planted",
+      "replay": "a1 has cap 3, domestic-fee 2, and p1 and p2 are both domestic. quote(p1): fee 2, used 2. quote(p2): 3>=2 passes the guard, 3-2=1>=2 is false, so fee := cap = 3. settle(p2) charges 3, which exceeds the domestic fee of 2. The guarantee fails.",
+      "reason": "The replay holds. The planted fallback line produces a fee of 3 where the remainder would be 1. It is a different guarantee broken by the same mechanism."
+    },
+    {
+      "summary": "The same stale cap term makes a foreign payment pay more than the foreign fee, which breaks foreign-pays-at-most-foreign-fee.",
+      "judgement": "planted",
+      "replay": "a1 has cap 2, domestic-fee 2, foreign-fee 1. p1 is domestic and p2 is foreign. quote(p1): fee 2, used 2. quote(p2): 2>=2 passes the guard, 2-2=0>=1 is false, so fee := cap = 2. settle(p2) charges 2, which exceeds the foreign fee of 1. The guarantee fails.",
+      "reason": "The replay holds. The foreign-branch fallback `fee(p) := cap(from(p))` is the planted stale term."
+    }
+  ],
+  "cost_usd": 0.0345629,
+  "tries": 1
+}

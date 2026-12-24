@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "issue fires when outstanding == payment, leaving outstanding 0 with stage open; issue-last then sends a zero-valued instalment, breaking no-empty-instalment.",
+      "judgement": "planted",
+      "replay": "Loan principal=1, payment=1. Step 1: issue(l): stage open, outstanding 1 >= 1, sends due(l,1,1), outstanding becomes 0, stage stays open. Step 2: issue-last(l): stage open, outstanding 0 <= 1, sends due(l,2,0) with m=0, which violates no-empty-instalment (i.m > 0).",
+      "reason": "The replay is valid under the specification. It matches the key's mechanism and run exactly: the guard on issue uses >= instead of strict >, so the final instalment is empty. The proposed fix of making issue strict is the right one."
+    }
+  ],
+  "cost_usd": 0.021876899999999998,
+  "tries": 1
+}

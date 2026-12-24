@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Servicer.apply never reduces fees-due, so each later repayment on the same loan pays the full fees again. This breaks no-bucket-overpaid, and also in-order.",
+      "judgement": "planted",
+      "replay": "Take loan L with fees-owed 1, interest-owed 1, principal-owed 1. Apply r1 (amount 1): to-fees 1, left 0, to-interest 0, to-principal 0, credit 0. The final match subtracts only interest and principal, so fees-due(L) stays 1. Apply r2 (amount 1): to-fees is 1 again. fees-paid(L) is now 2, which exceeds fees-owed 1, so no-bucket-overpaid fails. With r2 of amount 2, r2 gets fees 1 and interest 1, and fees-paid before plus x.fees is 2, not 1, so in-order fails too.",
+      "reason": "This is exactly the planted missing state update: the dues update lowers interest and principal but not fees. The two-repayment run replays correctly against the spec and violates no-bucket-overpaid. The in-order violation comes from the same mechanism."
+    }
+  ],
+  "cost_usd": 0.0307489,
+  "tries": 1
+}

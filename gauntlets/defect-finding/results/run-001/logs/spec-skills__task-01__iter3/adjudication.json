@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Publisher uses a single acks(m) counter shared by both ack handlers. Two acks from subscriber A reach 2 and complete the notice although B never handled it.",
+      "judgement": "planted",
+      "replay": "Under lossy: 1. publish(m) sends for-a and for-b, sets stage open and arms the timer. 2. out-b loses for-b(m). 3. A handles m and sends ack-a. 4. Publisher takes ack-a, so acks=1. 5. Timer fires, and the publisher resends to A and B. 6. A takes the duplicate for-a, which is already done, and sends ack-a again. 7. Publisher takes that second ack-a, so acks=2, stage closes and complete(m) is sent. b-handled has no event for m, so complete-only-if-handled-by-both fails. The resent for-b is still queued or in transit, so B has not handled m yet.",
+      "reason": "This is the planted mechanism: duplicate acknowledgements from one subscriber are counted twice. Every step is allowed by the spec: SubscriberA re-acks duplicates, the publisher resends to both subscribers on a timer, and the link loss is within lossy's budget. The run needs no loss at all, because B simply need not have taken its copy yet. The reviewer's fix of tracking acknowledgements per subscriber is correct."
+    }
+  ],
+  "cost_usd": 0.0343789,
+  "tries": 1
+}

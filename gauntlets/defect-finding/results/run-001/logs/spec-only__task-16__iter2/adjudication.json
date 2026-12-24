@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "issue's guard `outstanding >= payment` overlaps with issue-last when outstanding == payment; issue fires first, leaving outstanding 0 and stage open, then issue-last sends an instalment of 0, breaking no-empty-instalment.",
+      "judgement": "planted",
+      "replay": "Loan with principal 2, payment 2 (or principal 1, payment 1). Step 1: issue(l): stage open, 2 >= 2, sends due(l,1,2), outstanding 0, stage stays open. Step 2: issue-last(l): stage open, 0 <= 2, sends due(l,2,0) with m = 0, so no-empty-instalment fails.",
+      "reason": "The run is valid under the specification. It matches the key's mechanism, the non-strict guard on issue, and the broken guarantee is no-empty-instalment. The reviewer's fix (a strict > on issue) is also correct."
+    }
+  ],
+  "cost_usd": 0.0222589,
+  "tries": 1
+}

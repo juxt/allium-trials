@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "issue-last sends the closing with the stale issued counter before incrementing, so the closing count is one less than the number of instalments. The reviewer also claims closes-at-principal breaks.",
+      "judgement": "planted",
+      "replay": "Principal 5, payment 5. Stage is open and outstanding 5 <= payment 5, so issue-last fires. It sends scheduled(l, 0) because issued(l) is 0. It then increments issued to 1 and sends due(l, 1, 5). The loan has 1 instalment but the closing count is 0, so count-matches fails.",
+      "reason": "The run replays against the spec and matches the planted off-by-one from the order of effects in issue-last, and it breaks count-matches. The secondary claim about closes-at-principal is doubtful. The guarantee compares totals over the sent histories, and both effects of the step complete together, so the total is 5 afterwards. This does not change the verdict on the main finding."
+    }
+  ],
+  "cost_usd": 0.0250889,
+  "tries": 1
+}

@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Zero-value final instalment: `issue` fires when outstanding equals payment, leaving outstanding 0 with the stage still open, then `issue-last` sends an instalment of 0, breaking no-empty-instalment.",
+      "judgement": "planted",
+      "replay": "Principal 1, payment 1, stage open, outstanding 1. Step 1: issue(l) passes the guard 1 >= 1, sends due(l,1,1), outstanding becomes 0, stage stays open. Step 2: issue-last(l) passes the guard 0 <= 1, sends due(l,2,0), an instalment with m = 0, so no-empty-instalment fails. The run is valid under the specification.",
+      "reason": "This is exactly the planted mechanism: issue's guard uses >= instead of >, so the last instalment comes out empty. The reviewer names the right guarantee, gives a replayable two-step run, and proposes the right fix (strict > in issue)."
+    }
+  ],
+  "cost_usd": 0.0216949,
+  "tries": 1
+}

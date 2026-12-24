@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Sequence number is reused across concurrent transfers because next-seq only advances on ack; the receiver dedups on seq alone, so the second transfer is acked without being credited and then reported completed.",
+      "judgement": "planted",
+      "replay": "initiate t1 sends credit(t1,0); initiate t2 sends credit(t2,0) since next-seq is still 0. Receiver takes credit(t1,0): seen(0) set, credited(t1), acked(t1,0). Receiver takes credit(t2,0): seen(0) is true, so only acked(t2,0) is sent, with no credit. Sender takes acked(t1,0): completes t1 and next-seq becomes 1. Sender takes acked(t2,0): step(t2) is waiting, so it completes t2 with no credit, which violates completed-only-if-credited. The reviewer's ordering of the sender and receiver steps differs slightly from the key's, but it is valid and reaches the same violation.",
+      "reason": "This matches the key's mechanism and guarantee. The run replays against the specification: initiate does not increment next-seq, only the ack handler does, and the receiver dedups on seq alone."
+    }
+  ],
+  "cost_usd": 0.0294309,
+  "tries": 1
+}

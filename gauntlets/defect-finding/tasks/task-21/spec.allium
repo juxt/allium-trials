@@ -1,0 +1,108 @@
+-- A bank charges a fee on each outgoing payment, in the currency of the account it is paid from. A payment in the
+-- account's own currency pays the domestic fee; one in another currency pays the foreign fee. The fees an account
+-- pays are capped: once the cap is reached, further payments are charged only what is left under it.
+
+@[check fast := 2, thorough := 2]
+type Currency
+
+given home : Currency
+
+@[check fast := 2, thorough := 3]
+dimension Money of Natural
+
+@[check fast := 1, thorough := 1]
+entity Account
+given ccy(a : Account) : Currency
+given cap(a : Account) : Money
+given domestic-fee(a : Account) : Money
+given foreign-fee(a : Account) : Money
+
+@[check fast := 1, thorough := 2]
+entity Payment
+given from(p : Payment) : Account
+given currency(p : Payment) : Currency
+given cost(p : Payment) : Money
+  |> filter(m -> m > 0, _)
+
+type Debit   = debited(p : Payment, a : Account, m : Money)
+type Fee     = charged(p : Payment, a : Account, m : Money)
+
+def fees-of(h : Sequence(Event(Fee)), a : Account) : Sequence(Event(Fee)) =
+  h |> filter(f -> f.a == a, _)
+
+def no-fee : Money = 0
+
+def fees-paid(h : Sequence(Event(Fee)), a : Account) : Money =
+  fees-of(h, a) |> map(f -> f.m, _) |> reduce(no-fee, (s, m) -> s + m, _)
+
+contract Charging(
+  debits : Sequence(Event(Debit)),
+  fees   : Sequence(Event(Fee)))
+
+  guarantee one-fee-per-payment :
+    Payment |> all(p -> fees |> filter(f -> f.p == p, _) |> count <= 1, _)
+
+  guarantee fees-within-cap :
+    Account |> all(a -> fees-paid(fees, a) <= cap(a), _)
+
+  guarantee domestic-pays-at-most-domestic-fee :
+    fees |> all(f -> currency(f.p) == ccy(f.a) implies f.m <= domestic-fee(f.a), _)
+
+  guarantee foreign-pays-at-most-foreign-fee :
+    fees |> all(f -> currency(f.p) != ccy(f.a) implies f.m <= foreign-fee(f.a), _)
+
+  -- An account is debited the payment's cost and its fee together, once.
+  guarantee debit-is-cost-and-fee :
+    debits |> all(d -> fees |> filter(f -> f.p == d.p, _) |> all(f -> d.m == cost(d.p) + f.m, _), _)
+end
+
+type Stage = new | quoted | settled
+
+component Pricing(
+  debits   : Outgoing(Debit),
+  fees     : Outgoing(Fee))
+  satisfies Charging(debits := debits.sent, fees := fees.sent)
+
+  state used(a : Account)    : Money         := 0
+  state stage(p : Payment)   : Stage                 := new
+  state fee(p : Payment)     : Money   := 0
+
+  action quote
+    p -> when stage(p) == new and cap(from(p)) >= used(from(p))
+         then match currency(p) != home
+                true ->
+                  match cap(from(p)) - used(from(p)) >= foreign-fee(from(p))
+                    true  -> fee(p) := foreign-fee(from(p))
+                    false -> fee(p) := cap(from(p)) - used(from(p))
+                  end
+                false ->
+                  match cap(from(p)) - used(from(p)) >= domestic-fee(from(p))
+                    true  -> fee(p) := domestic-fee(from(p))
+                    false -> fee(p) := cap(from(p)) - used(from(p))
+                  end
+              end
+              used(from(p)) := used(from(p)) + fee(p)
+              stage(p) := quoted
+         end
+  end
+
+  action settle
+    p -> when stage(p) == quoted
+         then debits.send(debited(p, from(p), cost(p) + fee(p)))
+              fees.send(charged(p, from(p), fee(p)))
+              stage(p) := settled
+         end
+  end
+end
+
+component Bank
+  satisfies Charging(debits := debits.sent, fees := fees.sent)
+
+  debits   = queue(Debit, capacity := unbounded)
+  fees     = queue(Fee, capacity := unbounded)
+
+  pricing = Pricing(debits := debits, fees := fees)
+end
+
+@[check fast := 8, thorough := 12]
+def production = Bank

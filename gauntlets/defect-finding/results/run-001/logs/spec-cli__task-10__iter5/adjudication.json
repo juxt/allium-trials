@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "SubscriberB deduplicates only on the last notice, so a resent earlier notice arriving after a later one is handled twice, breaking b-handles-once.",
+      "judgement": "planted",
+      "replay": "1. publish n1: to-b=[n1], timer set. 2. publish n2: to-b=[n1,n2]. 3. The AnyTime timer fires for n1 before any ack. n1 is open and sends=1<3, so n1 is resent to A and B: to-b=[n1,n2,n1], which fits the capacity of 4. 4. B takes n1: last=none, so it handles n1 and sets last=n1. 5. B takes n2: it handles n2 and sets last=n2. 6. B takes the resent n1: last=some(n2)≠some(n1), so it emits handled-b(n1) a second time. b-handled then holds two events for n1, so b-handles-once fails.",
+      "reason": "Every step is allowed by the spec, and the run needs no message loss. It is the same mechanism as the key: last-only dedup in B, with a resend arriving after a later notice. The reviewer triggers the resend by timer firing before the acks are taken, where the key's run has the ack untaken, which is a minor difference in trigger."
+    }
+  ],
+  "cost_usd": 0.032948899999999996,
+  "tries": 1
+}

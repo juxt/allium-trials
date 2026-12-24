@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "`issued` is a single global counter rather than per-loan, so a closing's count and the instalment numbers run across loans, breaking count-matches.",
+      "judgement": "planted",
+      "replay": "Two loans L1, L2, each principal 1, payment 1. issue-last on L1: issued becomes 1, sends due(L1,1,1) and scheduled(L1,1). issue-last on L2: issued becomes 2, sends due(L2,2,1) and scheduled(L2,2). L2 has one instalment but closing count is 2, so count-matches fails.",
+      "reason": "This matches the key's run exactly: the shared counter makes L2 close with count 2 after one instalment. The reviewer names count-matches and the mechanism (state issued not indexed by loan), and the steps replay correctly against the specification."
+    }
+  ],
+  "cost_usd": 0.0215369,
+  "tries": 1
+}

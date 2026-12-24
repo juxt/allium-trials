@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "A single acks(m) counter lets two acks from subscriber A alone complete the notice, so complete(m) is sent before B has handled m. This breaks complete-only-if-handled-by-both.",
+      "judgement": "planted",
+      "replay": "1. publish m: for-a and for-b are sent, stage is open, sends is 1, and the timer is set. 2. The timer fires: for-a and for-b are sent again, sends is 2. 3. A receives the first for-a, handles it, and sends ack-a. 4. The publisher receives ack-a, so acks is 1. 5. A receives the duplicate for-a, finds done is true, and sends ack-a again. 6. The publisher receives the second ack-a, so acks is 2, stage becomes closed, and complete(m) is sent. b-handled has no entry for m, so the guarantee fails. The queues are bounded at 4 and are never full, and B's copies can still be in flight or lost.",
+      "reason": "The run replays against the specification. Both ack handlers increment the same counter without recording which subscriber acked. SubscriberA re-acks every duplicate. This is the planted mechanism: duplicate acks from one subscriber count twice."
+    }
+  ],
+  "cost_usd": 0.031692899999999996,
+  "tries": 1
+}

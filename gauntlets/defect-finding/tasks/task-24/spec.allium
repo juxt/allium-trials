@@ -1,0 +1,84 @@
+-- A servicer turns each loan into a repayment schedule. Every instalment but the last is the loan's agreed
+-- payment; the last is whatever principal remains, so the schedule repays exactly the principal.
+
+@[check fast := 2, thorough := 3]
+dimension Money of Natural
+
+@[check fast := 1, thorough := 2]
+entity Loan
+given principal(l : Loan) : Money
+  |> filter(m -> m > 0, _)
+given payment(l : Loan) : Money
+  |> filter(m -> m > 0, _)
+
+type Instalment = due(l : Loan, n : Natural, m : Money)
+type Closing    = scheduled(l : Loan, count : Natural)
+
+def instalments-of(h : Sequence(Event(Instalment)), l : Loan) : Sequence(Event(Instalment)) =
+  h |> filter(i -> i.l == l, _)
+
+def none-yet : Money = 0
+
+def total(h : Sequence(Event(Instalment)), l : Loan) : Money =
+  instalments-of(h, l) |> map(i -> i.m, _) |> reduce(none-yet, (s, m) -> s + m, _)
+
+contract Schedules(
+  instalments : Sequence(Event(Instalment)),
+  closings    : Sequence(Event(Closing)))
+
+  guarantee never-beyond-principal :
+    Loan |> all(l -> total(instalments, l) <= principal(l), _)
+
+  guarantee closes-at-principal :
+    closings |> all(c -> total(instalments, c.l) == principal(c.l), _)
+
+  guarantee no-instalment-above-payment :
+    instalments |> all(i -> i.m <= payment(i.l), _)
+
+  guarantee no-empty-instalment :
+    instalments |> all(i -> i.m > 0, _)
+
+  -- A closed schedule's count is the number of instalments it issued, numbered from one.
+  guarantee count-matches :
+    closings |> all(c -> (instalments-of(instalments, c.l) |> count) == c.count, _)
+end
+
+type Stage = open | closed
+
+component Servicer(instalments : Outgoing(Instalment), closings : Outgoing(Closing))
+  satisfies Schedules(instalments := instalments.sent, closings := closings.sent)
+
+  state outstanding(l : Loan) : Money   := principal(l)
+  state issued(l : Loan)      : Natural := 0
+  state stage(l : Loan)       : Stage   := open
+
+  action issue
+    l -> when stage(l) == open and outstanding(l) >= payment(l) and outstanding(l) != payment(l)
+         then instalments.send(due(l, issued(l) + 1, payment(l)))
+              outstanding(l) := outstanding(l) - payment(l)
+              issued(l) := issued(l) + 1
+         end
+  end
+
+  action issue-last
+    l -> when stage(l) == open and payment(l) >= outstanding(l)
+         then instalments.send(due(l, issued(l) + 1, outstanding(l)))
+              closings.send(scheduled(l, issued(l) + 1))
+              issued(l) := issued(l) + 1
+              outstanding(l) := 0
+              stage(l) := closed
+         end
+  end
+end
+
+component Book
+  satisfies Schedules(instalments := instalments.sent, closings := closings.sent)
+
+  instalments = queue(Instalment, capacity := unbounded)
+  closings    = queue(Closing, capacity := unbounded)
+
+  servicer = Servicer(instalments := instalments, closings := closings)
+end
+
+@[check fast := 6, thorough := 12]
+def production = Book

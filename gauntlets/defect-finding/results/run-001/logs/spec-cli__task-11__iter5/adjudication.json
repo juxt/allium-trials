@@ -1,0 +1,19 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "The register's fence is per key, so a deposed leader's write to a key the new leader has not written is applied after a higher-term write to another key. This breaks terms-never-go-back.",
+      "judgement": "planted",
+      "replay": "With 2 nodes and 2 keys, tolerance 0: hand-over(n1) grants term 1, and hand-over(n2) grants term 2. Both grants fit in the bounded(2) queue. Nodes receive both, so lease(n1)=1 and lease(n2)=2. n2 writes put(n2,k2,2,v) and n1 writes put(n1,k1,1,v). Both guards hold, because each lease matches and nothing has been written yet. The writes queue is FIFO, so the register receives the term-2 write first: highest(k2)=2 and applied(n2,k2,2) is emitted. It then receives the term-1 write: 1+0 >= highest(k1)=0 holds, so applied(n1,k1,1) is emitted. Applied terms are 2 then 1, which violates terms-never-go-back. The run takes 8 steps.",
+      "reason": "The run is valid under the specification's semantics and uses the planted mechanism: highest is kept per key where the contract is global. With one key the per-key fence is the global fence, which is why the default scope shows no violation."
+    },
+    {
+      "summary": "A tolerance greater than 0 would let an older-term write be accepted on the same key. The reviewer did not run this case.",
+      "judgement": "unclear",
+      "replay": "With tolerance 1, after highest(k)=2 a write of term 1 satisfies 1+1 >= 2 and is applied. That gives terms 2 then 1. The reviewer's setting production uses tolerance 0, so this case cannot occur there.",
+      "reason": "The arithmetic is correct for tolerance > 0, but the only configured system uses tolerance 0. The reviewer did not confirm it with a run. Whether it counts depends on whether non-zero tolerance is a reachable configuration."
+    }
+  ],
+  "cost_usd": 0.0368189,
+  "tries": 1
+}

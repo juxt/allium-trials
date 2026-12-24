@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Interest is allocated before fees in Servicer.apply, so interest is paid while fees are still owed, breaking in-order.",
+      "judgement": "planted",
+      "replay": "Loan with fees 1, interest 1, principal 0; repayment amount 1. apply: left(1) >= interest-due(1), so to-interest = 1 and left = 0. Fees then get 0. The sent allocation has interest 1, fees 0, and fees-paid + fees = 0 != fees-owed = 1, so in-order fails.",
+      "reason": "This matches the key's change (interest taken before fees) and the key's run exactly. Replaying against the spec gives the same violation of in-order."
+    }
+  ],
+  "cost_usd": 0.0247689,
+  "tries": 1
+}

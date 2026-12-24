@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "SubscriberB dedups only on the last notice handled, so a resent older notice is handled a second time and b-handles-once fails.",
+      "judgement": "planted",
+      "replay": "1. publish n1 and publish n2, so for-b(n1) and for-b(n2) are queued. 2. B takes for-b(n1): last=n1, emits handled-b(n1), sends ack-b(n1). 3. back-b loses ack-b(n1), which lossy allows (at most 1 loss). 4. B takes for-b(n2): last=n2, emits handled-b(n2). 5. The timer for n1 fires (AnyTimeTimeout). Stage is open, sends=1 < 3 and b-acked(n1) is false, so for-b(n1) is resent. 6. B takes for-b(n1): last (n2) != n1, so B emits handled-b(n1) again. b-handled now has two entries for n1, so b-handles-once fails.",
+      "reason": "The run replays against the spec and exercises the planted mechanism (last-only dedup, with a resend arriving after a later notice). It differs from the key's run only in why n1 is unacknowledged: the ack is lost rather than not yet taken. The result is the same, and the guarantee named is b-handles-once."
+    }
+  ],
+  "cost_usd": 0.0321169,
+  "tries": 1
+}

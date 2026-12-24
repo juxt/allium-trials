@@ -1,0 +1,59 @@
+
+given till-site     : Site
+given acquirer-site : Site
+given issuer-site   : Site
+given rack-a        : Rack
+given rack-b        : Rack
+given rack-c        : Rack
+
+type World = world(
+  till-machine     : Machine,
+  acquirer-machine : Machine,
+  issuer-machine   : Machine,
+  till-to-acquirer : Link,
+  acquirer-to-till : Link,
+  acquirer-to-bank : Link,
+  bank-to-acquirer : Link,
+  power            : PowerCuts)
+
+component CardPayments(world : World, most-asks : Natural)
+  satisfies Acquiring(receipts := receipts.sent, charges := charges.sent)
+
+  auths     = queue(Auth, capacity := bounded(8)) |> carried-by(world.till-to-acquirer, _)
+  decisions = queue(Decision, capacity := bounded(8)) |> carried-by(world.acquirer-to-till, _)
+  captures  = queue(Capture, capacity := bounded(8)) |> carried-by(world.acquirer-to-bank, _)
+  outcomes  = queue(Outcome, capacity := bounded(8)) |> carried-by(world.bank-to-acquirer, _)
+  receipts  = queue(Receipt, capacity := unbounded)
+  lapses    = queue(Lapse, capacity := unbounded)
+  charges   = queue(Charge, capacity := unbounded)
+
+  timer   = AnyTimeTimeout(Payment) |> fails-with(world.till-machine, _)
+  till    = TransactionalStore |> fails-with(world.till-machine, _)
+  {JOURNAL}
+  {LEDGER}
+
+  terminal = Terminal(auths := auths, decisions := decisions, timer := timer, till := till, most-asks := most-asks,
+                      receipts := receipts, lapses := lapses) |> fails-with(world.till-machine, _)
+  acquirer = Acquirer(auths := auths, decisions := decisions, captures := captures, outcomes := outcomes,
+                      journal := journal) |> fails-with(world.acquirer-machine, _)
+  issuer   = Issuer(captures := captures, outcomes := outcomes, ledger := ledger, charges := charges)
+               |> fails-with(world.issuer-machine, _)
+end
+
+def ideal = world(
+  till-machine     := Machine(till-site, rack := rack-a, crashes := at-most(1, whole-run), restart := unknown),
+  acquirer-machine := Machine(acquirer-site, rack := rack-b, crashes := at-most(1, whole-run), restart := unknown),
+  issuer-machine   := Machine(issuer-site, rack := rack-c, crashes := at-most(1, whole-run), restart := unknown),
+  till-to-acquirer := Link(till-site, acquirer-site, loss := at-most(0, whole-run)),
+  acquirer-to-till := Link(acquirer-site, till-site, loss := at-most(0, whole-run)),
+  acquirer-to-bank := Link(acquirer-site, issuer-site, loss := at-most(0, whole-run)),
+  bank-to-acquirer := Link(issuer-site, acquirer-site, loss := at-most(0, whole-run)),
+  power            := no-cuts)
+
+-- The till's mobile connection drops messages: one in each direction over the day.
+def lossy(w : World) : World =
+  w |> with(till-to-acquirer := w.till-to-acquirer |> with(loss := at-most(1, whole-run), _),
+            acquirer-to-till := w.acquirer-to-till |> with(loss := at-most(1, whole-run), _), _)
+
+@[check fast := 14, thorough := 26]
+def production = CardPayments(world := lossy(ideal), most-asks := 3)

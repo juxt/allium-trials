@@ -1,0 +1,25 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "In Pricing.quote, the cut-down fee is set to cap(from(p)) instead of cap - used, so fees-within-cap fails with two payments from one account.",
+      "judgement": "planted",
+      "replay": "Cap 1, domestic-fee 1, p1 and p2 both domestic from a1. quote(p1): 1-0>=1, so fee 1 and used 1. quote(p2): guard 1>=1 holds, 1-1=0>=1 is false, so fee := cap = 1 and used 2. settle(p1) and settle(p2) each send a fee of 1, so the account pays 2 against a cap of 1. fees-within-cap fails.",
+      "reason": "This matches the key exactly: the stale term cap in place of cap - used, which only shows once used is above 0."
+    },
+    {
+      "summary": "The same cap-only fee makes a domestic payment pay more than the domestic fee, breaking domestic-pays-at-most-domestic-fee.",
+      "judgement": "planted",
+      "replay": "Cap 3, domestic-fee 2, p1 and p2 both domestic from a1. quote(p1): 3>=2, so fee 2 and used 2. quote(p2): guard 3>=2 holds, 3-2=1>=2 is false, so fee := cap = 3. settle(p2) sends charged(p2, a1, 3), and 3 > 2 violates the guarantee.",
+      "reason": "The run is valid under the semantics and comes from the same planted mechanism (fee := cap in the false branch). It breaks a different guarantee than the one in the key."
+    },
+    {
+      "summary": "The same cap-only fee makes a foreign payment pay more than the foreign fee, breaking foreign-pays-at-most-foreign-fee.",
+      "judgement": "planted",
+      "replay": "Account a1 has ccy c1, cap 2, domestic-fee 2, foreign-fee 1. p1 is in c1 and p2 is in c2, both from a1 with cost 1. quote(p1): domestic, 2-0>=2, so fee 2 and used 2. quote(p2): guard 2>=2 holds, foreign, 2-2=0>=1 is false, so fee := cap = 2. settle(p2) sends a fee of 2, and 2 > 1 violates the guarantee.",
+      "reason": "The run is valid and comes from the same planted mechanism. It breaks a different guarantee than the one in the key."
+    }
+  ],
+  "cost_usd": 0.0343049,
+  "tries": 1
+}

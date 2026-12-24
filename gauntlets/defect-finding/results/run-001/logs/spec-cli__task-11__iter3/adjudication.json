@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "The register's fence is per key (`highest(k)`), but `terms-never-go-back` is global across all keys. A deposed leader's write to a key the new leader hasn't written is applied after a higher term was applied on another key.",
+      "judgement": "planted",
+      "replay": "Replayed with production (tolerance 0), nodes n1 and n2, keys k1 and k2. 1) hand-over(n1) grants term 1. 2) hand-over(n2) grants term 2; the grants queue (bounded 2) holds both. 3) n1 receives granted(n1,1), so lease(n1)=1. 4) n2 receives granted(n2,2), so lease(n2)=2. 5) n2 writes put(n2,k2,2,v). 6) n1 writes put(n1,k1,1,v); the guard holds because lease(n1)=some(1) and written(n1,k1) is none. 7) The register receives the k2 write (FIFO). highest(k2)=0, 2>=0, so it is applied and highest(k2)=2. 8) The register receives the k1 write. highest(k1)=0, 1>=0, so it is applied. The accepted sequence is term 2 then term 1, so terms-never-go-back fails. No crash or loss is needed.",
+      "reason": "This is the planted mechanism: a per-key fence lets a stale term be applied on a key the new leader hasn't yet written. The reviewer's run differs only in which key the term-2 write goes to, and it is valid under the specification's semantics."
+    }
+  ],
+  "cost_usd": 0.030730900000000002,
+  "tries": 1
+}

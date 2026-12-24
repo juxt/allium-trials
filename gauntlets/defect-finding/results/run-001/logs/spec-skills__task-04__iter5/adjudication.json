@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "fees-within-cap broken: two payments from the same account are quoted before either settles, so both are priced against the full cap; settling both exceeds the cap.",
+      "judgement": "planted",
+      "replay": "Cap 1, domestic fee 1, p1 and p2 both domestic from a1. quote(p1): used=0, fee=1. quote(p2): used still 0, fee=1. settle(p2): used=1, fee 1 sent. settle(p1): fee 1 sent, used=2. Total fees 2 > cap 1, so fees-within-cap fails. The settle order differs from the key (p2 first) but the mechanism is the same.",
+      "reason": "Quote reads used, which only settle updates, and settle does not re-check. This is the planted check/update split, with the same guarantee broken and a valid 4-step replay."
+    }
+  ],
+  "cost_usd": 0.0233789,
+  "tries": 1
+}

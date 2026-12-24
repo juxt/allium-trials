@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "Sequence numbers are shared by concurrent transfers because next-seq only advances on ack; the receiver dedups on seq alone, so the second transfer is acked without being credited, yet the sender completes it.",
+      "judgement": "planted",
+      "replay": "initiate t1 (seq 0, next-seq stays 0); initiate t2 (seq 0); receiver takes credit(t1,0): seen(0)=true, credits t1, acks; receiver takes credit(t2,0): seen(0) true, acks t2 with no credit; sender takes acked(t2,0): step(t2) waiting so it completes t2 with no credited(t2). completed-only-if-credited fails. The reviewer's run skips the sender handling acked(t1,0), but that step is not needed for the violation, and the run is valid.",
+      "reason": "This is the planted mechanism: a race in which sequence numbers are reused because next-seq advances on ack. The run replays against the spec and breaks the key's guarantee. The Transfer check bound of 2 allows two transfers."
+    }
+  ],
+  "cost_usd": 0.029024900000000003,
+  "tries": 1
+}

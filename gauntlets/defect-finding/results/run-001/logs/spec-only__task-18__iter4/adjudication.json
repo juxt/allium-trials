@@ -1,0 +1,13 @@
+{
+  "planted": "found",
+  "findings": [
+    {
+      "summary": "apply takes interest out of the repayment before fees, so interest can be paid while fees are still owed, which breaks in-order.",
+      "judgement": "planted",
+      "replay": "Loan has fees 1, interest 1, principal 0, and a repayment of 1. In apply, left=1 >= interest-due=1, so to-interest=1 and left=0. Then left 0 >= fees-due 1 is false, so to-fees=left=0. to-principal=0 and to-credit=0. The final check passes and the allocation sent is (fees 0, interest 1, principal 0, credit 0). For this allocation, x.interest>0 but fees-paid before it (0) + x.fees (0) = 0, which is not fees-owed (1). in-order fails.",
+      "reason": "The run replays exactly against the spec and matches the key's planted change (interest taken before fees) and its named guarantee, in-order."
+    }
+  ],
+  "cost_usd": 0.0274149,
+  "tries": 1
+}
